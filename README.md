@@ -27,3 +27,11 @@ node build.js
 `build.js`는 화면 구성과 무기 목록을 담은 `ui.html`, 게임 로직인 `game.js`, 경보음 `siren.ogg`, Three.js와 라이선스를 단일 `index.html`에 포함합니다. 소스를 수정한 뒤 다시 빌드하세요.
 
 Edge가 설치된 환경에서 `node expiry-test.cjs`로 괴수 퇴장을, `node moon-test.cjs`로 달 충돌과 도시 복구를 확인할 수 있습니다.
+
+## 언어와 조명
+
+[한국어](https://leejisung120-hue.github.io/product_builder_practice/) · [English](https://leejisung120-hue.github.io/product_builder_practice/en.html)
+
+상단의 언어 링크로 전환하면 게임이 새로 시작합니다. 해와 달 버튼은 진행 상태를 유지하면서 낮과 밤을 전환합니다. 다크 모드에서는 건물 창문, 가로등과 차량 조명이 켜집니다.
+
+The language link opens a fresh game. Use the sun or moon button to switch between daylight and nighttime without resetting your city. Run `node build.js` to generate both `index.html` and `en.html` using `en.json`. Run `node cycle-test.cjs` to check lighting and language switching in Edge.

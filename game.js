@@ -13,6 +13,7 @@ applyTheme(savedTheme==='light')
 themeButton.onclick=()=>{
  const light=!document.documentElement.classList.contains('light')
  applyTheme(light)
+ cityLighting(light)
  try{localStorage.setItem('demolition.theme',light?'light':'dark')}catch{}
 }
 let renderer
@@ -200,8 +201,8 @@ function makeNY(){
  sky=mix(sky,vec3(.15,.34,.58),smoothstep(.08,.42,y));
  sky+=vec3(.34,.19,.077)*exp(-length(v-normalize(vec3(-.44,.02,-1.)))*6.);
  gl_FragColor=vec4(sky,1.);}`}),ny)
- let water=new T.ShaderMaterial({uniforms:{time:{value:0}},vertexShader:'varying vec3 p;void main(){p=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}',fragmentShader:`
- varying vec3 p;uniform float time;
+ let water=new T.ShaderMaterial({uniforms:{night:nightUniform,time:{value:0}},vertexShader:'varying vec3 p;void main(){p=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}',fragmentShader:`
+ varying vec3 p;uniform float time,night;
  float hash(vec2 x){return fract(sin(dot(x,vec2(31.17,79.4)))*35462.);}
  void main(){
  vec2 uv=p.xz;float rip=hash(floor(uv*vec2(.53,4.5)+sin(time+uv.y*.47)));
@@ -210,6 +211,7 @@ function makeNY(){
  float glint=pow(max(0.,sin(uv.x*.121+rip*1.25)),10.)*smoothstep(.63,1.,shade);
  col+=vec3(.77,.4,.09)*glint*.4;
  col=mix(col,vec3(.88,.777,.678),smoothstep(480.,2300.,distance(p,cameraPosition)));
+ col=mix(col,col*vec3(.18,.28,.49)+glint*vec3(.56,.34,.14),night);
  gl_FragColor=vec4(col,1.);}`})
  harbor=mesh(new T.PlaneGeometry(5700,5700),water,ny);maskSurface(harbor);harbor.rotation.x=-Math.PI/2;harbor.position.y=-1
  let asphalt=texture(512,512,c=>{
@@ -433,6 +435,7 @@ function dig(p,m,r){
 }
 function groundStep(){
  if(!dirtySoil)return
+ if(!erased&&lampSites.length)syncLamps()
  cuts.needsUpdate=soilPoints.needsUpdate=earthColor.needsUpdate=true
  for(let [id,a] of resting){
  let h=elevation(a.p.x,a.p.z)+a.size*.28
@@ -959,7 +962,93 @@ const lanes=batch(mat(0x353c48),2200),cars=batch(mat(0xffffff),4096),glassCars=b
 const stripes=batch(basic(0xb7a67b),2200)
 maskSurface(stripes);maskSurface(lanes)
 let traffic=[]
+const nightUniform={value:0}
+const cityAmbient=scene.children.find(o=>o.isHemisphereLight)
+const cycleSky=new T.ShaderMaterial({
+ side:T.BackSide,depthWrite:false,uniforms:{night:nightUniform},
+ vertexShader:`varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+ fragmentShader:`varying vec3 d;uniform float night;
+ float hash(vec2 a){return fract(sin(dot(a,vec2(12.897,43.376)))*45781.78);}
+ float noise(vec2 a){vec2 p=floor(a),s=smoothstep(0.,1.,fract(a));return mix(mix(hash(p),hash(p+vec2(1,0)),s.x),mix(hash(p+vec2(0,1)),hash(p+1.),s.x),s.y);}
+ void main(){
+ vec3 v=normalize(d);float y=max(v.y,0.);
+ vec2 uv=v.xz/(.17+max(v.y,-.1))*3.4;
+ float haze=noise(uv)*.54+noise(uv*2.1)*.27+noise(uv*4.3)*.13+noise(uv*9.)*.06;
+ haze*=smoothstep(-.005,.12,v.y);
+ float dist=distance(v,normalize(vec3(.25,.155,-1.)));
+ vec3 sky=mix(vec3(.79,.88,.98),vec3(.13,.49,.89),smoothstep(-.09,.61,y));
+ sky=mix(sky,vec3(1.),.79*smoothstep(.49,.82,haze));
+ sky+=vec3(1.,.87,.65)*(.3*exp(-8.*dist)+1.-smoothstep(.035,.037,dist));
+ vec3 dark=mix(vec3(.16,.215,.34),vec3(.012,.026,.089),smoothstep(-.01,.44,y));
+ vec2 s=v.xy*540.+v.z*117.;
+ dark+=smoothstep(.994,1.,hash(floor(s)))*(1.-smoothstep(.04,.39,length(fract(s)-.5)))*smoothstep(.03,.25,y);
+ dark+=vec3(.58,.74,1.)*(.39*exp(-21.*dist)+1.-smoothstep(.033,.034,dist));
+ dark+=vec3(.08,.078,.12)*smoothstep(.45,.79,haze);
+ gl_FragColor=vec4(mix(sky,dark,night),1.);
+ }`
+})
+const windowMaterials=new WeakSet()
+function lightWindows(m){
+ if(!m.map||windowMaterials.has(m))return
+ windowMaterials.add(m)
+ const old=m.onBeforeCompile,key=m.customProgramCacheKey()
+ m.customProgramCacheKey=()=>key+'-lightcycle'
+ m.onBeforeCompile=(shader,renderer)=>{
+ old.call(m,shader,renderer)
+ shader.uniforms.isNight=nightUniform
+ shader.fragmentShader='uniform float isNight;\n'+shader.fragmentShader.replace('#include <emissivemap_fragment>',`
+ vec3 pane=texture2D(map,vMapUv).rgb;
+ float warm=smoothstep(.055,.36,pane.r-pane.b)*smoothstep(.19,.68,pane.r);
+ float cool=smoothstep(.67,.94,pane.b)*smoothstep(.59,.94,pane.g);
+ float lit=max(warm,cool);
+ diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.15,.235,.335),lit*(1.-isNight)*.9);
+ totalEmissiveRadiance=isNight*(pane*.052+vec3(3.5,1.65,.52)*warm+vec3(.66,1.19,1.9)*cool);
+ `)
+ }
+ m.needsUpdate=true
+}
+const lampPoles=batch(mat(0x455163),6000),lampHeads=batch(basic(0xffdc86),6000)
+function poolBatch(color,capacity,beam){
+ const geo=new T.PlaneGeometry(1,1);geo.rotateX(-Math.PI/2)
+ const shader=new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.AdditiveBlending,
+ uniforms:{color:{value:new T.Color(color)},holes:{value:cuts}},
+ vertexShader:`varying vec2 st;varying vec2 xz;void main(){st=uv;vec4 p=instanceMatrix*vec4(position,1.);xz=p.xz;gl_Position=projectionMatrix*viewMatrix*p;}`,
+ fragmentShader:`varying vec2 st;varying vec2 xz;uniform vec3 color;uniform sampler2D holes;void main(){
+ if(texture2D(holes,xz/2084.+.5).r>.19)discard;
+ float a=${beam?'(1.-smoothstep(.02,.14+.36*st.y,abs(st.x-.5)))*(1.-st.y)':'pow(max(0.,1.-length(st-.5)*2.),2.)'};
+ gl_FragColor=vec4(color,a*.79);}`})
+ const o=new T.InstancedMesh(geo,shader,capacity);o.frustumCulled=false;scene.add(o);return o
+}
+const pools=poolBatch(0xffae50,6000,false),beams=poolBatch(0xfff6cd,4096,true)
+const lampSites=[]
+function syncLamps(){
+ let i=0
+ for(let [x,z] of lampSites){
+ if(elevation(x,z)<-.18)continue
+ put(lampPoles,i,x,2.35,z,.16,4.7,.16)
+ put(lampHeads,i,x,4.8,z,1.08,.47,1.08)
+ put(pools,i,x,.405,z,15,1,15)
+ i++
+ }
+ lampHeads.count=lampPoles.count=pools.count=i
+}
+function cityLighting(light){
+ const dark=!light
+ nightUniform.value=dark?1:0
+ const dome=district?.horizon||(cityId===0?hanSky:nySky)
+ dome.material=cycleSky
+ scene.fog.color.set(dark?0x203453:0xc8e0f7)
+ sun.color.set(dark?0x749eff:0xfff2dc);sun.intensity=dark?.39:2.25
+ cityAmbient.color.set(dark?0x94b4fa:0xf6faff);cityAmbient.intensity=dark?.36:1.67
+ cityAmbient.groundColor.set(dark?0x343863:0xaaaed0)
+ for(const g of [...sets,...facades,...nyWalls,...(district?.walls||[]),...panels])lightWindows(g.material[0])
+ for(const o of [headlights,taillights,lampHeads,pools,beams])o.visible=dark&&!erased
+ tide.material.uniforms.skyTint.value.set(dark?0x1c325a:0xc6e5ff).convertLinearToSRGB()
+ tide.material.uniforms.deep.value.set(dark?0x050f25:cities[cityId][4]).convertLinearToSRGB()
+}
+
 function layStreets(){
+ lampSites.length=0
  traffic=[];lanes.count=stripes.count=0
  let spacing=[30,24,40,40,40][cityId]??40,limit=[630,440,1000,1000,1000][cityId]??1000
  for(let vertical of [false,true]){
@@ -976,6 +1065,7 @@ function layStreets(){
  if(start===null)continue
  let len=t-start-5
  if(len>=65){
+ for(let s=start+12;s<start+len-4&&lampSites.length<6000;s+=28)lampSites.push(vertical?[line+2.1,s]:[s,line+2.1])
  let mid=start+len/2
  put(lanes,lanes.count++,vertical?line:mid,.19,vertical?mid:line,vertical?4:len,.16,vertical?len:4)
  put(stripes,stripes.count++,vertical?line:mid,.29,vertical?mid:line,vertical?.13:len,.03,vertical?len:.13)
@@ -991,7 +1081,7 @@ function layStreets(){
  }
  }
  }
- moveCars(0)
+ syncLamps();moveCars(0)
 }
 function moveCars(dt){
  let n=0
@@ -1003,10 +1093,17 @@ function moveCars(dt){
  function part(g,offset,y,w,h,d){put(g,n,x+(v?0:offset),y,z+(v?offset:0),v?w:d,h,v?d:w)}
  part(cars,0,.77,1.55,.92,len);cars.setColorAt(n,a.color)
  part(glassCars,-dir*.17,1.49,1.34,a.bus?1.2:.61,len*.64)
+ if(nightUniform.value){
+ const dist=dir*(len*.5+5)
+ dummy.position.set(x+(v?0:dist),.38,z+(v?dist:0))
+ dummy.rotation.y=v?(dir>0?Math.PI:0):-dir*Math.PI/2
+ dummy.scale.set(5.2,1,10);dummy.updateMatrix();beams.setMatrixAt(n,dummy.matrix);dummy.rotation.y=0
+ }
  part(headlights,dir*len/2,.84,1.36,.4,.44)
  part(taillights,-dir*len/2,.92,1.33,.32,.4)
  n++
  }
+ beams.count=n;beams.instanceMatrix.needsUpdate=true
  for(let g of [cars,glassCars,headlights,taillights])g.count=n
  if(n)cars.instanceColor.needsUpdate=true
 }
@@ -1028,7 +1125,7 @@ function buildCity(){
  if(k===0){seoul();for(let tower of summitObjects){tower.visible=true;tower.position.y=0};expandDistricts()}
  else if(k===1){newYork();expandDistricts()}
  else loadDistrict(k)
- skyline();layStreets();fillWater(k)
+ skyline();layStreets();fillWater(k);cityLighting(document.documentElement.classList.contains("light"))
 }
 // Swept wings and twin engine nacelles
 const jet=new T.Group();cam.add(jet)
@@ -1324,6 +1421,7 @@ function wallBatch(b){
  if(insideWall>.5){diffuseColor.rgb=vec3(.055,.049,.045);totalEmissiveRadiance=vec3(0.);}
  `)
  }
+ lightWindows(wall)
  let geo=cube.clone(),size=2048
  geo.setAttribute('edges',new T.InstancedBufferAttribute(new Float32Array(size*4),4))
  geo.setAttribute('cell',new T.InstancedBufferAttribute(new Float32Array(size*4),4))
