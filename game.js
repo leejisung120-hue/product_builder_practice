@@ -2975,8 +2975,9 @@ function play(f,end,d,volume,type='sine'){
 }
 window.addEventListener('pointerdown',unlock,true)
 $('#sound').onclick=()=>{on=!on;if(!on)silenceStreet();if(master)master.gain.value=on?1:0;$('#sound').textContent=on?'🔊 소리 켜짐':'🔇 소리 꺼짐';unlock();play(540,900,.25,.24)}
+let defenseLost=false
 let mode=0,next=0,held=false,keys={},yaw=.36,alt=205,pos=V(0,0,50),shake=0,damage=0
-function select(i){$('#breed').hidden=i!==9;mode=i;next=0;Array.from($('nav').children).forEach((el,j)=>el.classList.toggle('active',i===j))}
+function select(i){if(defenseLost&&i!==9)return;$('#breed').hidden=i!==9;mode=i;next=0;Array.from($('nav').children).forEach((el,j)=>el.classList.toggle('active',i===j))}
 weapons.forEach(([name,,,path],i)=>{let el=document.createElement('button');el.innerHTML='<small>'+(i===11?'M':i===10?'X':(i+1)%10)+'</small><svg viewBox="0 0 100 46"><path fill-rule="evenodd" d="'+path+'"/></svg>'+name;el.onclick=()=>{select(i);play(400+i*75,800,.13,.16)};$('nav').append(el)})
 select(0)
 const ray=new T.Raycaster(),pointer=new T.Vector2(),ground=new T.Plane(V(0,1,0),0)
@@ -4184,7 +4185,27 @@ function updateRounds(dt){
  }
 }
 
+function alignBattleStatus(){
+ const bar=$('aside')
+ $('#battle').style.top=bar.offsetTop+bar.offsetHeight+8+'px'
+}
+new ResizeObserver(alignBattleStatus).observe($('aside'))
+window.addEventListener('resize',alignBattleStatus)
+function defenseLock(lost){
+ defenseLost=lost
+ helm.disabled=lost
+ for(let [i,button] of Array.from($('nav').children).entries())button.disabled=lost&&i!==9
+ jet.visible=!lost&&!drive&&!vehicle
+ if(lost){
+ clearInput()
+ disembark()
+ select(9)
+ clearRounds()
+ $('#battle').textContent='방어선 붕괴 · 도시 복구 후 병기 사용 가능'
+ }
+}
 function clearWar(){
+ defenseLock(false)
  clearBattleEffects()
  clearRounds()
  for(let u of troops)u.g.visible=false
@@ -4195,7 +4216,7 @@ $('#rules').onchange=()=>{
  war=$('#rules').value==='war';$('#rules').blur();reset();select(war?9:0)
 }
 function mobilize(){
- if(!war||battle)return
+ if(!war||battle||defenseLost)return
  clearBattleEffects();battle={time:0,kills:0,deployed:10}
  for(let i=0;i<40;i++){
  let u=troops[i]??(troops[i]=unitModel(i))
@@ -4222,8 +4243,40 @@ function blastUnit(p,r){
  puff(p,r,.52,true);puff(p,r*.84,2.3,false)
  play(1200,44,.61,.14,'noise');play(114,33,.38,.11,'triangle')
 }
+// Player vehicles participate in counterattacks without being counted as reinforcements.
+function threatenPilot(dt){
+ let v=vehicle
+ if(!v||defenseLost||!pack.length||nova||erased)return
+ let u=v.target
+ if(u.dead||counterShots.some(r=>r.u===u))return
+ let nearest=null,distance=Infinity
+ for(let a of pack){
+ if(a.life<.65||a.departing||!a.root.visible)continue
+ let d=u.g.position.distanceTo(a.body.getWorldPosition(V()))
+ if(d<distance){nearest=a;distance=d}
+ }
+ if(!nearest)return
+ v.threat-=dt
+ if(v.threat>0&&!(distance<78&&v.threat<1.5))return
+ v.threat=distance<95?2.4:3.6
+ counterFire(nearest,u)
+}
+function hitPilot(u,a){
+ let v=vehicle
+ if(!v||v.target!==u||defenseLost)return
+ let p=u.g.position.clone(),near=p.distanceTo(a.body.getWorldPosition(V()))<95
+ let amount=(near?45:30)+(a.type>=12?8:0)
+ v.hp=Math.max(0,v.hp-amount)
+ v.flash=.48
+ blastUnit(p,v.hp?8:v.sea&&!v.flying?32:22)
+ if(!v.hp){
+ pos.set(p.x,0,p.z)
+ disembark()
+ }
+}
 function defeatUnit(u,a){
  if(u.dead)return
+ if(u.player){hitPilot(u,a);return}
  u.dead=true
  let p=u.g.position.clone()
  blastUnit(p,u.kind==='ship'?25:13)
@@ -4244,11 +4297,17 @@ function battleEffects(dt){
  for(let i=counterShots.length-1;i>=0;i--){
  let shot=counterShots[i],{a,u,p,rock,color}=shot
  let t=Math.min(1,(shot.t+=dt)/shot.d)
- if(u.dead||!pack.includes(a)||!battle||t>=1){
- if(t>=1&&battle&&pack.includes(a)&&!u.dead)defeatUnit(u,a)
+ let live=!u.dead&&pack.includes(a)&&!a.departing&&(u.player?vehicle?.target===u:!!battle)
+ if(!live||t>=1){
+ if(t>=1&&live){
+ if(u.player&&shot.aim&&shot.aim.distanceTo(u.g.position)>42)blastUnit(shot.aim,9)
+ else defeatUnit(u,a)
+ }
  dispose(rock);counterShots.splice(i,1);continue
  }
- rock.position.lerpVectors(p,u.g.position,t);rock.position.y+=138*t*(1-t)
+ // Commit to the projected intercept on final approach so a course change can dodge it.
+ if(u.player&&t>.62&&!shot.aim)shot.aim=u.g.position.clone().addScaledVector(vehicle.velocity,(1-t)*shot.d)
+ rock.position.lerpVectors(p,shot.aim||u.g.position,t);rock.position.y+=138*t*(1-t)
  rock.rotation.x+=dt*9;rock.rotation.z+=dt*4
  effect(sphere,color,rock.position,4,.17);puff(rock.position,5,.62,false)
  }
@@ -4291,7 +4350,12 @@ function fireControl(u,enemies){
 }
 function warStep(dt){
  battleEffects(dt)
- if(!war||!battle||nova||erased)return
+ if(defenseLost||nova||erased)return
+ if(!war||!battle)return
+ if(!troops.slice(0,battle.deployed).some(u=>!u.dead)){
+ defenseLock(true)
+ return
+ }
  updateRounds(dt)
  let b=battle,t=b.time+=dt
  let enemies=pack.filter(a=>a.life>.65||drive&&a===beast)
@@ -4396,7 +4460,8 @@ function warStep(dt){
  }
  }
  let left=troops.slice(0,b.deployed).filter(u=>!u.dead),air=left.filter(u=>u.air).length
- let status=!left.length?'방어선 붕괴':!pack.length?'방어 성공':t<3?'긴급 출동':left.length<=6?'최후 저항':left.length<=b.deployed*.68?'지원 요청':'교전 중'
+ if(!left.length){defenseLock(true);return}
+ let status=!pack.length?'방어 성공':t<3?'긴급 출동':left.length<=6?'최후 저항':left.length<=b.deployed*.68?'지원 요청':'교전 중'
  let counts={tank:'전차',heli:'헬기',jet:'전투기',ship:'군함',howitzer:'자주포',rocket:'다연장',drone:'드론'}
  let regular=Object.entries(counts).flatMap(([kind,name])=>{
  let n=left.filter(u=>u.g.visible&&!u.variant&&u.kind===kind).length
@@ -4497,7 +4562,7 @@ function drivingUI(enabled){
  $('#drive').textContent=enabled?'전투기로 복귀 · B':'괴수 직접 조종 · B'
  $('#breed').hidden=!enabled&&mode!==9
  $('footer').textContent=enabled?'WASD 이동 · Q/E 또는 우클릭 드래그 회전 · 휠 확대/축소 · 클릭 주먹 · B 복귀':airHelp
- clearInput();jet.visible=!enabled
+ clearInput();jet.visible=!enabled&&!defenseLost
  if(rotateMode)$('#orbit').click()
 }
 function leaveBeast(){
@@ -5263,7 +5328,7 @@ function eraseMap(){
 
 }
 function fire(t){
- if(erased||nova)return
+ if(erased||nova||(defenseLost&&mode!==9))return
  if(mode===10){beginNova();return}
  if(mode===11){beginMoon(target()||pos);return}
  if((mode===5&&(hole||shots.some(a=>a.m===5)))||(mode===7&&storm)||(mode===8&&orbital))return
@@ -7202,11 +7267,12 @@ function disembark(){
  helm.value=''
  if(!vehicle)return
  let v=vehicle
+ v.target.dead=true
  for(let r of v.fire)r.g.visible=false
  v.unit.removeFromParent();v.fighter?.removeFromParent()
  if(v.trace)v.trace.material.dispose()
  cam.fov=v.fov;cam.updateProjectionMatrix()
- vehicle=null;jet.visible=true;clearInput();next=0
+ vehicle=null;jet.visible=!defenseLost;clearInput();next=0
  document.body.classList.remove('atHelm')
 }
 function helmLabels(){
@@ -7219,7 +7285,7 @@ function helmLabels(){
 }
 function board(k){
  disembark()
- if(!k||erased||nova)return
+ if(!k||erased||nova||defenseLost)return
  leaveBeast();clearInput()
  if(rotateMode)$('#orbit').click()
  helm.value=k
@@ -7261,6 +7327,10 @@ function board(k){
  unit.add(v.trace)
  if(!sea)v.tilt=1.21
  }
+ v.maxHp=v.hp=sea?155:air?90:120
+ v.target={player:true,g:unit,dead:false}
+ v.velocity=V();v.threat=1.7;v.flash=0
+ v.orbit=v.angle
  unit.rotation.y=v.angle
  if(k==='heli'||k==='drone'){
  let rotor=v.rotor=joint(unit,0,k==='heli'?6.1:.38,k==='heli'?0:-9.23)
@@ -7284,7 +7354,8 @@ function auxiliary(){
  if(['heli','jet','ship'].includes(v.key))v.altFire=!v.altFire
  if(v.key==='sub'){v.dive=!v.dive;play(500,148,.62,.14)}
  if(v.key==='carrier'){
- v.flying=!v.flying;v.speed=v.cd=v.orbit=0;v.takeoff=0;v.tilt=.48
+ v.flying=!v.flying;v.speed=v.cd=0;v.takeoff=0
+ v.target.dead=true;v.target={player:true,g:v.flying?v.fighter:v.unit,dead:false};v.velocity.set(0,0,0)
  if(v.flying){
  scene.attach(v.fighter);v.shipAngle=v.angle
  play(130,1300,1.3,.35,'noise')
@@ -7349,9 +7420,9 @@ function vehicleRounds(v,dt){
 function vehicleFrame(dt){
  let v=vehicle,obj=v.flying?v.fighter:v.unit,p=obj.position,air=v.air||v.flying
  let turn=axis('A','D'),thrust=axis('W','S')
+ v.velocity.copy(p)
  v.elapsed+=dt;v.cd=Math.max(0,v.cd-dt)
  v.angle+=turn*dt*(v.sea&&!air?.78:1.46)
- v.orbit+=axis('Q','E')*dt*1.65
  if(air&&Math.max(Math.abs(p.x),Math.abs(p.z))>900){
  let toCenter=Math.atan2(-p.x,-p.z)-v.angle
  v.angle+=T.MathUtils.clamp(Math.atan2(Math.sin(toCenter),Math.cos(toCenter)),-dt*2.9,dt*2.9)
@@ -7381,8 +7452,9 @@ function vehicleFrame(dt){
  if(v.trace)v.trace.visible=v.sea?v.depth>4:buildings.some(b=>!b.mass&&Math.abs(b.x-p.x)<b.w*.5+12&&Math.abs(b.z-p.z)<b.d*.5+12)
  if(v.sea&&Math.abs(v.speed)>6&&Math.random()<dt*12)effect(sphere,0xc4eafb,p.clone().addScaledVector(d,-40).setY(.8),1,.54,V(),4)
  }
- let range=(air?158:v.sea?245:86)*v.zoom,a=v.angle+v.orbit
- let focus=p.clone().setY(Math.max(0,p.y)).addScaledVector(d,range*(v.sea&&!air?.14:.19))
+ v.velocity.sub(p).multiplyScalar(-1/Math.max(.001,dt))
+ let range=(air?158:v.sea?245:86)*v.zoom,a=v.orbit
+ let focus=p.clone().setY(Math.max(0,p.y)).addScaledVector(V(Math.sin(a),0,Math.cos(a)),range*(v.sea&&!air?.14:.19))
  cam.position.copy(focus).addScaledVector(V(Math.sin(a),0,Math.cos(a)),-range*Math.cos(v.tilt))
  cam.position.y+=range*Math.sin(v.tilt)
  cam.lookAt(focus);cam.updateMatrixWorld()
@@ -7390,8 +7462,12 @@ function vehicleFrame(dt){
  if(cityId===1)harbor.material.uniforms.time.value=performance.now()*.001
  if(held)vehicleShoot()
  vehicleRounds(v,dt)
- let state=v.key==='sub'?' · '+Math.round(v.depth)+' m':''
- consoleBar.querySelector('span').textContent=state+(v.rotor?' · Z/X 고도':'')+'　W/S 이동 · A/D 선회 · Q/E 시점 · 클릭 공격'
+ v.flash=Math.max(0,v.flash-dt)
+ let danger=counterShots.some(r=>r.u===v.target)
+ let state=' · HP '+v.hp+'/'+v.maxHp+(v.key==='sub'?' · '+Math.round(v.depth)+' m':'')+(danger?' · 괴수 공격 접근':v.flash?' · 피격':'')
+ consoleBar.style.borderColor=v.flash?'#ff423a':danger?'#ffb949':'#67dacc77'
+ consoleBar.querySelector('span').style.color=v.flash?'#ff827e':danger?'#ffda82':'white'
+ consoleBar.querySelector('span').textContent=state+(v.rotor?' · Z/X 고도':'')+'　W/S 이동 · A/D 선회 · 우클릭 드래그 시점 · 좌클릭 공격'
  salvoButton.disabled=v.cd>0
  salvoButton.textContent=v.cd>0?v.label+' '+v.cd.toFixed(1)+'s':v.label
 }
@@ -7451,7 +7527,7 @@ function frame(t){
  a.o.position.lerpVectors(a.start,a.end,a.u)
  if(a.m===0||a.m===6)a.o.position.y+=Math.sin(a.u*Math.PI)*32
  puff(a.o.position,a.m===4?4:1.8,.32,true);return true})
- moveCars(dt);attacks(dt);rampage(dt);salvoStep(dt);showStep(dt);advanceStructures(dt);shardStep(dt);warStep(dt);gravity(dt);physics(dt);updateGlass(dt);atmosphere(dt);mushroom(dt)
+ moveCars(dt);attacks(dt);rampage(dt);threatenPilot(dt);salvoStep(dt);showStep(dt);advanceStructures(dt);shardStep(dt);warStep(dt);gravity(dt);physics(dt);updateGlass(dt);atmosphere(dt);mushroom(dt)
  effects=effects.filter(a=>{
  a.age+=dt;if(a.age>=a.d){dispose(a.o);return false}
  let u=a.age/a.d;a.o.material.opacity=1-u

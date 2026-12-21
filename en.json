@@ -359,5 +359,10 @@
   "곡사 포격": "Artillery fire",
   "로켓 일제 사격": "Rocket barrage",
   "유도탄 발사": "Guided missile",
-  "고도": "Altitude"
+  "고도": "Altitude",
+  "도시 복구 후 병기 사용 가능": "Restore the city to use vehicles",
+  "괴수 공격 접근": "Incoming attack",
+  "피격": "Hit",
+  "우클릭 드래그 시점": "Right drag to look",
+  "좌클릭 공격": "Left click to fire"
 }
