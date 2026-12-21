@@ -85,7 +85,8 @@ const cities=[
  ['이스탄불','보스포루스 해협',0xe6a887,0xffdeb3,0x1a6288,.00055],
  ['시카고','미시간호와 마천루',0xbcdffc,0xfff1df,0x16678b,.00049],
  ['방콕','왕궁과 짜오프라야강',0xffb089,0xffe3b0,0x447476,.00061],
- ['쿠알라룸푸르','쌍둥이 빌딩과 도심 공원',0xaca3e2,0xffdfb9,0x235c73,.00058]
+ ['쿠알라룸푸르','쌍둥이 빌딩과 도심 공원',0xaca3e2,0xffdfb9,0x235c73,.00058],
+ ['평양','대동강과 류경호텔',0xcde1e8,0xffe0b7,0x356f83,.00056]
 ]
 const city=$('#city')
 cities.forEach(([name,desc],i)=>city.add(new Option(name+'  ·  '+desc,i)))
@@ -593,6 +594,7 @@ function shoreline(k,x){
  case 22:return 300+42*Math.sin((x-343)*.008)
  case 23:return 344+52*Math.sin(.006*x)
  case 24:return 331+94*Math.sin(.007*x)
+ case 26:return 174+56*Math.sin(x*.007)
  case 25:return 377+31*Math.sin(.011*x)
  case 5:return 135+Math.sin(x*.007)*59
  case 6:return 83+82*Math.cos(x*.006)+34*Math.sin(x*.012)
@@ -707,7 +709,8 @@ const worldSites=[
  [['아야 소피아',0,0,103,125],['블루 모스크',-304,-97,112,139],['갈라타 탑',248,514,59,106],['보스포루스 대교',343,300,72,136]],
  [['윌리스 타워',0,-74,90,302],['존 핸콕 센터',-294,-235,68,248],['클라우드 게이트',176,63,73,38],['네이비 피어',475,267,83,91]],
  [['왓 아룬',0,0,95,138],['왕궁',-308,-138,133,98],['마하나콘',287,-195,73,252],['왓 포',-305,96,94,78]],
- [['페트로나스 트윈 타워',0,-42,139,274],['쿠알라룸푸르 타워',-327,-156,65,237],['메르데카 타워',285,-237,79,319],['국립 모스크',245,88,92,116]]
+ [['페트로나스 트윈 타워',0,-42,139,274],['쿠알라룸푸르 타워',-327,-156,65,237],['메르데카 타워',285,-237,79,319],['국립 모스크',245,88,92,116]],
+ [['류경호텔',-164,-188,115,286],['주체사상탑',116,360,67,162],['평양 개선문',-426,-61,73,72],['능라도 경기장',359,-87,140,74],['김일성 광장',65,0,102,63]]
 ]
 function worldSights(k,icon,rod,cyl,ball,col,materials){
  const [white,stone,dark,red,gold,blue,green,brass,light]=materials
@@ -832,6 +835,51 @@ function worldSights(k,icon,rod,cyl,ball,col,materials){
  let cut=Math.abs(j-(16+x*.34+z*.21))<3
  box(x,3+j*6.2,z,cut?21:32,6.2,cut?21:32,cut?dark:blue,g)
  box(x,6+j*6.2,z,cut?22:33,.65,cut?22:33,cut?light:stone,g)
+ }
+ }else if(k===26){
+ let g=site(0)
+ ringOf(3,1,(x,z,a)=>{
+ for(let i=0;i<34;i++){
+ let len=103-i*2.55
+ box(x*len/2,3.6+7*i,z*len/2,18,7.1,len,blue,g).rotation.y=a
+ box(x*len/2,7+7*i,z*len/2,18.5,.85,len,stone,g).rotation.y=a
+ }
+ rod(g,white,[x*103,0,z*103],[x*18,238,z*18],3.4)
+ })
+ for(let i=0;i<7;i++)cyl(g,i%2?blue:stone,0,240+i*5,0,20-i,19-i,5,24)
+ cyl(g,brass,0,279,0,1,.45,13)
+ g=site(1)
+ for(let i=0;i<5;i++)box(0,2+i*4,0,69-i*7,4,60-i*6,stone,g)
+ for(let i=0;i<28;i++)box(0,22+i*4,0,27-i*.38,3.93,25-i*.36,white,g)
+ box(0,134,0,22,6,22,stone,g)
+ for(let s of [-1,0,1])cyl(g,s?red:light,5*s,147,0,6,.2,s?17:27).rotation.z=s*.25
+ g=site(2)
+ for(let s of [-1,1]){
+ box(s*30,22,0,26,44,34,stone,g)
+ for(let i=0;i<7;i++)box(s*(16-i),34+i*1.5,0,3+i*2,2,34,stone,g)
+ for(let z of [-18,18])box(s*30,23,z,16,19,2,brass,g)
+ }
+ for(let i=0;i<3;i++){
+ box(0,46+i*9,0,92-i*11,8,41-i*4,white,g)
+ box(0,50+i*9,0,101-i*11,2,49-i*4,stone,g)
+ }
+ g=site(3)
+ cyl(g,green,0,2,0,88,88,4,48)
+ ringOf(48,96,(x,z,a,i)=>{
+ box(x,19,z,14,38,21,stone,g).rotation.y=a
+ box(x*1.11,23,z*1.11,11,12,1,blue,g).rotation.y=a
+ rod(g,white,[x*1.14,0,z*1.14],[x,44,z],3)
+ let h=47+11*Math.cos(i*Math.PI*2/3)
+ rod(g,white,[x*1.21,38,z*1.21],[x*.93,h,z*.93],15)
+ rod(g,white,[x*.93,h,z*.93],[x*.65,42,z*.65],14)
+ })
+ g=site(4)
+ box(0,1,0,151,2,136,stone,g)
+ for(let i=-1;i<=1;i++){
+ let h=i?25:40
+ box(i*51,h/2,-41,50,h,39,white,g)
+ for(let j=-3;j<=3;j++)box(i*51+j*6,h/2,-21,3,h-8,1,blue,g)
+ for(let j=0;j<7;j++)box(i*51,h+j*2,-41,62-6*j,2,50-5*j,green,g)
  }
  }else{
  let g=site(0)
@@ -2219,7 +2267,7 @@ function loadDistrict(k){
  w=28+r*6;d=24+rnd()*10
  if(k>=21){
  let peak=Math.exp(-Math.hypot(x+110,z+203)/310)
- h=9+r*r*([24,39,62,48,52][k-21]+peak*[12,26,144,91,112][k-21])
+ h=9+r*r*([24,39,62,48,52,35][k-21]+peak*[12,26,144,91,112,29][k-21])
  if(k===21||k===22){w=27;d=27}
  }else if(k===18){
  h=10+r*r*(28+142*Math.exp(-Math.hypot(x-382,z+218)/157))
@@ -2936,7 +2984,7 @@ function target(){
  ray.setFromCamera(pointer,cam)
  for(let g of panels)g.boundingSphere=null
  let hit=ray.intersectObjects(cityId===1?[...nyWalls,...panels,roofs,...nyIcons.filter(t=>t.g.visible).map(t=>t.g),...nyPieces.children.filter(o=>o.visible&&!o.userData.falling)]:cityId===0?[...facades,...panels,roofs,...(landmark.visible?landmark.children:towerPieces.children.filter(o=>o.visible&&!o.userData.falling))]:[...district.walls,...panels,roofs,...district.icons.filter(t=>t.g.visible).map(t=>t.g),...nyPieces.children.filter(o=>o.visible&&!o.userData.falling)],true)[0]
- if(!drive&&mode!==9)for(let a of pack){
+ if(!drive&&(vehicle||mode!==9))for(let a of pack){
  a.root.updateMatrixWorld(true)
  let contact=ray.intersectObject(a.root,true)[0]
  if(contact&&contact.distance<(hit?.distance??Infinity)){hit=contact;hit.victim=a}
@@ -4459,6 +4507,7 @@ function leaveBeast(){
  drive=null;drivingUI(false);renderer.shadowMap.needsUpdate=true;next=0
 }
 function enterBeast(){
+ disembark()
  if(erased||nova)return
  if(drive){leaveBeast();return}
  if(!beast)summon(pos)
@@ -5243,7 +5292,11 @@ let lockPoint=null;let pitch=.43,drag=null,rotateMode=false
 $('#orbit').onclick=()=>{rotateMode=!rotateMode;$('#orbit').classList.toggle('active',rotateMode);$('#orbit').textContent=rotateMode?'공격으로 전환':'시점 회전';cv.style.cursor=rotateMode?'grab':'crosshair'}
 cv.oncontextmenu=e=>e.preventDefault()
 cv.onpointermove=e=>{
- if(drag&&drag.id===e.pointerId){
+ if(vehicle&&drag&&drag.id===e.pointerId){
+ vehicle.orbit+=(e.clientX-drag.x)*.006
+ vehicle.tilt=T.MathUtils.clamp(vehicle.tilt+(e.clientY-drag.y)*.005,.14,1.4)
+ drag.x=e.clientX;drag.y=e.clientY
+ }else if(drag&&drag.id===e.pointerId){
  yaw-=(e.clientX-drag.x)*.005
  pitch=T.MathUtils.clamp(pitch+(e.clientY-drag.y)*.004,drive?.09:.035,drive?1.12:1.51)
  drag.x=e.clientX;drag.y=e.clientY
@@ -5253,10 +5306,10 @@ cv.onpointerdown=e=>{
  lockPoint=null
  cv.setPointerCapture(e.pointerId)
  if(e.button!==0||rotateMode||(!drive&&e.shiftKey)){held=false;drag={id:e.pointerId,x:e.clientX,y:e.clientY};return}
- aim(e);held=true;if(drive){manualAttack("fist");return}let t=performance.now();if(t>=next)fire(t)
+ aim(e);held=true;if(vehicle){vehicleShoot();return}if(drive){manualAttack("fist");return}let t=performance.now();if(t>=next)fire(t)
 }
 cv.onpointercancel=cv.onpointerup=cv.onlostpointercapture=()=>{held=false;drag=null}
-cv.onwheel=e=>{if(drive)drive.distance=T.MathUtils.clamp(drive.distance+e.deltaY*.24,195,540);else alt=T.MathUtils.clamp(alt+e.deltaY*.2,78,magma?690:410)}
+cv.onwheel=e=>{if(vehicle){vehicle.zoom=T.MathUtils.clamp(vehicle.zoom+e.deltaY*.001,.6,2.8);return}if(drive)drive.distance=T.MathUtils.clamp(drive.distance+e.deltaY*.24,195,540);else alt=T.MathUtils.clamp(alt+e.deltaY*.2,78,magma?690:410)}
 const padKeys=new Map()
 function clearInput(){held=false;keys={};drag=null;padKeys.clear()}
 window.addEventListener('blur',clearInput)
@@ -5348,7 +5401,7 @@ contactForm.onsubmit=async e=>{
  sendContact.disabled=false
  }
 }
-window.onkeydown=e=>{if(book.open||contact.open||commentsPanel.open)return;unlock();if(e.repeat||e.ctrlKey||e.metaKey||e.altKey)return;keys[e.code]=1;if(e.code==="KeyB"&&!e.repeat){enterBeast();return}if(drive){if(e.code==="Escape")leaveBeast();if(e.code==="KeyR")reset();if(e.code==="KeyF"){pitch=.4;drive.distance=365}if(!e.repeat&&["KeyJ","KeyK","KeyL","KeyU","KeyI","KeyO","KeyH"].includes(e.code))manualAttack(({KeyJ:"fist",KeyK:"tail",KeyL:"beam",KeyU:"slam",KeyI:"rush",KeyO:"jump",KeyH:"special"})[e.code]);return}if(e.code==="KeyM")select(11);if(e.code==="KeyX")select(10);if(/^[0-9]$/.test(e.key))select((+e.key+9)%10);if(e.code==='KeyR')reset();if(e.code==='KeyF'){home()}}
+window.onkeydown=e=>{if(book.open||contact.open||commentsPanel.open)return;unlock();if(e.repeat||e.ctrlKey||e.metaKey||e.altKey)return;keys[e.code]=1;if(vehicle){if(e.code==="Escape")disembark();if(e.code==="Space"){e.preventDefault();auxiliary()}if(e.code==="KeyR")reset();return}if(e.code==="KeyB"&&!e.repeat){enterBeast();return}if(drive){if(e.code==="Escape")leaveBeast();if(e.code==="KeyR")reset();if(e.code==="KeyF"){pitch=.4;drive.distance=365}if(!e.repeat&&["KeyJ","KeyK","KeyL","KeyU","KeyI","KeyO","KeyH"].includes(e.code))manualAttack(({KeyJ:"fist",KeyK:"tail",KeyL:"beam",KeyU:"slam",KeyI:"rush",KeyO:"jump",KeyH:"special"})[e.code]);return}if(e.code==="KeyM")select(11);if(e.code==="KeyX")select(10);if(/^[0-9]$/.test(e.key))select((+e.key+9)%10);if(e.code==='KeyR')reset();if(e.code==='KeyF'){home()}}
 window.onkeyup=e=>keys[e.code]=0
 for(let el of document.querySelectorAll('#pad button')){
  el.style.touchAction='none'
@@ -5357,7 +5410,7 @@ for(let el of document.querySelectorAll('#pad button')){
 function dispose(o){if(o.userData.trail)o.geometry.dispose();scene.remove(o);o.material.dispose()}
 function home(){if(portTours[cityId]){portView(0);return}if(cityId===11){daeguLift=0;daeguViews.value=0;pos.set(0,0,0);alt=415;pitch=.213;yaw=0;return}if(cityId>=11){yaw=0;pitch=[.195,.115,.101,.115][cityId-11];alt=[381,377,436,420][cityId-11];return}if(cityId>1){yaw=0;pitch=[0,0,.12,.195,.105][cityId]??(cityId===8?.135:.22);alt=[0,0,302,306,382][cityId]??(cityId===8?414:342);return}if(cityId===1){yaw=0;pitch=.081;alt=376;return}yaw=cityId===0?0:.36;pitch=cityId===0?.095:.43;alt=cityId===0?310:205}
 function reset(){
- clearInput()
+ disembark();clearInput()
  stopNova()
  clearMoon();if(mode>=10)select(0)
  for(let o of hiddenMap)o.visible=true;hiddenMap=[];erased=false
@@ -6887,7 +6940,189 @@ $('#closeBook').onclick=()=>book.close()
 book.onclose=()=>{clearInput();turning=null}
 $('#applyEntry').onclick=()=>{
  book.close();menu.value=String(picked)
- if(drive)menu.onchange();else select(9)
+ if(drive)menu.onchange();else{disembark();select(9)}
+}
+
+// Player vehicles are independent of the automatic defense roster.
+let vehicle=null
+const helm=document.createElement('select'),consoleBar=document.createElement('div')
+helm.id='helm';helm.setAttribute('aria-label','병기 직접 조종')
+for(let [value,label] of Object.entries({'':'병기 직접 조종',carrier:'항공모함',battleship:'전함',sub:'잠수함',bomber:'대형 폭격기',strike:'지상공격기',flak:'자주대공포'}))helm.add(new Option(label,value))
+$('#orbit').before(helm)
+consoleBar.id='cockpit'
+consoleBar.innerHTML='<div><strong></strong><span></span></div><button id="aux"></button><button id="salvo"></button><button id="disembark">Esc · 조종 종료</button>'
+$('main').append(consoleBar)
+const aux=$('#aux'),salvoButton=$('#salvo')
+function disembark(){
+ helm.value=''
+ if(!vehicle)return
+ let v=vehicle
+ for(let r of v.fire)r.g.visible=false
+ v.unit.removeFromParent();v.fighter?.removeFromParent()
+ if(v.trace)v.trace.material.dispose()
+ cam.fov=v.fov;cam.updateProjectionMatrix()
+ vehicle=null;jet.visible=true;clearInput();next=0
+ document.body.classList.remove('atHelm')
+}
+function helmLabels(){
+ let v=vehicle,k=v.key
+ aux.hidden=!['carrier','sub'].includes(k)
+ aux.textContent='Space · '+(k==='sub'?(v.dive?'부상':'잠수'):v.flying?'모함 복귀':'함재기 출격')
+ v.label=v.flying?'미사일 발사':({carrier:'함재기 출격',sub:'미사일 발사',battleship:'함포 일제 사격',flak:'대공포 연사',strike:'로켓 발사',bomber:'폭탄 투하'})[k]
+ salvoButton.textContent=v.label
+ consoleBar.querySelector('strong').textContent=v.flying?'함재기':helm.selectedOptions[0].text
+}
+function board(k){
+ disembark()
+ if(!k||erased||nova)return
+ leaveBeast();clearInput()
+ if(rotateMode)$('#orbit').click()
+ helm.value=k
+ let unit=equipment(k),sea=['carrier','battleship','sub'].includes(k),air=k==='strike'||k==='bomber'
+ scene.add(unit)
+ let v=vehicle={key:k,unit,sea,air,fov:cam.fov,angle:Math.PI,orbit:0,tilt:.48,zoom:1,speed:0,cd:0,fire:[],elapsed:0,depth:0}
+ if(sea){
+ let p=fleetPoint(0,0),best=-Infinity
+ for(let slot=0;slot<3;slot++)for(let t=0;t<60;t+=4){
+ let q=fleetPoint(slot,t),score=waterDistance(cityId,q.x,q.z)-q.distanceTo(pos)*.032
+ if(score>best){best=score;p=q}
+ }
+ unit.position.copy(p)
+ let bestRun=-Infinity
+ for(let i=0;i<32;i++){
+ let a=i*Math.PI/16,run=0
+ for(let j=-50;j<=190;j+=10){let w=waterDistance(cityId,p.x+j*Math.sin(a),p.z+j*Math.cos(a));if(w<3)break;run+=Math.min(45,w)}
+ if(run>bestRun){v.angle=a;bestRun=run}
+ }
+ }else if(air)unit.position.set(pos.x,k==='bomber'?350:245,Math.min(900,pos.z+335))
+ else{
+ let lane=traffic.reduce((out,l)=>{
+ let along=T.MathUtils.clamp(l.vertical?pos.z:pos.x,l.start,l.start+l.len)
+ let p=l.vertical?V(l.line,0,along):V(along,0,l.line)
+ return p.distanceTo(pos)<out.distanceTo(pos)?p:out
+ },V(1500,0,1500))
+ unit.position.copy(lane.x===1500?pos:lane)
+ }
+ if(k==='flak'||k==='sub'){
+ v.trace=new T.Mesh(unit.geometry,new T.MeshBasicMaterial({color:0x64ffea,depthTest:false,depthWrite:false,transparent:true,opacity:.22}))
+ v.trace.renderOrder=900
+ unit.add(v.trace)
+ if(k==='flak')v.tilt=1.21
+ }
+ unit.rotation.y=v.angle
+ if(k==='carrier'){
+ v.fighter=equipment('jet');unit.add(v.fighter);v.fighter.position.set(-9,11,-36)
+ }
+ jet.visible=false;cam.fov=51;cam.updateProjectionMatrix()
+ document.body.classList.add('atHelm');helmLabels()
+}
+function auxiliary(){
+ let v=vehicle
+ if(!v)return
+ if(v.key==='sub'){v.dive=!v.dive;play(500,148,.62,.14)}
+ if(v.key==='carrier'){
+ v.flying=!v.flying;v.speed=v.cd=v.orbit=0;v.takeoff=0;v.tilt=.48
+ if(v.flying){
+ scene.attach(v.fighter);v.shipAngle=v.angle
+ play(130,1300,1.3,.35,'noise')
+ }else{
+ v.angle=v.shipAngle;v.unit.add(v.fighter);v.fighter.position.set(-9,11,-36);v.fighter.rotation.set(0,0,0)
+ }
+ }
+ clearInput();helmLabels()
+}
+helm.onchange=()=>{helm.blur();board(helm.value)}
+aux.onclick=()=>{aux.blur();auxiliary()}
+$('#disembark').onclick=disembark
+salvoButton.onclick=()=>{salvoButton.blur();pointer.set(0,0);vehicleShoot()}
+function vehicleShoot(){
+ let v=vehicle
+ if(!v||v.cd>0)return
+ if(v.key==='carrier'&&!v.flying){auxiliary();return}
+ let k=v.flying?'jet':v.key,obj=v.flying?v.fighter:v.unit
+ let end=target()||obj.position.clone().addScaledVector(obj.getWorldDirection(V()),330).setY(0)
+ let [count,delay,cool]=({battleship:[3,.14,1.85],sub:[1,0,1.6],jet:[2,.13,.91],strike:[4,.11,1.26],flak:[5,.075,.47],bomber:[6,.14,2.65]})[k]
+ let missile=['jet','sub','strike'].includes(k),bomb=k==='bomber',gun=k==='flak'
+ v.cd=cool
+ for(let i=0;i<count;i++){
+ let q=end.clone(),s=i%2?1:-1
+ if(bomb){
+ let d=obj.getWorldDirection(V()).setY(0).normalize(),delta=end.clone().sub(obj.position).setY(0)
+ q.copy(obj.position).addScaledVector(d,T.MathUtils.clamp(delta.dot(d),40,255)+i*26)
+ q.y=Math.max(0,elevation(q.x,q.z))
+ }else if(i){q.x+=s*(gun?2:10);q.z+=i*(gun?1:6)}
+ let g=acquireRound(missile,bomb)
+ g.visible=true;g.position.copy(obj.position);g.scale.setScalar(.001)
+ v.fire.push({g,obj,k,i,q,missile,bomb,gun,age:-delay*i,victim:bomb?null:end.victim,offset:k==='sub'?V(0,5,17):k==='battleship'?V((i-1)*3,14,54):gun?V(s*3,10,10):V(s*3,-3,1)})
+ }
+}
+function vehicleRounds(v,dt){
+ v.fire=v.fire.filter(r=>{
+ r.age+=dt
+ if(r.age<0)return true
+ if(!r.start){
+ r.start=r.obj.localToWorld(r.offset)
+ r.g.position.copy(r.start);r.g.scale.setScalar(r.gun?.57:r.bomb?1.4:1.2)
+ r.duration=r.bomb?1.2:T.MathUtils.clamp(r.start.distanceTo(r.q)/(r.gun?740:470),r.k==='sub'?1:.28,3)
+ play(r.gun?560:r.missile?1200:160,42,r.gun?.12:.5,.18,'noise')
+ if(!r.bomb&&r.start.y>0)effect(sphere,0xffcc75,r.start,3,.16,V(),6)
+ }
+ let t=Math.min(1,r.age/r.duration)
+ if(r.missile&&pack.includes(r.victim))r.victim.body.getWorldPosition(r.q)
+ let p=r.start.clone().lerp(r.q,r.k==='sub'?t*t:t)
+ if(r.bomb)p.y=T.MathUtils.lerp(r.start.y,r.q.y,t*t)
+ else p.y+=4*t*(1-t)*(r.k==='sub'?148:r.k==='battleship'?86:r.gun?2:13)
+ r.g.lookAt(p);r.g.position.copy(p)
+ if(r.k==='sub'&&!r.surfaced&&p.y>0){r.surfaced=true;effect(ring,0xa3ebff,p,3,.65,V(),18);puff(p,8,.45,false)}
+ if(r.missile&&p.y>0)puff(p,2,.46,false)
+ if(t<1)return true
+ r.g.visible=false;impact(r.q,r.gun?2:r.missile?1:0,r.victim)
+ return false
+ })
+}
+function vehicleFrame(dt){
+ let v=vehicle,obj=v.flying?v.fighter:v.unit,p=obj.position,air=v.air||v.flying
+ let turn=axis('A','D'),thrust=axis('W','S')
+ v.elapsed+=dt;v.cd=Math.max(0,v.cd-dt)
+ v.angle+=turn*dt*(v.sea&&!air?.78:1.46)
+ v.orbit+=axis('Q','E')*dt*1.65
+ if(air&&Math.max(Math.abs(p.x),Math.abs(p.z))>900){
+ let toCenter=Math.atan2(-p.x,-p.z)-v.angle
+ v.angle+=T.MathUtils.clamp(Math.atan2(Math.sin(toCenter),Math.cos(toCenter)),-dt*2.9,dt*2.9)
+ }
+ let top=air?(v.key==='bomber'?139:183):v.sea?53:68
+ v.speed=T.MathUtils.damp(v.speed,top*(air?.67+.33*thrust:thrust),3,dt)
+ let d=V(Math.sin(v.angle),0,Math.cos(v.angle)),q=p.clone().addScaledVector(d,v.speed*dt)
+ if(air){
+ if(Math.max(Math.abs(q.x),Math.abs(q.z))>1050){
+ v.angle=Math.atan2(-p.x,-p.z);q.copy(p)
+ }
+ p.copy(q)
+ if(v.flying){v.takeoff+=dt;p.y=11+238*T.MathUtils.smoothstep(v.takeoff,.42,2.65)}
+ obj.rotation.set(v.flying&&v.takeoff<2.6?-.19:0,v.angle,turn*.35,'YXZ')
+ }else{
+ let valid=v.sea?waterDistance(cityId,q.x,q.z)>2:waterDistance(cityId,q.x,q.z)<0
+ if(valid&&Math.max(Math.abs(q.x),Math.abs(q.z))<1040)p.copy(q)
+ else v.speed=0
+ v.depth=T.MathUtils.damp(v.depth,v.dive?24:0,1.6,dt)
+ p.y=v.sea?.54-v.depth+Math.sin(v.elapsed*2)*.35:elevation(p.x,p.z)+1
+ obj.rotation.set(0,v.angle,v.sea?.018*Math.sin(v.elapsed*1.6):0,'YXZ')
+ if(v.trace)v.trace.visible=!v.sea||v.depth>4
+ if(v.sea&&Math.abs(v.speed)>6&&Math.random()<dt*12)effect(sphere,0xc4eafb,p.clone().addScaledVector(d,-40).setY(.8),1,.54,V(),4)
+ }
+ let range=(air?158:v.sea?245:86)*v.zoom,a=v.angle+v.orbit
+ let focus=p.clone().setY(Math.max(0,p.y)).addScaledVector(d,range*(v.sea&&!air?.14:.19))
+ cam.position.copy(focus).addScaledVector(V(Math.sin(a),0,Math.cos(a)),-range*Math.cos(v.tilt))
+ cam.position.y+=range*Math.sin(v.tilt)
+ cam.lookAt(focus);cam.updateMatrixWorld()
+ for(let skybox of [sky,hanSky,nySky])skybox?.position.copy(cam.position)
+ if(cityId===1)harbor.material.uniforms.time.value=performance.now()*.001
+ if(held)vehicleShoot()
+ vehicleRounds(v,dt)
+ let state=v.key==='sub'?' · '+Math.round(v.depth)+' m':''
+ consoleBar.querySelector('span').textContent=state+'　W/S 이동 · A/D 선회 · Q/E 시점 · 클릭 공격'
+ salvoButton.disabled=v.cd>0
+ salvoButton.textContent=v.cd>0?v.label+' '+v.cd.toFixed(1)+'s':v.label
 }
 
 $('#reset').onclick=reset;city.onchange=()=>{city.blur();reset()};reset()
@@ -6907,7 +7142,7 @@ function frame(t){
  tide.material.uniforms.clock.value=t*.001
  $("#activeCount").textContent=pack.length||blasts.length?"괴수 "+pack.length+" / 8　핵폭발 "+blasts.length+" / 10":""
  let dt=Math.min(.08,(t-prev)/1000);prev=t
- if(drive){pilot(dt);shake*=Math.exp(-8*dt)}else{
+ if(vehicle){vehicleFrame(dt);shake*=Math.exp(-8*dt)}else if(drive){pilot(dt);shake*=Math.exp(-8*dt)}else{
  let steer=axis('Q','E'),side=axis('D','A')
  yaw+=dt*steer*1.25
  let back=V(Math.sin(yaw),0,Math.cos(yaw))
@@ -6924,7 +7159,7 @@ function frame(t){
  }
  }
  if(district){
- if(!drive){
+ if(!drive&&!vehicle){
  if(portTours[cityId])cam.position.y+=portLift
  if(cityId===11)cam.position.y+=daeguLift
  cam.position.y+=([0,0,32,53,82][cityId]??68)*alt/300
@@ -6936,7 +7171,7 @@ function frame(t){
  cam.position.y=Math.max(cam.position.y,elevation(cam.position.x,cam.position.z)+28)
  if(nova)novaCamera();else combatLens()
  cam.updateMatrixWorld()
- if(!drive&&held&&t>=next)fire(t)
+ if(!vehicle&&!drive&&held&&t>=next)fire(t)
  shots=shots.filter(a=>{
  a.u+=dt*(a.m===1?3:a.m===6?1.15:1.9)
  a.o.visible=a.u>=0;if(a.u<0)return true
