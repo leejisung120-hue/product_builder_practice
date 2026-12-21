@@ -84,9 +84,37 @@ html[lang=en] nav button{font-size:11px}
 #battle{max-width:72vw;line-height:1.5;overflow-wrap:anywhere}
 @media(max-width:960px){#battle{top:155px;max-width:94vw;font-size:11px;padding:4px 8px}#activeCount:not(:empty){top:auto;bottom:32%;right:2%}}
 @media(max-width:560px){#battle{top:195px;font-size:10px}}
+
+#contactOpen{display:flex;gap:7px;align-items:center;white-space:nowrap}
+#contactOpen svg{width:17px;fill:none;stroke:currentColor;stroke-width:1.7}
+@media(max-width:1150px){#contactOpen span{display:none}#contactOpen{padding:8px}header strong{display:none}}
+@media(max-width:410px){header #contactOpen,header #theme{padding:5px}header #language{font-size:11px}header #sound,header #reset{font-size:10px}header b{font-size:12px}}
+#contact{--paper:#101e31;--field:#091527;--ink:#eff6ff;--muted:#afc2d9;--edge:#3b5069;--accent:#6ef0db;--on:#09242c;box-sizing:border-box;color:var(--ink);background:var(--paper);width:min(440px,94vw);padding:clamp(18px,4vw,28px);border:1px solid var(--edge);border-radius:18px;box-shadow:0 25px 80px #0006;max-height:92dvh;text-shadow:none}
+.light #contact{--paper:white;--field:#f6f9fc;--ink:#11283b;--muted:#455f75;--edge:#bacbda;--accent:#006b65;--on:white}
+#contact::backdrop{background:#040d1ac4;backdrop-filter:blur(5px)}
+#contact h2{margin:0 0 20px;font-size:24px}
+#contact form{display:grid;gap:15px}
+#contact label{display:grid;gap:7px;font-size:14px}
+#contact input,#contact textarea{line-height:1.4;font-family:inherit;font-size:16px;background:var(--field);color:var(--ink);border:1px solid var(--edge);border-radius:8px;width:100%;padding:10px}
+#contact textarea{resize:vertical;min-height:90px}
+#contact :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#contactClose{position:absolute;right:15px;top:13px;font-size:24px;background:none;border:0;color:var(--muted);box-shadow:none;padding:6px 10px}
+#contactSend{background:var(--accent);color:var(--on);border:0;padding:13px}
+#contactSend:disabled{opacity:.6;cursor:wait}
+#contactStatus{font:normal 14px/1.45 Arial,sans-serif;margin:0;color:var(--muted)}
+#contactStatus:empty{display:none}
 </style>
-<header><svg viewBox="0 0 32 32" fill="#cbff45"><path d="M0 27L10 5H16L6 27ZM10 27L20 5H26L16 27ZM20 27L30 5H32V15L26 27Z"/></svg><strong>DEMOL<i>ITION</i></strong><div class="meter">도시 파괴율 <progress max="100" value="0"></progress><b>0%</b></div><a id="language" href="en.html" hreflang="en" aria-label="English">EN</a><button type="button" id="theme"><svg viewBox="0 0 24 24" aria-hidden="true"><g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></g><path class="moon" d="M21 14A9.3 9.3 0 0 1 10 3a9.3 9.3 0 1 0 11 11Z"/></svg><span></span></button><button id="sound">🔊 소리 켜짐</button><button id="reset">↻ 도시 복구</button></header>
-<div id="pad"><button data-k="KeyA">◀</button><button data-k="KeyW">▲</button><button data-k="KeyS">▼</button><button data-k="KeyD">▶</button></div><main><canvas width="960" height="540"></canvas><aside><select id="rules" aria-label="게임 모드"><option value="free">자유 파괴</option><option value="war">괴수 VS 인간</option></select><select id="city" aria-label="도시 선택"></select><button id="orbit">시점 회전</button><select id="breed" aria-label="소환할 괴수" hidden><option value="auto">교대로 소환</option><option value="0">철갑수 · 적각</option><option value="1">비룡 · 청람</option><option value="2">갑각수 · 홍겸</option><option value="3">거상 · 백아</option><option value="4">삼두룡 · 녹린</option></select><button id="catalogButton">괴수 차트</button><button id="drive">괴수 직접 조종 · B</button></aside><span id="battle" hidden></span><span id="activeCount"></span><span id="reticle">⊕</span><output></output></main><dialog id="catalog" aria-label="괴수 차트">
+<header><svg viewBox="0 0 32 32" fill="#cbff45"><path d="M0 27L10 5H16L6 27ZM10 27L20 5H26L16 27ZM20 27L30 5H32V15L26 27Z"/></svg><strong>DEMOL<i>ITION</i></strong><div class="meter">도시 파괴율 <progress max="100" value="0"></progress><b>0%</b></div><button type="button" id="contactOpen" aria-label="제휴 문의" title="제휴 문의"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m3 6 9 7 9-7"/></svg><span>제휴 문의</span></button><a id="language" href="en.html" hreflang="en" aria-label="English">EN</a><button type="button" id="theme"><svg viewBox="0 0 24 24" aria-hidden="true"><g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></g><path class="moon" d="M21 14A9.3 9.3 0 0 1 10 3a9.3 9.3 0 1 0 11 11Z"/></svg><span></span></button><button id="sound">🔊 소리 켜짐</button><button id="reset">↻ 도시 복구</button></header>
+<div id="pad"><button data-k="KeyA">◀</button><button data-k="KeyW">▲</button><button data-k="KeyS">▼</button><button data-k="KeyD">▶</button></div><dialog id="contact" aria-labelledby="contactTitle">
+<button type="button" id="contactClose" aria-label="닫기">×</button>
+<h2 id="contactTitle">제휴 문의</h2>
+<form action="https://formspree.io/f/meakrpjo" method="post">
+<label>이름 또는 회사명<input name="name" required maxlength="120" autocomplete="name" autofocus></label>
+<label>답변받을 이메일<input name="email" required type="email" autocomplete="email" maxlength="254"></label>
+<label>문의 내용<textarea name="message" required rows="5" maxlength="4000"></textarea></label>
+<button type="submit" id="contactSend">문의 보내기</button>
+<p id="contactStatus" role="status" aria-live="polite"></p>
+</form></dialog><main><canvas width="960" height="540"></canvas><aside><select id="rules" aria-label="게임 모드"><option value="free">자유 파괴</option><option value="war">괴수 VS 인간</option></select><select id="city" aria-label="도시 선택"></select><button id="orbit">시점 회전</button><select id="breed" aria-label="소환할 괴수" hidden><option value="auto">교대로 소환</option><option value="0">철갑수 · 적각</option><option value="1">비룡 · 청람</option><option value="2">갑각수 · 홍겸</option><option value="3">거상 · 백아</option><option value="4">삼두룡 · 녹린</option></select><button id="catalogButton">괴수 차트</button><button id="drive">괴수 직접 조종 · B</button></aside><span id="battle" hidden></span><span id="activeCount"></span><span id="reticle">⊕</span><output></output></main><dialog id="catalog" aria-label="괴수 차트">
 <div class="booktop"><strong>괴수 차트</strong><button id="standard">일반 괴수　12</button><button id="elite">프리미엄 괴수　6</button><button id="closeBook" aria-label="닫기">×</button></div>
 <div class="bookbody"><div id="entries"></div><div id="podium"><canvas id="portrait"></canvas><div>드래그 회전　·　휠 확대　·　더블클릭 초기화</div></div>
 <section><div id="subBeast"></div><h2 id="titleBeast"></h2><p id="descBeast"></p><div id="skillList"></div><button id="applyEntry">소환 준비</button></section></div>

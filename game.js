@@ -3802,7 +3802,46 @@ window.addEventListener('pointercancel',clearInput)
 window.addEventListener('pointerup',e=>padKeys.delete(e.pointerId),true)
 window.addEventListener('pointermove',e=>{if(!e.buttons)padKeys.delete(e.pointerId)},true)
 
-window.onkeydown=e=>{if(book.open)return;unlock();if(e.repeat||e.ctrlKey||e.metaKey||e.altKey)return;keys[e.code]=1;if(e.code==="KeyB"&&!e.repeat){enterBeast();return}if(drive){if(e.code==="Escape")leaveBeast();if(e.code==="KeyR")reset();if(e.code==="KeyF"){pitch=.4;drive.distance=365}if(!e.repeat&&["KeyJ","KeyK","KeyL","KeyU","KeyI","KeyO","KeyH"].includes(e.code))manualAttack(({KeyJ:"fist",KeyK:"tail",KeyL:"beam",KeyU:"slam",KeyI:"rush",KeyO:"jump",KeyH:"special"})[e.code]);return}if(e.code==="KeyM")select(11);if(e.code==="KeyX")select(10);if(/^[0-9]$/.test(e.key))select((+e.key+9)%10);if(e.code==='KeyR')reset();if(e.code==='KeyF'){home()}}
+const contact=$('#contact'),contactForm=contact.querySelector('form'),sendContact=$('#contactSend'),contactStatus=$('#contactStatus')
+$('#contactOpen').onclick=()=>{
+ clearInput()
+ if(!sendContact.disabled)contactStatus.textContent=''
+ contact.showModal()
+}
+$('#contactClose').onclick=()=>contact.close()
+contact.onclose=clearInput
+contactForm.oninput=e=>{
+ e.target.setCustomValidity('')
+ if(!sendContact.disabled)contactStatus.textContent=''
+}
+contactForm.onsubmit=async e=>{
+ e.preventDefault()
+ if(sendContact.disabled)return
+ const fields=[...contactForm.querySelectorAll('input,textarea')]
+ for(const field of fields){
+ field.value=field.value.trim()
+ if(!field.reportValidity())return
+ }
+ const data=new FormData(contactForm)
+ sendContact.disabled=true
+ fields.forEach(field=>field.readOnly=true)
+ contactStatus.textContent='보내는 중…'
+ const controller=new AbortController()
+ const timer=setTimeout(()=>controller.abort(),18000)
+ try{
+ const res=await fetch(contactForm.action,{method:'POST',headers:{Accept:'application/json'},body:data,signal:controller.signal})
+ if(!res.ok)throw Error('Submission failed')
+ contactForm.reset()
+ contactStatus.textContent='문의가 접수되었습니다. 감사합니다!'
+ }catch{
+ contactStatus.textContent='전송을 확인하지 못했습니다. 잠시 후 다시 시도해 주세요.'
+ }finally{
+ clearTimeout(timer)
+ fields.forEach(field=>field.readOnly=false)
+ sendContact.disabled=false
+ }
+}
+window.onkeydown=e=>{if(book.open||contact.open)return;unlock();if(e.repeat||e.ctrlKey||e.metaKey||e.altKey)return;keys[e.code]=1;if(e.code==="KeyB"&&!e.repeat){enterBeast();return}if(drive){if(e.code==="Escape")leaveBeast();if(e.code==="KeyR")reset();if(e.code==="KeyF"){pitch=.4;drive.distance=365}if(!e.repeat&&["KeyJ","KeyK","KeyL","KeyU","KeyI","KeyO","KeyH"].includes(e.code))manualAttack(({KeyJ:"fist",KeyK:"tail",KeyL:"beam",KeyU:"slam",KeyI:"rush",KeyO:"jump",KeyH:"special"})[e.code]);return}if(e.code==="KeyM")select(11);if(e.code==="KeyX")select(10);if(/^[0-9]$/.test(e.key))select((+e.key+9)%10);if(e.code==='KeyR')reset();if(e.code==='KeyF'){home()}}
 window.onkeyup=e=>keys[e.code]=0
 for(let el of document.querySelectorAll('#pad button')){
  el.style.touchAction='none'
@@ -5349,6 +5388,7 @@ function pressed(letter){let code='Key'+letter;return keys[code]||Number([...pad
 const axis=(a,b)=>pressed(a)-pressed(b)
 let prev=performance.now()
 function frame(t){
+ if(contact.open){prev=t;requestAnimationFrame(frame);return}
  if(book.open){prev=t;drawPreview(t);requestAnimationFrame(frame);return}
  if(magma)magma.material.uniforms.clock.value=t*.001
  tide.material.uniforms.clock.value=t*.001
