@@ -10,7 +10,7 @@ const {chromium}=require('playwright-core'),assert=require('node:assert/strict')
  await p.screenshot({path:'skyline.jpg'})
  await p.click('#theme',{timeout:5000})
  await p.screenshot({path:'sunlit.jpg'})
- for(let i of [0,1,3,2,4,5,6,7,8,9,10]){
+ for(let i=0;i<await p.locator('#city option').count();i++){
  const info=await p.evaluate(i=>{
  city.value=i;reset()
  let b=buildings.filter(b=>b.trim?.length&&b.h>22&&b.h<90).sort((a,b)=>Math.hypot(a.x,a.z)-Math.hypot(b.x,b.z))[0]
