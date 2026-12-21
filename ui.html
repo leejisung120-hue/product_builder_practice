@@ -80,6 +80,10 @@ html.light #theme .moon{display:block}
 html[lang=en] #catalog h2{font-size:27px}
 html[lang=en] nav button{font-size:11px}
 @media(max-width:720px){html[lang=en] nav button{font-size:10px}html[lang=en] aside select{max-width:53vw}}
+
+#battle{max-width:72vw;line-height:1.5;overflow-wrap:anywhere}
+@media(max-width:960px){#battle{top:155px;max-width:94vw;font-size:11px;padding:4px 8px}#activeCount:not(:empty){top:auto;bottom:32%;right:2%}}
+@media(max-width:560px){#battle{top:195px;font-size:10px}}
 </style>
 <header><svg viewBox="0 0 32 32" fill="#cbff45"><path d="M0 27L10 5H16L6 27ZM10 27L20 5H26L16 27ZM20 27L30 5H32V15L26 27Z"/></svg><strong>DEMOL<i>ITION</i></strong><div class="meter">도시 파괴율 <progress max="100" value="0"></progress><b>0%</b></div><a id="language" href="en.html" hreflang="en" aria-label="English">EN</a><button type="button" id="theme"><svg viewBox="0 0 24 24" aria-hidden="true"><g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></g><path class="moon" d="M21 14A9.3 9.3 0 0 1 10 3a9.3 9.3 0 1 0 11 11Z"/></svg><span></span></button><button id="sound">🔊 소리 켜짐</button><button id="reset">↻ 도시 복구</button></header>
 <div id="pad"><button data-k="KeyA">◀</button><button data-k="KeyW">▲</button><button data-k="KeyS">▼</button><button data-k="KeyD">▶</button></div><main><canvas width="960" height="540"></canvas><aside><select id="rules" aria-label="게임 모드"><option value="free">자유 파괴</option><option value="war">괴수 VS 인간</option></select><select id="city" aria-label="도시 선택"></select><button id="orbit">시점 회전</button><select id="breed" aria-label="소환할 괴수" hidden><option value="auto">교대로 소환</option><option value="0">철갑수 · 적각</option><option value="1">비룡 · 청람</option><option value="2">갑각수 · 홍겸</option><option value="3">거상 · 백아</option><option value="4">삼두룡 · 녹린</option></select><button id="catalogButton">괴수 차트</button><button id="drive">괴수 직접 조종 · B</button></aside><span id="battle" hidden></span><span id="activeCount"></span><span id="reticle">⊕</span><output></output></main><dialog id="catalog" aria-label="괴수 차트">
