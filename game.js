@@ -80,7 +80,12 @@ const cities=[
  ['홍콩','빅토리아항과 센트럴',0xb7cdef,0xffdcae,0x185576,.00061],
  ['베이징','자금성과 천단',0xd9d8dd,0xffe9bc,0x386e70,.00061],
  ['워싱턴 DC','내셔널 몰과 포토맥강',0xcfe8f4,0xfff3d5,0x416f87,.00053],
- ['모스크바','붉은 광장과 모스크바강',0xc1cde0,0xffe6cb,0x325479,.0006]
+ ['모스크바','붉은 광장과 모스크바강',0xc1cde0,0xffe6cb,0x325479,.0006],
+ ['로마','콜로세움과 테베레강',0xf8c493,0xffe7c1,0x42797c,.00055],
+ ['이스탄불','보스포루스 해협',0xe6a887,0xffdeb3,0x1a6288,.00055],
+ ['시카고','미시간호와 마천루',0xbcdffc,0xfff1df,0x16678b,.00049],
+ ['방콕','왕궁과 짜오프라야강',0xffb089,0xffe3b0,0x447476,.00061],
+ ['쿠알라룸푸르','쌍둥이 빌딩과 도심 공원',0xaca3e2,0xffdfb9,0x235c73,.00058]
 ]
 const city=$('#city')
 cities.forEach(([name,desc],i)=>city.add(new Option(name+'  ·  '+desc,i)))
@@ -584,6 +589,11 @@ function shore(z){return -508+48*Math.sin(z*.007)+z*.13}
 function bay(x){return 387+62*Math.sin(x*.009)-x*.19}
 function shoreline(k,x){
  switch(k){
+ case 21:return 308+74*Math.cos(.009*x)
+ case 22:return 300+42*Math.sin((x-343)*.008)
+ case 23:return 344+52*Math.sin(.006*x)
+ case 24:return 331+94*Math.sin(.007*x)
+ case 25:return 377+31*Math.sin(.011*x)
  case 5:return 135+Math.sin(x*.007)*59
  case 6:return 83+82*Math.cos(x*.006)+34*Math.sin(x*.012)
  case 7:return 130+.13*x+24*Math.cos(x*.009)
@@ -680,6 +690,7 @@ function fleetPoint(slot,t){
  if(k===4)return V(-739-i*62,.54,-335+i*400+u*148)
  if(k===15)return V((i-1)*294+u*82,.54,569+i*81)
  if(k===16){let x=(i-1)*412+u*96;return V(x,.54,-449-37*Math.sin(x*.012))}
+ if(k===23)return V([-525,0,660][i]+u*96,.54,497+i*65)
  if(k>=18){let x=[-535,92,515][i]+u*77;return V(x,.54,shoreline(k,x))}
  if(k===17)return V((i-1)*408+u*116,.54,85+i*63)
  if(k===11||k===13){
@@ -691,13 +702,168 @@ function fleetPoint(slot,t){
  if(k===6&&i===1)x=165+u*53
  return V(x,.54,shoreline(k,x)+(k===5||k===8?0:k===6&&i===1?94:102+72*i))
 }
+const worldSites=[
+ [['콜로세움',0,0,117,63],['성 베드로 대성당',-342,-205,107,142],['판테온',303,-164,78,73],['콘스탄티누스 개선문',-204,71,61,47]],
+ [['아야 소피아',0,0,103,125],['블루 모스크',-304,-97,112,139],['갈라타 탑',248,514,59,106],['보스포루스 대교',343,300,72,136]],
+ [['윌리스 타워',0,-74,90,302],['존 핸콕 센터',-294,-235,68,248],['클라우드 게이트',176,63,73,38],['네이비 피어',475,267,83,91]],
+ [['왓 아룬',0,0,95,138],['왕궁',-308,-138,133,98],['마하나콘',287,-195,73,252],['왓 포',-305,96,94,78]],
+ [['페트로나스 트윈 타워',0,-42,139,274],['쿠알라룸푸르 타워',-327,-156,65,237],['메르데카 타워',285,-237,79,319],['국립 모스크',245,88,92,116]]
+]
+function worldSights(k,icon,rod,cyl,ball,col,materials){
+ const [white,stone,dark,red,gold,blue,green,brass,light]=materials
+ const sites=worldSites[k-21]
+ const site=i=>{let [,x,z,r,h]=sites[i];return icon(x,z,r*1.66,h)}
+ const ringOf=(n,r,fn)=>{for(let i=0;i<n;i++){let a=i*2*Math.PI/n;fn(Math.sin(a)*r,Math.cos(a)*r,a,i)}}
+ function dome(g,y,r,m){
+ cyl(g,white,0,y,0,r,r,10,32)
+ ball(g,0,y+4,0,r,r*.79,r,m)
+ ringOf(20,r,(x,z,a)=>box(x,y,z,2,6,1,dark,g).rotation.y=a)
+ cyl(g,brass,0,y+r,0,2,.2,13)
+ }
+ function needle(g,x,z,h){
+ cyl(g,white,x,h*.4,z,4.2,2.7,h*.8)
+ for(let f of [.47,.65,.78])cyl(g,stone,x,h*f,z,5,5,2)
+ cyl(g,blue,x,h*.89,z,4,0,h*.22)
+ }
+ function glass(g,h,w,m,n=26){
+ for(let j=0;j<n;j++){
+ let r=w*(1-j/n*.24),y=h/n
+ box(0,(j+.5)*y,0,r,y,r,m,g)
+ box(0,j*y,0,r+.6,.93,r+.6,stone,g)
+ }
+ }
+ if(k===21){
+ let g=site(0)
+ for(let j=0;j<3;j++)ringOf(38,83,(x,z,a,i)=>{
+ if(j===2&&i<9)return
+ let y=j*17+9
+ box(x,y,z*.74,15,17,12,stone,g).rotation.y=a
+ box(x*1.08,y-2,z*.8,8,11,2,dark,g).rotation.y=a
+ ball(g,x*1.08,y+3,z*.8,4,4,4,dark)
+ box(x,y+8,z*.74,16,2,15,white,g).rotation.y=a
+ })
+ for(let i=0;i<6;i++)cyl(g,stone,0,2+i*4,0,74-i*6,74-i*6,4,40).scale.z=.72
+ g=site(1);box(0,25,0,135,50,90,white,g);dome(g,67,40,blue)
+ cyl(g,white,0,111,0,7,6,20);cyl(g,brass,0,126,0,7,0,13)
+ for(let i=-6;i<=6;i++)col(g,i*10,49,0,51,2.6)
+ for(let i=0;i<8;i++)box(0,52+i*2,48,139-i*15,2,15,stone,g)
+ g=site(2);cyl(g,stone,0,19,0,44,44,38,32);dome(g,34,43,stone)
+ for(let i=0;i<8;i++){col(g,i*10-35,47,0,30,3);box(0,31+i*2,46,88-i*11,2,22,white,g)}
+ g=site(3);for(let x of [-40,-18,18,40])box(x,16,0,12,32,25,white,g)
+ for(let y of [31,43])box(0,y,0,99,4,29,white,g)
+ box(0,37,0,94,10,26,stone,g)
+ }else if(k===22){
+ for(let i of [0,1]){
+ let g=site(i),m=i?blue:stone
+ box(0,21,0,105,42,102,i?white:red,g);dome(g,60,40,m)
+ ringOf(8,45,(x,z)=>{
+ cyl(g,i?white:stone,x,23,z,18,18,44,16)
+ ball(g,x,44,z,18,15,18,m)
+ })
+ for(let s of [-1,1])for(let j=-4;j<=4;j++){
+ box(s*53,25,j*11,1,12,4,blue,g)
+ box(j*11,25,s*52,4,12,1,blue,g)
+ }
+ for(let x of [-64,64])for(let z of (i?[-64,0,64]:[-64,64]))needle(g,x,z,i?137:120)
+ for(let j=-5;j<=5;j++)col(g,j*9,55,0,35,2)
+ }
+ let g=site(2);cyl(g,stone,0,32,0,27,22,64,24);cyl(g,white,0,65,0,27,27,10,24)
+ ringOf(20,27,(x,z,a)=>box(x,66,z,4,6,1,dark,g).rotation.y=a)
+ cyl(g,blue,0,87,0,26,0,36)
+ g=site(3)
+ for(let x of [-14,14]){
+ for(let z of [-76,76])box(x,62,z,5,125,7,white,g)
+ for(let j=-10;j<10;j++){
+ let p=t=>[x,34+.88*t*t,t*7.6]
+ rod(g,light,p(j),p(j+1),1.6);rod(g,stone,p(j),[x,9,j*7.6],.75)
+ }}
+ box(0,8,0,32,4,184,dark,g)
+ }else if(k===23){
+ let g=site(0)
+ for(let x of [-28,0,28])for(let z of [-28,0,28]){
+ let h=x===0&&z<=0?263:x===28?201:z===28?128:171
+ box(x,h/2,z,28,h,28,dark,g)
+ for(let j=1;j<8;j++)box(x,h*j/8,z,28.5,2,28.5,blue,g)
+ for(let s of [-10,-5,0,5,10])box(x+s,h/2,z+14,.7,h,.7,stone,g)
+ }
+ for(let x of [-10,10])cyl(g,white,x,281,0,1,.45,39)
+ g=site(1);glass(g,214,78,dark)
+ for(let s of [-1,1]){
+ cyl(g,white,19*s,228,0,1,.6,39)
+ for(let j=0;j<5;j++)rod(g,stone,[s*(39-j*2),42*j,40-j*2],[-s*(37-j*2),42*(j+1),38-j*2],2)
+ }
+ g=site(2);cyl(g,stone,0,1,0,60,60,2,36)
+ const chrome=new T.MeshStandardMaterial({color:0xc3dfec,roughness:.2,metalness:.22})
+ for(let x of [-23,23])ball(g,x,16,0,21,15,24,chrome)
+ ball(g,0,23,0,40,14,23,chrome)
+ g=site(3);box(0,4,-12,96,8,195,stone,g)
+ ringOf(28,36,(x,y,a,i)=>{
+ let b=a+Math.PI/14
+ rod(g,white,[x,y+49,0],[36*Math.sin(b),49+36*Math.cos(b),0],2)
+ box(x,y+48,0,5,5,6,i%2?light:red,g)
+ if(i%2===0)rod(g,white,[0,49,0],[x,y+49,0],.65)
+ })
+ for(let s of [-1,1])rod(g,blue,[22*s,6,6],[0,49,0],3)
+ }else if(k===24){
+ function prang(g,x,z,h){
+ for(let j=0;j<15;j++){
+ let r=h*.215*(1-j/15)**1.45+1
+ cyl(g,j%3===0?brass:white,x,h*(j+.5)/15,z,r,r*.85,h/15,12)
+ }}
+ let wat=site(0)
+ prang(wat,0,0,137)
+ for(let s of [-1,1])for(let q of [-1,1])prang(wat,s*45,q*45,58)
+ for(let j=0;j<4;j++)box(0,j*2,0,122-j*5,2,122-j*5,j%2?white:stone,wat)
+ ringOf(12,26,(x,z,a)=>{
+ rod(wat,white,[x,9,z],[x*.36,73,z*.36],2.8)
+ box(x,16,z,6,14,5,green,wat).rotation.y=a
+ })
+ for(let i of [1,3]){
+ let g=site(i)
+ for(let x of [-51,0,51]){
+ box(x,14,0,41,28,94,white,g)
+ for(let j=0;j<10;j++)box(x,29+j*2,0,53-j*5,2.3,112-j*2,j%4?i===1?green:red:brass,g)
+ for(let s of [-1,1])rod(g,brass,[x,48,s*47],[x,61,s*55],2)
+ }
+ prang(g,0,-64,i===1?95:74)
+ }
+ let g=site(2)
+ for(let j=0;j<40;j++)for(let x of [-16,16])for(let z of [-16,16]){
+ let cut=Math.abs(j-(16+x*.34+z*.21))<3
+ box(x,3+j*6.2,z,cut?21:32,6.2,cut?21:32,cut?dark:blue,g)
+ box(x,6+j*6.2,z,cut?22:33,.65,cut?22:33,cut?light:stone,g)
+ }
+ }else{
+ let g=site(0)
+ for(let x of [-48,48]){
+ for(let j=0;j<38;j++){
+ let r=32-Math.floor(j/8)*4
+ cyl(g,blue,x,3+6*j,0,r,r,6,16)
+ cyl(g,white,x,6+6*j,0,r+2,r+2,1.8,16)
+ }
+ cyl(g,stone,x,246,0,15,.5,44);cyl(g,light,x,267,0,1,.3,12)
+ rod(g,white,[x,71,0],[0,113,0],3)
+ }
+ box(0,114,0,54,11,15,stone,g);box(0,115,0,54,5,16,blue,g)
+ g=site(1);cyl(g,white,0,82,0,13,7,164);cyl(g,stone,0,166,0,10,34,26)
+ cyl(g,blue,0,185,0,33,32,14);cyl(g,white,0,195,0,35,17,8);cyl(g,red,0,215,0,3,.5,43)
+ g=site(2);glass(g,242,78,blue)
+ for(let s of [-1,1])rod(g,white,[39*s,0,39],[-20*s,239,30],2)
+ cyl(g,blue,0,257,0,40,5,32,4);cyl(g,white,0,291,0,2,.3,54)
+ g=site(3);box(0,12,0,115,24,91,white,g);needle(g,63,-43,114)
+ ringOf(16,28,(x,z,a)=>{let o=box(x,35,z,13,3,61,blue,g);o.rotation.set(.37,a,0,'YXZ')})
+ }
+}
+
 function civicZone(k,x,z){
+ if(k>=21)return worldSites[k-21].some(([,a,b,r])=>Math.hypot(x-a,z-b)<r+24)
  if(k===18)return (Math.abs(x)<166&&z> -331&&z<262)||Math.hypot(x-244,z-198)<117
  if(k===19)return (Math.abs(x)<133&&z> -437&&z<463)||(Math.abs(x+208)<105&&Math.abs(z-13)<109)||Math.hypot(x-238,z-127)<155
  return (x> -238&&x<206&&z> -237&&z<110)||Math.hypot(x+54,z+315)<82
 }
 function civicWater(k,x,z){
  const river=z-shoreline(k,x)
+ if(k===23)return river+72
  if(k===18){
  const moat=Math.max(Math.abs(x)-148,Math.abs(z+118)-188)
  return Math.max(64-Math.abs(river),9-Math.abs(moat),Math.min(111*(1-Math.hypot((x+323)/115,(z+188)/211)),Math.hypot(x+310,z+151)-43))
@@ -712,6 +878,13 @@ function civicGround(k,c,path,roadLine){
  let bank=[]
  for(let x=-1040;x<=1040;x+=8)bank.push([x,shoreline(k,x)+s*(k===19?98:k===20?85:76)])
  roadLine(bank,8)
+ }
+ if(k>=21){
+ for(let [,x,z,r] of worldSites[k-21]){
+ park(x,z,r+15);rect(x,z,1.4*r,1.4*r,k===21?'#cfaf84':'#babbad')
+ for(let i=0;i<8;i++)path([[x,z],[x+Math.cos(i*.7854)*r,z+Math.sin(i*.7854)*r]],'#dfd3bc',4)
+ }
+ return
  }
  if(k===18){
  rect(0,-118,328,406,'#526d47');rect(0,-118,284,362,'#c7aa89')
@@ -746,7 +919,7 @@ function civicGround(k,c,path,roadLine){
 }
 function civicLandscape(k,ivy,deck,glints,beam){
  let curve=x=>shoreline(k,x)
- for(let x of [-683,-386,-112,343,684]){
+ for(let x of k===23?[]:[-683,-386,-112,343,684]){
  const z=curve(x),l=k===19?212:k===18?165:186
  beam(deck,x,6,z,17,3,l)
  for(let s of [-1,1]){
@@ -755,6 +928,13 @@ function civicLandscape(k,ivy,deck,glints,beam){
  }}
  for(let x=-950;x<=950;x+=11)for(let s of [-1,1])beam(glints,x,2,curve(x)+s*(k===19?88:k===18?66:74),1,3,1)
  function tree(x,z,r){beam(ivy,x,r*.8,z,r,r*1.32,r)}
+ if(k>=21){
+ for(let [,x,z,r] of worldSites[k-21])for(let i=0;i<64;i++){
+ let a=i*.098175,b=x+Math.sin(a)*r,c=z+Math.cos(a)*r
+ if(civicWater(k,b,c)<-4&&i%8)tree(b,c,3+rnd()*3)
+ }
+ return
+ }
  if(k===19){
  for(let s of [-1,1])for(let z=-322;z<367;z+=9)for(let x of [74,86,98])tree(s*x,z,4+rnd()*2)
  ivy.material.color.set(0xffffff)
@@ -806,6 +986,7 @@ function capitalMonuments(k,icon,rod,cyl,walls){
  function windows(g,w,z,y,n,m){
  for(let i=0;i<n;i++)box((i-(n-1)/2)*w/n,y,z,w/n*.43,4,.65,i%4?m:lamp,g)
  }
+ if(k>=21)return worldSights(k,icon,rod,cyl,ball,col,[pearl,stone,dark,red,ochre,blue,green,brass,lamp])
  if(k===18){
  function roof(g,x,y,z,w,d){
  for(let j=0;j<6;j++)box(x,y+.81*j,z,w*(1-j*.094),1.12,d*(1-j*.166),j===0?brass:ochre,g)
@@ -1078,6 +1259,10 @@ function capitalMonuments(k,icon,rod,cyl,walls){
 }
 
 const portTours={
+ ...Object.fromEntries(worldSites.map((sites,i)=>[21+i,[
+ [cities[21+i][0]+' 전경',0,42,438,.32,-.14,21+i*7],
+ ...sites.map(([name,x,z,r,h])=>[name,x,z+r*.76,Math.max(133,r*1.76,h*1.07),h>178?.19:.32,.28,h*.43])
+ ]])) ,
  18:[['베이징 전경',0,0,425,.32,0,14],['자금성',0,-74,228,.398,.18,6],['천단',244,198,119,.274,-.36,30],['베이하이 공원',-310,-151,147,.38,-.46,12],['중심 업무지구',360,-156,251,.191,.39,86]],
  19:[['워싱턴 전경',0,0,444,.244,-.16,10],['미국 국회의사당',0,-351,163,.29,.21,45],['백악관',-208,13,108,.233,-.28,4],['링컨 기념관',0,380,127,.22,3.01,4],['타이들 베이슨',238,170,175,.35,2.77,14]],
  20:[['모스크바 전경',0,0,406,.232,.07,0],['성 바실리 대성당',104,42,136,.246,-.41,46],['크렘린궁',-116,63,176,.48,.18,34],['볼쇼이 극장',-55,-319,117,.21,.22,30],['모스크바 시티',-414,-227,232,.21,-.43,71]],
@@ -2032,7 +2217,11 @@ function loadDistrict(k){
  if(k>=18){
  if(civicZone(k,x,z))continue
  w=28+r*6;d=24+rnd()*10
- if(k===18){
+ if(k>=21){
+ let peak=Math.exp(-Math.hypot(x+110,z+203)/310)
+ h=9+r*r*([24,39,62,48,52][k-21]+peak*[12,26,144,91,112][k-21])
+ if(k===21||k===22){w=27;d=27}
+ }else if(k===18){
  h=10+r*r*(28+142*Math.exp(-Math.hypot(x-382,z+218)/157))
  if(Math.abs(x)<245)h*=.62
  }else if(k===19){
@@ -2151,6 +2340,7 @@ function facadeStyle(b){
  if(cityId===16)style=[2,3,5,0][hash%4]
  if(cityId===18)style=b.h>62?hash%2:[2,3,5][hash%3]
  if(cityId===19)style=hash<78?4:2
+ if(cityId>=21)style=cityId<=22?[4,2,3][hash%3]:b.h>60?hash%2:hash%5
  if(cityId===20)style=b.h>55?hash%2:[4,2,4,3][hash%4]
  if(cityId===17)style=b.h>68?hash%2:[3,5,3][hash%3]
  if(cityId===4&&b.h>35)style=hash%2
@@ -2431,6 +2621,69 @@ function equipment(kind){
  let n=arr.length/3-4;idx.push(0,1,2,0,2,3,n,n+2,n+1,n,n+3,n+2)
  let geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(arr,3));geo.setIndex(idx);geo.computeVertexNormals();add(geo,c,0,0,0)
  }
+ if(kind==='carrier'||kind==='battleship'){
+ let carrier=kind==='carrier'
+ skin([[-55,-3,9,10,1.18],[-31,-4,11,11,1.14],[28,-4,11,11,1.15],[48,-3,7,10,1.1],[59,0,.5,7,1]],gray)
+ if(carrier){
+ slab(0,8,0,36,2,116,metal)
+ for(let x of [-16,-3,15])slab(x,9.1,0,.5,.1,115,0xe7e3cc)
+ for(let z=-53;z<58;z+=8)slab(-9,9.2,z,.52,.1,4,0xffc348)
+ for(let z of [-39,-22,24,41]){
+ slab(7,10,z,14,.41,3,gray)
+ pipe(7,10,z,1,14,0xa9b8bb)
+ slab(7,11,z-5,.6,3,3,gray)
+ }
+ }else{
+ for(let z of [-38,-24,24,38]){
+ let y=Math.abs(z)>30?9:13
+ pipe(0,y,z,6,y-4,metal,1,5);slab(0,y+2,z,11,4,10,gray)
+ for(let x of [-3,0,3])pipe(x,y+3,z+Math.sign(z)*10,.64,16,metal).rotation.x-=Math.sign(z)*.13
+ }
+ for(let x of [-9,9])for(let z=-15;z<=15;z+=6)pipe(x,9,z,2.1,4,gray,1,1.6)
+ }
+ let x=carrier?11:0
+ for(let j=0;j<4;j++){
+ slab(x,10+j*4,0,14-j*2,4,32-j*6,gray)
+ slab(x,12+j*4,0,14.4-j*2,1,32.4-j*6,black)
+ }
+ pipe(x,29,0,1,14,gray,1,.4);slab(x,33,0,10,.65,1,metal);round(x,27,4,2,2,2,0xffffff)
+ }
+ if(kind==='sub'){
+ round(0,-1,0,7,7,46,0x263038)
+ skin([[-10,4,2,8,1],[-3,4,2,10,1],[6,4,2,9,.7]],black)
+ slab(0,9,1,18,.6,3,metal);slab(0,1,-39,1,14,8,black);slab(0,0,-39,20,1,7,metal)
+ for(let x of [-1,1])pipe(x,15,0,.35,7,metal,1)
+ for(let z=10;z<28;z+=4)pipe(0,5,z,1.45,.85,gray,1)
+ }
+ if(kind==='bomber'||kind==='strike'){
+ let heavy=kind==='bomber',n=heavy?30:16
+ round(0,0,0,heavy?3:2,heavy?3:2,n,gray)
+ round(0,1.4,n*.68,1.8,1.4,4,windowBlue)
+ slab(0,4,-n*.79,.75,heavy?12:7,7,metal).rotation.x=-.37
+ for(let s of [-1,1]){
+ slab(s*n*.58,0,-2,n*1.29,1.1,heavy?10:6,gray).rotation.y=s*(heavy?.46:.09)
+ slab(s*6,2,-n*.81,13,.64,4,gray).rotation.y=s*.29
+ for(let j of [1,2]){
+ let x=s*n*.42*j,z=heavy?4-j*6:-2
+ if(heavy){
+ slab(x,-1,z,1,4,3,metal)
+ for(let q of [-1,1]){pipe(x+q*1.4,-3,z,1.4,8,metal);pipe(x+q*1.4,-3,z+4,1,.4,black)}
+ }else{
+ pipe(x,-1,z,.58,7,sand);pipe(x,-1,z+4,.6,2,black,2,.1)
+ }
+ }
+ if(!heavy){pipe(3*s,1,-7,1.5,9,metal);slab(s*6,3,-13,.5,5,4,gray)}
+ }}
+ if(kind==='flak'){
+ slab(0,2,0,9,3,15,olive)
+ for(let s of [-1,1]){
+ slab(s*4,1,0,2,2.5,15,black)
+ for(let z=-6;z<=6;z+=2)pipe(s*4.8,1,z,1,.6,olive,0)
+ for(let j of [0,1])pipe(s*3,7+j,5,.36,12,metal).rotation.x-=.45
+ }
+ pipe(0,5,0,4,4,olive,1,3);round(0,9,-3,3,2.5,.6,gray)
+ }
+
  if(kind==='rocket'||kind==='howitzer'){
  const rocket=kind==='rocket',hull=rocket?0x556541:0x9c9368
  slab(0,2,0,8,2.5,16,hull)
@@ -2568,7 +2821,14 @@ function unitModel(i){
  let kind=['ship','jet','heli','tank','rocket','drone','howitzer','tank','heli','jet'][i%10]
  if(i>=30&&kind==='ship')kind='jet'
  let g=joint(scene),rotor=joint(g,0,6.1,0)
- g.add(equipment(kind))
+ const variant=({0:'carrier',1:'bomber',5:'battleship',7:'flak',8:'sub',9:'strike'})[i]
+ if(i===20)kind='drone'
+ if(i===5||i===8)kind='ship'
+ g.add(equipment(variant||kind))
+ if(variant==='carrier'){
+ rotor.add(equipment('jet'))
+ rotor.position.set(-9,11,-37)
+ }
  if(kind==='heli')for(let j=0;j<2;j++)box(0,0,0,35,.26,1,steelWar,rotor).rotation.y=j*1.571
  if(kind==='ship')for(let s of [-1,1]){
  let o=box(s*10,.3,-33,.94,.18,68,basic(0xb4e2eb),g);o.rotation.y=-s*.14
@@ -2577,7 +2837,7 @@ function unitModel(i){
  rotor.position.set(0,.38,-9.23)
  for(let j=0;j<3;j++)box(0,0,0,5.6,.19,.19,steelWar,rotor).rotation.z=j*1.047
  }
- g.visible=false;return {g,rotor,i,kind,air:['jet','heli','drone'].includes(kind)}
+ g.visible=false;return {g,rotor,i,kind,variant,air:['jet','heli','drone'].includes(kind)}
 }
 
 
@@ -3782,11 +4042,15 @@ function exoticMotion(a,dt,d){
 let war=false,battle=null
 const troops=[],military=mat(0x59664b),steelWar=mat(0x222c34),visor=mat(0x277592),beacon=basic(0x57f4ff)
 const rounds=[],roundPool=[]
-function acquireRound(air){
- let item=roundPool.find(o=>o.air===air&&!o.g.visible)
+function acquireRound(air,bomb=false){
+ let item=roundPool.find(o=>o.air===air&&o.bomb===bomb&&!o.g.visible)
  if(!item){
  let g=joint(scene)
- if(air){
+ if(bomb){
+ let shell=mesh(sphere,mat(0x494f35),g);shell.scale.set(1.6,1.6,4.5)
+ for(let i=0;i<2;i++)box(0,0,-3.4,4.2,.32,2.3,steelWar,g).rotation.z=i*Math.PI/2
+ let band=mesh(sphere,basic(0xffbd30),g);band.scale.set(1.6,1.6,.29);band.position.z=1.4
+ }else if(air){
  let skin=mat(0xdddcca),fin=mat(0x515963)
  let tube=mesh(new T.CylinderGeometry(.78,.78,7,10),skin,g);tube.rotation.x=Math.PI/2
  let nose=mesh(new T.ConeGeometry(.8,2.5,10),fin,g);nose.rotation.x=Math.PI/2;nose.position.z=4.75
@@ -3797,7 +4061,7 @@ function acquireRound(air){
  let shell=mesh(sphere,basic(0xffe8a0),g);shell.scale.set(1.22,1.22,2.65)
  let tracer=mesh(sphere,basic(0xff7b27),g);tracer.scale.set(.8,.8,2.5);tracer.position.z=-2.7
  }
- item={air,g};roundPool.push(item)
+ item={air,bomb,g};roundPool.push(item)
  }
  item.g.visible=true
  return item.g
@@ -3806,16 +4070,23 @@ function clearRounds(){
  for(let r of rounds)r.g.visible=false
  rounds.length=0
 }
+const volley={carrier:[2,.2,3.2],sub:[1,0,2.9],battleship:[3,.14,2.8],flak:[6,.09,1.6],bomber:[4,.16,5.25],strike:[4,.12,2.6]}
 function launchRound(u,a){
  let ship=u.kind==='ship',jet=u.kind==='jet',rocket=u.kind==='rocket',gun=u.kind==='howitzer',drone=u.kind==='drone',air=u.air||rocket
  u.side=-(u.side||1)
  let start=u.g.localToWorld(rocket?V(((u.salvo%5)-2)*1.62,10,2.23):gun?V(0,13.14,15.35):drone?V(4*u.side,-1,3):ship?V(0,9,36):jet?V(6*u.side,-1,1):air?V(9*u.side,-1.6,3):V(0,5.2,18))
+ const v=u.variant
+ if(v){
+ air=['sub','carrier','strike'].includes(v)
+ if(v==='carrier')start=u.rotor.getWorldPosition(V())
+ else start=u.g.localToWorld(v==='sub'?V(0,5,17):v==='battleship'?V(u.side*3,13,54):v==='flak'?V(u.side*3,10,10):V(3*u.side,-3,0))
+ }
  let part=u.i%3===0?a.head:a.body,end=part.getWorldPosition(V()),dist=start.distanceTo(end)
- let g=acquireRound(air)
+ let g=acquireRound(air,v==='bomber')
  g.position.copy(start);g.lookAt(end);g.scale.setScalar(ship||gun?1.48:1)
- let power=(rocket?3.2:gun?16:drone?5:ship?11:jet?7:air?5:6)*(.095+.905*Math.min(850,a.maxHp)/628)
- rounds.push({a,part,g,start,end,air,ship,gun,rocket,power,age:0,smoke:0,duration:T.MathUtils.clamp(dist/(gun?245:rocket?315:air?425:560),gun?1.07:air?.45:.29,2.65),
- arc:gun?Math.max(89,dist*.38):rocket?68:ship?Math.min(174,dist*.24):air?20:Math.min(44,dist*.15),bend:air?u.side*29:0})
+ let power=(({bomber:8,carrier:9,battleship:6,flak:1.6,strike:3,sub:13})[v]??(rocket?3.2:gun?16:drone?5:ship?11:jet?7:air?5:6))*(.095+.905*Math.min(850,a.maxHp)/628)
+ rounds.push({v,a,part,g,start,end,air,ship,gun,rocket,power,age:0,smoke:0,duration:v==='bomber'?1.28:T.MathUtils.clamp(dist/(gun?245:rocket?315:air?425:560),gun?1.07:air?.45:.29,2.65),
+ arc:v==='bomber'?0:v==='sub'?148:v==='carrier'?20:v==='flak'?4:gun?Math.max(89,dist*.38):rocket?68:ship?Math.min(174,dist*.24):air?20:Math.min(44,dist*.15),bend:air?u.side*29:0})
  effect(sphere,0xffde85,start,air?1.7:3,.13,V(),ship?8:3)
  puff(start,gun?11:ship?7:3,.57,false)
  if(gun||rocket){
@@ -3836,6 +4107,8 @@ function updateRounds(dt){
  // Missiles keep tracking. Shells commit to the last aim point during final descent.
  if(live&&(r.air||t<.72))r.part.getWorldPosition(r.end)
  let q=r.start.clone().lerp(r.end,t)
+ if(r.v==='bomber')q.y=T.MathUtils.lerp(r.start.y,r.end.y,t*t)
+ if(r.v==='sub')q.lerpVectors(r.start,r.end,t*t)
  q.y+=4*t*(1-t)*r.arc
  q.x+=Math.sin(t*Math.PI)*r.bend
  if(p.distanceToSquared(q)>.01)r.g.lookAt(q)
@@ -3851,8 +4124,8 @@ function updateRounds(dt){
  if(miss<48)injure(r.a,miss>16?hit:q,r.power*(miss>30?.55:1))
  }
  puff(q,r.ship?14:8,.39,true);puff(q,r.ship?10:6,1.17,false)
- if(r.gun||r.rocket){
- let size=r.gun?16:8
+ if(r.gun||r.rocket||r.v==='bomber'||r.v==='battleship'){
+ let size=r.v==='bomber'?26:r.v==='battleship'?19:r.gun?16:8
  effect(sphere,0xffb03e,q,2,.28,V(0,4,0),size)
  effect(ring,0xffdc99,q,2,.38,V(),size*1.65)
  for(let j=0;j<5;j++)effect(cube,0xffaa54,q,1.1,.51,V(rnd()*64-32,rnd()*62,rnd()*54-27))
@@ -3961,7 +4234,7 @@ function fireControl(u,enemies){
  let d=u.g.position.distanceTo(a.root.position)
  let flying=a.winged||[5,13,15,16].includes(a.type)
  let rank=d+remaining/a.maxHp*106
- if(flying)rank+=u.air?-140:100
+ if(flying)rank+=u.variant==='flak'?-600:u.air?-140:100
  if(u.kind==='howitzer'||u.kind==='rocket')rank-=Math.min(d,450)*.8
  if(u.kind==='drone')rank+=remaining*.24
  if(rank<cost){best=a;cost=rank}
@@ -3989,8 +4262,18 @@ function warStep(dt){
  let angle=u.i*2.4+(u.air?t*.25:0),dx=Math.sin(angle),dz=Math.cos(angle)
  if(u.kind==='ship'){
  g.visible=true
- let slot=u.i/10
- p.copy(fleetPoint(slot,t));g.rotation.y=Math.atan2(fleetPoint(slot,t+.1).x-p.x,fleetPoint(slot,t+.1).z-p.z);g.rotation.z=.026*Math.sin(t*1.5+slot)
+ let slot=u.i===5?1:u.i===8?2:u.i===10?2:u.i/10
+ let patrol=t+(u.i===10?34:0)
+ p.copy(fleetPoint(slot,patrol))
+ let heading=fleetPoint(slot,patrol+.1).sub(p)
+ g.rotation.y=Math.atan2(heading.x,heading.z);g.rotation.z=.026*Math.sin(t*1.5+slot)
+ if(u.variant==='sub')p.y-=7+7*Math.sin(t*.82)
+ if(u.variant==='carrier'){
+ let phase=Math.max(0,t-u.delay)%7/7
+ let flight=f=>V(-9+Math.sin(2*Math.PI*f)*130,11+Math.sin(Math.PI*f)**2*176,-37+Math.sin(2*Math.PI*f)*212+Math.sin(Math.PI*f)**2*202)
+ u.rotor.position.copy(flight(phase))
+ u.rotor.lookAt(g.localToWorld(flight(phase+.002)))
+ }
  }else if(u.kind==='drone'){
  g.visible=true
  let f=t*.39+u.i,phase=260+u.i*1.5
@@ -4001,10 +4284,18 @@ function warStep(dt){
  }else if(u.kind==='jet'){
  g.visible=true
  let f=t*.75+u.i*2.4
+ if(u.variant==='bomber'||u.variant==='strike'){
+ let heavy=u.variant==='bomber',phase=heavy?t*.48-1.26:t*.71+u.i
+ let run=q=>V(Math.sin(q)*(heavy?412:324),(heavy?310:154)+48*Math.cos(q*2),Math.sin(2*q)*112)
+ p.copy(anchor).add(run(phase))
+ g.lookAt(anchor.clone().add(run(phase+.01)))
+ g.rotateZ(.35*Math.sin(phase))
+ }else{
  if(!u.center)u.center=anchor.clone()
  u.center.addScaledVector(anchor.clone().sub(u.center).setY(0).clampLength(0,84),dt)
  p.set(u.center.x+Math.cos(f)*264,202+u.i*2+Math.sin(f*2)*47,u.center.z+Math.sin(f)*264)
  g.rotation.set(-.22*Math.cos(f*2),-f,.37,'YXZ')
+ }
  }else{
  if(!g.visible){
  g.visible=true;p.set(anchor.x+dx*310,0,anchor.z+dz*310)
@@ -4028,11 +4319,19 @@ function warStep(dt){
  g.rotation.y=Math.atan2(aim.x-p.x,aim.z-p.z);u.rotor.rotation.y+=dt*32;u.recoil*=Math.exp(-dt*8);g.rotation.x=-u.recoil*.13
  } 
  if((u.reload-=dt)<=0){
+ if(u.variant==='bomber'&&!u.salvo){
+ let phase=t*.48-1.26
+ if(Math.abs(Math.sin(phase+.68))>.15)continue
+ }
  let target=fireControl(u,enemies)
  if(!target)continue
  u.lock=target
  if(!u.air&&u.kind!=='ship')g.rotation.y=Math.atan2(target.root.position.x-p.x,target.root.position.z-p.z)
- if(u.kind==='rocket'){
+ if(u.variant){
+ let [count,gap,pause]=volley[u.variant]
+ u.salvo=(u.salvo+1)%count
+ u.reload=u.salvo?gap:pause
+ }else if(u.kind==='rocket'){
  u.salvo=(u.salvo+1)%5
  u.reload=u.salvo===0?3.31:.17
  }else u.reload=u.kind==='howitzer'?3.04:u.kind==='drone'?1.84:1.56+(u.i%4)*.085
@@ -4050,8 +4349,13 @@ function warStep(dt){
  }
  let left=troops.slice(0,b.deployed).filter(u=>!u.dead),air=left.filter(u=>u.air).length
  let status=!left.length?'방어선 붕괴':!pack.length?'방어 성공':t<3?'긴급 출동':left.length<=6?'최후 저항':left.length<=b.deployed*.68?'지원 요청':'교전 중'
- let total=kind=>left.filter(u=>u.g.visible&&u.kind===kind).length
- $('#battle').textContent=status+'　전차 '+total('tank')+' · 헬기 '+total('heli')+' · 전투기 '+total('jet')+' · 군함 '+total('ship')+' · 자주포 '+total('howitzer')+' · 다연장 '+total('rocket')+' · 드론 '+total('drone')+'　괴수 격퇴 '+b.kills
+ let counts={tank:'전차',heli:'헬기',jet:'전투기',ship:'군함',howitzer:'자주포',rocket:'다연장',drone:'드론'}
+ let regular=Object.entries(counts).flatMap(([kind,name])=>{
+ let n=left.filter(u=>u.g.visible&&!u.variant&&u.kind===kind).length
+ return n?[name+' '+n]:[]
+ })
+ const reinforcements=left.filter(u=>u.g.visible&&u.variant).map(u=>({carrier:'항공모함',sub:'잠수함',battleship:'전함',bomber:'대형 폭격기',strike:'지상공격기',flak:'자주대공포'})[u.variant])
+ $('#battle').textContent=status+'　'+regular.join(' · ')+'　괴수 격퇴 '+b.kills+(reinforcements.length?'　◆ '+reinforcements.join(' · '):'')
  if(!pack.length){clearRounds();for(let u of troops)if(!u.dead)u.g.visible=false;battle=null}
 }
 
