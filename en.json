@@ -346,5 +346,18 @@
   "폭탄 투하": "Drop bombs",
   "함재기": "Carrier fighter",
   "선회": "Steer",
-  "시점": "View"
+  "시점": "View",
+  "다연장 로켓포": "Multiple rocket launcher",
+  "무인 공격기": "Combat drone",
+  "공격헬기": "Attack helicopter",
+  "미사일 전환": "Switch to missiles",
+  "함포 전환": "Switch to gun",
+  "기관포 전환": "Switch to cannon",
+  "함포 사격": "Naval gun",
+  "기관포 연사": "Cannon burst",
+  "주포 발사": "Fire main gun",
+  "곡사 포격": "Artillery fire",
+  "로켓 일제 사격": "Rocket barrage",
+  "유도탄 발사": "Guided missile",
+  "고도": "Altitude"
 }

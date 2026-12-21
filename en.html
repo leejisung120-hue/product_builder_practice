@@ -4135,11 +4135,11 @@ function exotic(type){
  let [w,h,d,base,hy,hz]=[[22,20,43,147,13,41],[16,16,18,94,0,10],[31,52,28,72,-16,17],[32,19,39,38,0,33],[36,43,23,63,26,20],[19,22,41,62,37,40],[29,17,44,29,3,37]][k]
  bulb(body,skin,0,0,0,w,h,d)
  head.position.set(0,hy,hz);bulb(head,armor,0,0,0,15,13,k===1?23:15)
- bulb(jaw,dark,0,-7,9,12,5,12)
+ if([1,4].includes(k))bulb(jaw,dark,0,-7,9,12,5,12)
  for(let s of [-1,1]){
  bulb(head,dark,s*10,3,10,5,4,5)
  bulb(head,light,s*10,3,13,3.4,1.9,3)
- for(let j=0;j<4;j++)spike(head,ivory,s*(4+j*2),-3,17-j,0,-(j===2?9:4),1,1.25)
+ if(k===1||k===4)for(let j=0;j<4;j++)spike(head,ivory,s*(4+j*2),-3,17-j,0,-(j===2?9:4),1,1.25)
  }
  if(k===0){
  spike(head,ivory,0,1,10,0,-10,25,9)
@@ -4929,6 +4929,7 @@ function animateMonster(a,dt,drive){
  if(a.type<5&&t>=9.96){t=a.t=.86;a.step=1.4;a.cycle=-1;a.started=false;a.cues.clear();a.beamed=0;a.pulseAt=0}
  }
  if(a.type>=12)return eliteMotion(a,dt,drive)
+ if(a.illustration)regularMotion(a,t,drive?(drive.action?.72:0):Math.pow(Math.max(0,Math.cos((t-.65)*1.82)),8)*.63)
  if(a.type>=5)return exoticMotion(a,dt,drive)
  const smooth=(x,l,h)=>T.MathUtils.smoothstep(x,l,h)
  let cycle=Math.floor(Math.max(0,t-.85)/3.06),u=t-.85-cycle*3.06,side=cycle%2?1:-1
@@ -6219,7 +6220,7 @@ function animeFinish(k,root,body,head,jaw,appendages,fans,skin,coat,metal,dark,s
  let mats=[skin,coat,metal,dark,shine,ice,white,scarlet,gold,pearl,shade,fire,azure]
  return bakeInk(root,k,mats,palette,flow,blinks)
 }
-function bakeInk(root,k,mats,palette,flow,blinks){
+function bakeInk(root,k,mats,palette,flow,blinks,regularColor){
  let cel=inkMaterial(k)
  const buckets=new Map()
  root.traverse(o=>{
@@ -6248,7 +6249,10 @@ function bakeInk(root,k,mats,palette,flow,blinks){
  let painted=mesh(geo,cel.paint,parent);painted.castShadow=true
  let outline=mesh(geo,cel.ink,parent);outline.raycast=()=>{};outline.renderOrder=1
  }
- driftingLights(root,k,cel.uniforms)
+ if(regularColor){
+ cel.uniforms.aura.value.set(regularColor).convertLinearToSRGB()
+ cel.uniforms.species.value=3
+ }else driftingLights(root,k,cel.uniforms)
  return {flow,blinks,cel}
 }
 function inkMaterial(k){
@@ -6286,7 +6290,7 @@ function inkMaterial(k){
  col=mix(col,col*vec3(.49,.72,.94),smoothstep(.18,.7,edge)*.52);
  col+=vec3(.02,.07,.1)*smoothstep(.58,.91,edge);
  }
- if(species>1.5&&ice>.5)col=mix(col,vec3(.13,.37,.92),smoothstep(52.,85.,p.y)*.75);
+ if(species>1.5&&species<2.5&&ice>.5)col=mix(col,vec3(.13,.37,.92),smoothstep(52.,85.,p.y)*.75);
  if(species>.5&&species<1.5&&id<1.5){
  float arc=sin(p.x*.046+p.z*.061-clock*.92);
  col+=vec3(.065,.2,.32)*smoothstep(.73,1.,arc);
@@ -7065,7 +7069,233 @@ function eliteMotion(a,dt,d){
  effect(ring,color,q,3,.42,V(),r);puff(q,r*.35,.78,k===0)
  }
 }
-function createSpecies(type){return type<2?monster(type===1):type<5?wildBeast(type):type<12?exotic(type):eliteModel(type)}
+// Color keys: hide, mantle, metal, eye light, secondary hue.
+const regularKeys=[
+ [0x252133,0x93354a,0xf3a553,0xff6434,0x581e39],
+ [0x142b48,0x297c92,0xd7faff,0x3cffe1,0x4950a0],
+ [0x452039,0xd54132,0xffb64a,0xffed79,0x871c32],
+ [0x3f334a,0x754644,0xd5a348,0x65f6ff,0x342545],
+ [0x102d36,0x248151,0xecdb71,0xbaff3b,0x104e51],
+ [0x30235a,0xaa384f,0xffb642,0xfff37e,0xf56a2b],
+ [0x163943,0x29836b,0xe9b637,0xcaff45,0x0c5366],
+ [0x201643,0x69409c,0x5dd9ec,0x56ffeb,0xc34099],
+ [0x241933,0x792063,0xee98ff,0xff3ccf,0x55209b],
+ [0x282137,0x602e3a,0xfc8630,0xff4619,0xa62c27],
+ [0x345589,0xa7e3fb,0xe7feff,0x4cffff,0x5e90e7],
+ [0x171936,0x354369,0xf7b03c,0xff971c,0x992d46]
+]
+function illustrate(a,type){
+ let {root,body,head}=a,[hide,coat,trim,fire,accent]=regularKeys[type]
+ let palette=[hide,coat,trim,0x101126,fire,accent,0xfff9df,accent,trim,0xffebc1]
+ let mats=palette.map(c=>basic(c)),[skin,plate,gold,black,light,crystal,white,second,,bone]=mats
+ // Remap the underlying articulated meshes before merging by joint.
+ root.traverse(o=>{
+ if(!o.isMesh)return
+ let m=o.material,c=m.color.getHex()
+ let id=m.isMeshBasicMaterial?4:[0x0b0a0b,0x140e18,0x120f1a,0x36151b].includes(c)?3:
+ [0xe7d4a5,0xf6dfb1,0xe5ca98].includes(c)?9:
+ [0x99816a,0x73928a,0xd19151,0xc2ab84,0x76a466].includes(c)?2:
+ [0x433937,0x324752,0xb95027,0x897464,0x224331,0xb57847,0xbf9b38,0x236477,0x743769,0x693427,0xd3f3ff,0x845036].includes(c)?1:c===0x447575?7:0
+ o.material=mats[id]
+ })
+ let ornaments=[]
+ function wave(parent,x,y,z,side,amplitude,phase){
+ let g=joint(parent,x,y,z)
+ ornaments.push({g,side,amplitude,phase});return g
+ }
+ function arc(g,m,...path){return sculpt(g,m,path,.009,9)}
+ function oval(g,m,x,y,z,w,h,d,angle=0){
+ let o=mesh(sphere,m,g);o.position.set(x,y,z);o.scale.set(w,h,d);o.rotation.z=angle
+ }
+ // Folded blade with a raised spine, contrasting bevels and a tapered point.
+ function plume(g,m,x,y,z,X,Y,Z,w,roll=0){
+ let axis=V(X,Y,Z),dir=axis.clone().normalize(),cross=V().crossVectors(dir,Math.abs(dir.z)>.92?V(0,1,0):V(0,0,1)).normalize().applyAxisAngle(dir,roll)
+ let n=V().crossVectors(cross,dir).normalize()
+ if(n.z<0)n.negate()
+ let point=(u,l,h)=>V(x,y,z).addScaledVector(axis,u).addScaledVector(cross,w*l).addScaledVector(n,h*w)
+ let base=point(0,0,0),tip=point(1,0,0),ridge=point(.4,0,.42),a=point(.34,-1,0),b=point(.48,.78,0)
+ for(let [mat,pts] of [[m,[base,a,ridge,a,tip,ridge]],[m===plate?second:plate,[base,ridge,b,b,ridge,tip]]]){
+ let geo=new T.BufferGeometry().setFromPoints(pts);geo.computeVertexNormals();mesh(geo,mat,g)
+ }
+ arc(g,m===gold?white:light,[...base.toArray(),.08],[...ridge.toArray(),w*.115],[...tip.toArray(),.04])
+ }
+ function crest(g,s,x,y,z,reach){
+ arc(g,gold,[s*x,y,z,4.5],[s*(x+9),y+6,z-4,3.7],[s*(x+13),y+reach*.64,z-11,2.4],[s*(x+8),y+reach,z-7,.06])
+ }
+ for(let s of [-1,1]){
+ let x=[14,9,16,14,9][type]||10,y=type===2?16:type===3?2:4,z=[14,14,12,18,16][type]||16
+ // Brow, almond-shaped iris, slit pupil and glint.
+ function face(g){
+ arc(g,black,[s*(x-5),y+1,z,1],[s*x,y+3,z-1,2.2],[s*(x+6),y+7,z-7,.08])
+ oval(g,light,s*x,y,z,3.6,1.52,1.2,s*.35)
+ oval(g,black,s*x,y,z+1.13,.47,1.24,.3,s*.18)
+ oval(g,white,s*(x-.92),y+.52,z+1.27,.54,.48,.25)
+ }
+ face(head)
+ if(type===0){
+ crest(head,s,9,9,-1,33)
+ for(let i=0;i<5;i++)plume(body,i%2?plate:gold,s*(18+i*4),24-i*3,11,s*(10+i*5),29-i*3,-23,8)
+ for(let i=0;i<4;i++)arc(body,i?second:gold,[s*2,17-i*5,26,1],[s*17,22-i*5,28,2],[s*31,24-i*5,18,.15])
+ for(let j=0;j<4;j++)plume(head,plate,s*11,5-j*3,3,s*18,11-j*5,-16,4)
+ }else if(type===1){
+ let fan=wave(head,s*9,5,-3,s,.14,s)
+ for(let i=0;i<5;i++)plume(fan,i===0?gold:plate,0,0,0,s*(7+i*4),28-8*i,-37,5)
+ let wing=a.wings.find(o=>o.s===s).wing
+ for(let i=0;i<6;i++)plume(wing,i%3?plate:gold,s*(14+i*10),14+i*5,1-i*4,s*(19+i*3),26-i*2,-22,5)
+ arc(wing,light,[0,4,6,.2],[s*36,43,-5,1.45],[s*79,52,-27,1],[s*109,55,-46,.05])
+ }else if(type===2){
+ for(let j=0;j<6;j++)plume(body,j%3?plate:gold,s*(7+j*6),25-j,16,s*(12+j*3),30-j*2,-17,8)
+ let hand=a.limbs.find(l=>l.s===s).hand
+ for(let i=0;i<4;i++)arc(hand,i%2?gold:plate,[s*14,0,i*5,2],[s*7,13,i*5,3],[s*-9,11,i*5,.4])
+ for(let j=0;j<5;j++)oval(hand,light,s*11,9,7+j*5,1.5,2,1.7)
+ }else if(type===3){
+ let mane=wave(head,s*16,7,-3,s,.095,1)
+ for(let i=0;i<9;i++)plume(mane,i%3?plate:gold,0,10-i*3,0,s*(15+i*1.4),-11-i*3,-16,7)
+ for(let i=0;i<3;i++)arc(head,gold,[s*18,19-i*8,10,2],[s*12,21-i*8,18,3],[0,13-i*8,25,.6])
+ arc(head,light,[s*16,-12,19,.5],[s*26,-19,38,1.2],[s*33,-7,60,.12])
+ }else if(type===4){
+ for(let g of [head,...a.necks.map(n=>n.skull)]){
+ if(g!==head)face(g)
+ crest(g,s,6,7,1,g===head?31:23)
+ for(let j=0;j<4;j++)plume(g,j===0?gold:plate,s*9,5-j*3,1,s*(11+j*2),12-j*6,-16,4)
+ }
+ for(let j=0;j<6;j++)plume(body,plate,s*15,17,19-j*8,s*19,24-j*2,-19,7)
+ }else if(type===5){
+ let wing=a.parts.find(w=>w.s===s)
+ for(let j=0;j<10;j++)plume(j<6?wing.g:wing.tip,j%3?gold:second,s*(j<6?j*11:(j-6)*9),j<6?11:4,4,s*(28+j),10-j*2,-54,6,.85)
+ let crestNode=wave(head,s*6,7,-2,s,.13,2)
+ for(let j=0;j<6;j++)plume(crestNode,j%2?plate:gold,0,0,0,s*(5+j*4),35-j*6,-32,5)
+ for(let i=0;i<4;i++)plume(body,i%2?gold:plate,s*5,-2,25,s*(14+i*2),-23+i*4,4,6)
+ }else if(type===6){
+ let hood=wave(body,s*11,-5,-8,s,.075,.4)
+ for(let j=0;j<9;j++)plume(hood,j%4?plate:gold,0,-4*j,0,s*(30+12*Math.sin(j*.46)),25-6*j,-3,8)
+ oval(hood,black,s*21,-10,4,10,17,2,s*.34)
+ oval(hood,gold,s*21,-10,6,7,13,2,s*.34)
+ oval(hood,light,s*21,-10,8,2,9,1,s*.34)
+ for(let {g,i} of a.parts)if(i%2===0){
+ let r=17*(1-(i/36)**2)
+ arc(g,i%4?gold:second,[0,r,3,.5],[s*r*.8,r*.75,0,2],[s*r,0,-7,.2])
+ }
+ }else if(type===7){
+ let fin=wave(body,s*22,16,-6,s,.19,1)
+ for(let j=0;j<6;j++)plume(fin,j%2?crystal:plate,0,-j*5,0,s*(28+j*3),39-j*7,-15,8)
+ for(let i=0;i<4;i++)arc(body,i%2?light:second,[s*3,47-i*7,15+i*2,1],[s*18,28-i*6,23,2],[s*28,16-i*6,14,.4])
+ for(let {chain} of a.parts)chain.forEach((g,i)=>{
+ let r=11-i*1.24
+ oval(g,i%3?light:gold,s*r*.78,-r*.63,10,r*.28,r*.24,r*.38)
+ if(i===6)plume(g,plate,0,0,4,s*7,2,22,4)
+ })
+ }else if(type===8){
+ for(let j=0;j<4;j++)arc(body,j%2?light:gold,[0,47-j*3,-35+j*8,1],[s*24,40-j*3,-39+j*10,1.8],[s*36,19,-39+j*10,.2])
+ for(let part of a.parts.filter(p=>p.s===s)){
+ plume(part.g,plate,s*19,13,10-part.i*6,s*28,31,13-part.i*9,6)
+ plume(part.g,gold,s*39,24,20-part.i*14,s*13,24,0,4)
+ }
+ plume(head,second,s*7,-1,8,s*15,-31,16,6)
+ }else if(type===9){
+ let arm=a.parts.find(p=>p.arm&&p.s===s).g
+ for(let j=0;j<5;j++){
+ plume(arm,j%2?plate:gold,s*9,-62+j*11,8,s*(19+j*3),24,-9,10)
+ arc(arm,light,[s*10,-69+j*11,18,.4],[s*21,-66+j*11,11,1.7],[s*25,-61+j*11,0,.2])
+ }
+ crest(head,s,9,7,-5,24)
+ for(let j=0;j<5;j++)plume(head,plate,s*10,5-j*3,0,s*17,-3-j*5,-2,5)
+ }else if(type===10){
+ for(let j=0;j<6;j++){
+ let x=14+j*8,y=19+j*7
+ plume(head,crystal,s*x,y,-j*2,s*(j*4-7),33-j,-6,4.3)
+ plume(body,j%2?plate:crystal,s*9,9,28-j*10,s*19,21,-19,7)
+ }
+ let veil=wave(head,s*9,-3,1,s,.18,.2)
+ for(let i=0;i<5;i++)plume(veil,i%2?plate:crystal,0,0,0,s*(18+i*3),-22-i*5,-11-i*6,6)
+ }else{
+ let claw=a.parts.find(p=>p.s===s&&p.claw).g
+ for(let j=0;j<5;j++)plume(claw,j%2?plate:gold,s*28,7,14+j*8,s*19,12,14,6)
+ for(let j=0;j<6;j++)arc(body,j%2?gold:plate,[0,18,21-j*9,2],[s*23,14,25-j*9,4],[s*30,1,18-j*9,.3])
+ for(let g of a.parts.find(p=>p.chain).chain)plume(g,gold,s*4,4,-4,s*10,12,-7,4)
+ }
+ }
+ if(type===0)for(let i=0;i<8;i++)plume(body,i%2?gold:plate,0,28-i*5,-13,0,37-i*2,-37,12,1.55)
+ if(type===3)oval(head,light,0,13,24,4,6,2)
+ if(type===7)for(let j=-2;j<=2;j++)plume(body,crystal,j*6,36,0,j*10,44-j*j*4,-14,8)
+ if(type===10)plume(head,crystal,0,9,8,0,33,4,6)
+ // Species-specific muzzle, collar and limb details.
+ for(let s of [-1,1]){
+ if(type===2){
+ for(let i=0;i<3;i++)arc(head,i===1?gold:second,[s*3,5-i*4,13,1.2],[s*13,7-i*4,11,2],[s*25,12-i*4,4,.2])
+ for(let i=0;i<4;i++)arc(body,gold,[s*2,29,20-i*10,1],[s*22,32,9-i*10,2],[s*44,21,-i*10,.1])
+ }
+ if(type===4){
+ for(let g of [head,...a.necks.map(n=>n.skull)]){
+ arc(g,gold,[0,5,21,.1],[s*7,8,16,1.6],[s*13,10,2,.6])
+ oval(g,black,s*4,3,21,1.2,.82,1.1)
+ for(let i=0;i<4;i++)arc(g,bone,[s*(6+i),-2,17-3*i,1.5],[s*(6+i),-6,18-3*i,.1])
+ }
+ for(let j=0;j<5;j++)arc(body,j%2?plate:gold,[0,17-5*j,35,2],[s*13,20-5*j,31,3],[s*25,22-5*j,21,.3])
+ }
+ if(type===5){
+ let tip=a.parts.find(p=>p.s===s).tip
+ for(let i=0;i<8;i++){
+ let x=s*(4+i*5)
+ arc(tip,i%3?second:gold,[x,3,3,2],[x+s*21,0,-25,6,2],[x+s*(52+i*2),-12,-59+i*3,.12])
+ arc(tip,light,[x,4,4,.4],[x+s*21,2,-25,.85],[x+s*(52+i*2),-11,-59+i*3,.05])
+ }
+ for(let j=0;j<4;j++)arc(body,j%2?gold:plate,[0,-13,37,1],[s*14,-10,28-j*5,4],[s*23,-1,13-j*6,.1])
+ arc(a.jaw,gold,[0,-5,11,6],[0,-7,21,4],[0,-9,29,.1])
+ }
+ if(type===6){
+ arc(head,gold,[0,3,32,.1],[s*8,7,22,1.4],[s*14,8,6,2],[s*22,15,-15,.1])
+ oval(head,black,s*4,3,31,.9,1.1,1)
+ }
+ if(type===7){
+ for(let j=0;j<3;j++){
+ let t=wave(a.jaw,s*(3+j*4),-5,12,s,.22,j*2)
+ arc(t,j===1?second:plate,[0,1,0,4],[s*(2+j*3),-9,7,3],[s*(6+j*4),-18,6,2],[s*(4+j*6),-24+j*4,12,.1])
+ oval(t,light,s*(2+j*3),-9,10,1.4,1.8,1)
+ }
+ for(let j=0;j<5;j++)oval(body,j%2?light:gold,s*(19+j),j*5,22-j,.92,1.6,2)
+ }
+ if(type===8||type===11){
+ arc(a.jaw,type===8?plate:gold,[s*6,0,12,4],[s*9,-5,18,4],[s*8,-12,21,2],[s*3,-17,24,.1])
+ for(let j=0;j<3;j++)arc(head,second,[s*12,6-j*4,8,1.5],[s*19,8-j*4,1,2],[s*25,10-j*5,-11,.1])
+ }
+ if(type===9){
+ let fist=a.parts.find(p=>p.arm&&p.s===s).g
+ oval(fist,skin,0,0,0,23,21,22)
+ for(let i=0;i<4;i++){
+ let y=-47-i*5
+ arc(fist,i===1?gold:plate,[s*25,y,0,3],[s*12,y,13,4],[-s*6,y,6,1])
+ oval(fist,plate,s*9+i*8-12,-77,24,4,8,5)
+ }
+ arc(head,black,[s*12,0,12,3],[s*6,-1,17,4],[0,0,17,4])
+ oval(head,second,s*3,0,20,1.3,1,1)
+ }
+ if(type===10){
+ arc(head,plate,[0,0,8,9],[0,-4,17,7],[0,-6,23,5])
+ oval(head,black,0,-5,26,5,3,3)
+ arc(head,plate,[s*10,6,1,3],[s*20,11,-2,5],[s*29,16,-8,.1])
+ arc(head,second,[s*13,7,4,1],[s*21,11,2,2],[s*28,15,-6,.1])
+ for(let j=0;j<7;j++)arc(body,j%2?plate:crystal,[s*7,24-j*3,32,5],[s*11,15-j*3,43-j,6],[s*(4+j*2),2-j*4,49-j,.1])
+ for(let leg of a.parts.filter(p=>p.s===s)){
+ for(let j=0;j<3;j++)oval(leg.g,j===1?light:plate,s*8,-49-j*3,1,7,1.8,7)
+ oval(leg.g,skin,s*9,-64,11,7,5,9)
+ }
+ }
+ }
+ let art=bakeInk(root,2,mats,palette,[],[],fire)
+ a.illustration={art,ornaments}
+ return a
+}
+function regularMotion(a,t,force){
+ const {art,ornaments}=a.illustration
+ art.cel.uniforms.clock.value=t
+ art.cel.uniforms.power.value=force
+ for(let {g,side,amplitude,phase} of ornaments){
+ g.rotation.z=side*amplitude*(Math.sin(t*2.9+phase)+force*2)
+ g.rotation.x=Math.cos(t*2+phase)*.08
+ }
+}
+function createSpecies(type){return type>=12?eliteModel(type):illustrate(type<2?monster(type===1):type<5?wildBeast(type):exotic(type),type)}
 const book=$('#catalog'),menu=$('#breed'),entries=[...menu.options].slice(1).map(o=>o.text.split(' · ')),demos=new Map()
 const normalGroup=document.createElement('optgroup'),rareGroup=document.createElement('optgroup')
 normalGroup.label='Standard';rareGroup.label='Premium'
@@ -7081,7 +7311,7 @@ for(let [x,y,z,c,i] of [[-2,4,4,0xffebd5,2.6],[3,2,-4,0x7caaff,4.6],[-3,-1,-2,0x
  let o=new T.DirectionalLight(c,i);o.position.set(x,y,z);stageScene.add(o)}
 function showEntry(type){
  zoomArt=1;picked=type;spin=type===15?-.49:type===17?-.71:type===14?-.33:type===13?-.35:-.44
- let rare=type>=12,data=elites[type-12],tint=data?.color||'#68f8d4'
+ let rare=type>=12,data=elites[type-12],tint=data?.color||'#'+regularKeys[type][3].toString(16).padStart(6,'0')
  book.style.setProperty('--accent',tint);book.dataset.tier=rare?'rare':'regular'
  $('#standard').classList.toggle('chosen',!rare);$('#elite').classList.toggle('chosen',rare)
  $('#entries').replaceChildren()
@@ -7115,12 +7345,27 @@ function drawPreview(t){
  let a=demos.get(picked)
  if(turning===null&&zoomArt===1)spin+=.00058
  if(picked>=12)elitePose(a,t*.001,.14*Math.sin(t*.0013),-1,0)
+ else{
+ let time=t*.001
+ regularMotion(a,time,.13+.11*Math.sin(time*2))
+ a.body.scale.y=1+.022*Math.sin(time*2.2)
+ a.head.rotation.y=.13*Math.sin(time*1.42)
+ a.jaw.rotation.x=.08+.07*Math.cos(time*2.8)
+ if(picked===5)for(let p of a.parts){p.g.rotation.z=p.s*.33*Math.sin(time*2.1);p.tip.rotation.z=p.s*.42*Math.sin(time*2.1-.7)}
+ if(picked===1)for(let w of a.wings)w.wing.rotation.z=w.s*.22*Math.sin(time*2.2)
+ if(picked===6)for(let {g,i} of a.parts){
+ let r=Math.min(1,i/10)
+ g.position.x=12*Math.sin(1.88)+r*26*Math.sin(time*1.4-i*.37)
+ if(i>10)g.position.z=-36-(i-10)*6
+ }
+ if(picked===7)for(let p of a.parts)p.chain.forEach((o,i)=>{o.rotation.y=.16*Math.sin(time*2+p.j+i*.6)})
+ }
  a.root.rotation.y=spin
  let center=[96,68,64,68,96,146,65,66,54,72,74,53,96,151,85,104,99,76][picked]
- let radius=[133,175,127,142,140,184,175,158,117,114,133,132,135,149,132,148,142,134][picked]
+ let radius=[133,175,127,142,140,174,102,158,117,114,133,132,135,149,132,148,142,134][picked]
  showCam.aspect=w/h;showCam.zoom=zoomArt;showCam.updateProjectionMatrix()
  if(picked>=12)center+=Math.min(1,(zoomArt-1)*1.1)*[42,0,-8,45,8,-20][picked-12]
- showCam.position.set(0,center+radius*(picked===13?2.37:picked===14?.61:picked===17?1.28:picked===15?.98:.36),radius*3.18/Math.min(1,showCam.aspect))
+ showCam.position.set(0,center+radius*(picked===5?1.68:picked===13?2.37:picked===14?.61:picked===17?1.28:picked===15?.98:.36),radius*3.18/Math.min(1,showCam.aspect))
  showCam.lookAt(0,center,0);preview.render(stageScene,showCam)
 }
 $('#portrait').onwheel=e=>{e.preventDefault();zoomArt=T.MathUtils.clamp(zoomArt*Math.exp(-e.deltaY*.0012),.76,2.85)}
@@ -7144,7 +7389,7 @@ $('#applyEntry').onclick=()=>{
 let vehicle=null
 const helm=document.createElement('select'),consoleBar=document.createElement('div')
 helm.id='helm';helm.setAttribute('aria-label','Pilot a vehicle')
-for(let [value,label] of Object.entries({'':'Pilot a vehicle',carrier:'Carrier',battleship:'Battleship',sub:'Submarine',bomber:'Heavy bomber',strike:'Strike aircraft',flak:'AA gun'}))helm.add(new Option(label,value))
+for(let [value,label] of Object.entries({'':'Pilot a vehicle',carrier:'Carrier',battleship:'Battleship',sub:'Submarine',bomber:'Heavy bomber',strike:'Strike aircraft',flak:'AA gun',tank:'Tanks',howitzer:'Howitzers',rocket:'Multiple rocket launcher',heli:'Attack helicopter',jet:'Jets',drone:'Combat drone',ship:'Ships'}))helm.add(new Option(label,value))
 $('#orbit').before(helm)
 consoleBar.id='cockpit'
 consoleBar.innerHTML='<div><strong></strong><span></span></div><button id="aux"></button><button id="salvo"></button><button id="disembark">Esc · Exit</button>'
@@ -7163,9 +7408,9 @@ function disembark(){
 }
 function helmLabels(){
  let v=vehicle,k=v.key
- aux.hidden=!['carrier','sub'].includes(k)
- aux.textContent='Space · '+(k==='sub'?(v.dive?'Surface':'Dive'):v.flying?'Return to carrier':'Launch fighter')
- v.label=v.flying?'Launch missile':({carrier:'Launch fighter',sub:'Launch missile',battleship:'Fire broadside',flak:'Fire AA guns',strike:'Fire rockets',bomber:'Drop bombs'})[k]
+ aux.hidden=!['carrier','sub','ship','heli','jet'].includes(k)
+ aux.textContent='Space · '+(['ship','heli','jet'].includes(k)?(v.altFire?'Switch to missiles':k==='ship'?'Switch to gun':'Switch to cannon'):k==='sub'?(v.dive?'Surface':'Dive'):v.flying?'Return to carrier':'Launch fighter')
+ v.label=v.altFire?(k==='ship'?'Naval gun':'Cannon burst'):v.flying?'Launch missile':({tank:'Fire main gun',howitzer:'Artillery fire',rocket:'Rocket barrage',jet:'Launch missile',heli:'Launch missile',drone:'Guided missile',ship:'Launch missile',carrier:'Launch fighter',sub:'Launch missile',battleship:'Fire broadside',flak:'Fire AA guns',strike:'Fire rockets',bomber:'Drop bombs'})[k]
  salvoButton.textContent=v.label
  consoleBar.querySelector('strong').textContent=v.flying?'Carrier fighter':helm.selectedOptions[0].text
 }
@@ -7175,7 +7420,7 @@ function board(k){
  leaveBeast();clearInput()
  if(rotateMode)$('#orbit').click()
  helm.value=k
- let unit=equipment(k),sea=['carrier','battleship','sub'].includes(k),air=k==='strike'||k==='bomber'
+ let unit=equipment(k),sea=['carrier','battleship','sub','ship'].includes(k),air=['strike','bomber','heli','jet','drone'].includes(k)
  scene.add(unit)
  let v=vehicle={key:k,unit,sea,air,fov:cam.fov,angle:Math.PI,orbit:0,tilt:.48,zoom:1,speed:0,cd:0,fire:[],elapsed:0,depth:0}
  if(sea){
@@ -7193,20 +7438,37 @@ function board(k){
  }
  }else if(air)unit.position.set(pos.x,k==='bomber'?350:245,Math.min(900,pos.z+335))
  else{
- let lane=traffic.reduce((out,l)=>{
+ let lanes=new Map()
+ for(let l of traffic){
+ let id=[l.vertical,l.line,l.start].join('/')
+ if(lanes.has(id))continue
  let along=T.MathUtils.clamp(l.vertical?pos.z:pos.x,l.start,l.start+l.len)
  let p=l.vertical?V(l.line,0,along):V(along,0,l.line)
- return p.distanceTo(pos)<out.distanceTo(pos)?p:out
- },V(1500,0,1500))
- unit.position.copy(lane.x===1500?pos:lane)
+ if(waterDistance(cityId,p.x,p.z)<0)lanes.set(id,{p,vertical:l.vertical,d:p.distanceToSquared(pos)})
  }
- if(k==='flak'||k==='sub'){
+ let roads=[...lanes.values()].sort((a,b)=>a.d-b.d)
+ let lane=roads.slice(0,120).find(({p,vertical})=>!buildings.some(b=>!b.mass&&
+ Math.abs(b.x-p.x)<b.w*.5+(vertical?6:20)&&Math.abs(b.z-p.z)<b.d*.5+(vertical?20:6)))||roads[0]
+ unit.position.copy(lane?.p||pos)
+ if(lane&&!lane.vertical)v.angle=Math.PI/2
+ }
+ if(!air&&!sea||k==='sub'){
  v.trace=new T.Mesh(unit.geometry,new T.MeshBasicMaterial({color:0x64ffea,depthTest:false,depthWrite:false,transparent:true,opacity:.22}))
  v.trace.renderOrder=900
  unit.add(v.trace)
- if(k==='flak')v.tilt=1.21
+ if(!sea)v.tilt=1.21
  }
  unit.rotation.y=v.angle
+ if(k==='heli'||k==='drone'){
+ let rotor=v.rotor=joint(unit,0,k==='heli'?6.1:.38,k==='heli'?0:-9.23)
+ for(let j=0;j<(k==='heli'?2:3);j++){
+ let blade=box(0,0,0,k==='heli'?35:5.6,.22,k==='heli'?1:.25,steelWar,rotor)
+ if(k==='heli')blade.rotation.y=j*Math.PI/2
+ else blade.rotation.z=j*Math.PI/3
+ }
+ v.zoom=.78
+ }
+ if(k==='ship')v.zoom=.8
  if(k==='carrier'){
  v.fighter=equipment('jet');unit.add(v.fighter);v.fighter.position.set(-9,11,-36)
  }
@@ -7216,6 +7478,7 @@ function board(k){
 function auxiliary(){
  let v=vehicle
  if(!v)return
+ if(['heli','jet','ship'].includes(v.key))v.altFire=!v.altFire
  if(v.key==='sub'){v.dive=!v.dive;play(500,148,.62,.14)}
  if(v.key==='carrier'){
  v.flying=!v.flying;v.speed=v.cd=v.orbit=0;v.takeoff=0;v.tilt=.48
@@ -7238,19 +7501,22 @@ function vehicleShoot(){
  if(v.key==='carrier'&&!v.flying){auxiliary();return}
  let k=v.flying?'jet':v.key,obj=v.flying?v.fighter:v.unit
  let end=target()||obj.position.clone().addScaledVector(obj.getWorldDirection(V()),330).setY(0)
- let [count,delay,cool]=({battleship:[3,.14,1.85],sub:[1,0,1.6],jet:[2,.13,.91],strike:[4,.11,1.26],flak:[5,.075,.47],bomber:[6,.14,2.65]})[k]
- let missile=['jet','sub','strike'].includes(k),bomb=k==='bomber',gun=k==='flak'
+ if(v.altFire)k=k==='ship'?'navalGun':'cannon'
+ let [count,delay,cool]=({tank:[1,0,1.04],howitzer:[1,0,1.78],rocket:[10,.09,3.2],heli:[4,.16,1.7],ship:[2,.24,2.1],drone:[1,0,.87],navalGun:[2,.21,1.06],cannon:[7,.065,.48],battleship:[3,.14,1.85],sub:[1,0,1.6],jet:[2,.13,.91],strike:[4,.11,1.26],flak:[5,.075,.47],bomber:[6,.14,2.65]})[k]
+ let missile=['jet','sub','strike','heli','ship','drone','rocket'].includes(k),bomb=k==='bomber',gun=k==='flak'||k==='cannon'
  v.cd=cool
  for(let i=0;i<count;i++){
  let q=end.clone(),s=i%2?1:-1
+ let muzzle={tank:V(0,5.2,18),howitzer:V(0,13,15),rocket:V((i%5-2)*1.62,10,2),heli:V(9*s,-1,3),ship:V(s*4,14,-10),drone:V(4*s,-1,3),navalGun:V(0,9,37),cannon:V(s*2,-1,9)}[k]
  if(bomb){
  let d=obj.getWorldDirection(V()).setY(0).normalize(),delta=end.clone().sub(obj.position).setY(0)
  q.copy(obj.position).addScaledVector(d,T.MathUtils.clamp(delta.dot(d),40,255)+i*26)
  q.y=Math.max(0,elevation(q.x,q.z))
- }else if(i){q.x+=s*(gun?2:10);q.z+=i*(gun?1:6)}
+ }else if(k==='rocket'){q.x+=(i%5-2)*26;q.z+=i<5?-18:18;q.y=Math.max(0,end.y-i)}
+ else if(i){q.x+=s*(gun?2:10);q.z+=i*(gun?1:6)}
  let g=acquireRound(missile,bomb)
  g.visible=true;g.position.copy(obj.position);g.scale.setScalar(.001)
- v.fire.push({g,obj,k,i,q,missile,bomb,gun,age:-delay*i,victim:bomb?null:end.victim,offset:k==='sub'?V(0,5,17):k==='battleship'?V((i-1)*3,14,54):gun?V(s*3,10,10):V(s*3,-3,1)})
+ v.fire.push({g,obj,k,i,q,missile,bomb,gun,age:-delay*i,victim:bomb?null:end.victim,offset:muzzle||(k==='sub'?V(0,5,17):k==='battleship'?V((i-1)*3,14,54):gun?V(s*3,10,10):V(s*3,-3,1))})
  }
 }
 function vehicleRounds(v,dt){
@@ -7265,15 +7531,15 @@ function vehicleRounds(v,dt){
  if(!r.bomb&&r.start.y>0)effect(sphere,0xffcc75,r.start,3,.16,V(),6)
  }
  let t=Math.min(1,r.age/r.duration)
- if(r.missile&&pack.includes(r.victim))r.victim.body.getWorldPosition(r.q)
+ if(r.missile&&r.k!=='rocket'&&pack.includes(r.victim))r.victim.body.getWorldPosition(r.q)
  let p=r.start.clone().lerp(r.q,r.k==='sub'?t*t:t)
  if(r.bomb)p.y=T.MathUtils.lerp(r.start.y,r.q.y,t*t)
- else p.y+=4*t*(1-t)*(r.k==='sub'?148:r.k==='battleship'?86:r.gun?2:13)
+ else p.y+=4*t*(1-t)*(r.k==='howitzer'?165:r.k==='tank'?5:r.k==='rocket'?95:r.k==='ship'?113:r.k==='sub'?148:r.k==='battleship'?86:r.gun?2:13)
  r.g.lookAt(p);r.g.position.copy(p)
  if(r.k==='sub'&&!r.surfaced&&p.y>0){r.surfaced=true;effect(ring,0xa3ebff,p,3,.65,V(),18);puff(p,8,.45,false)}
  if(r.missile&&p.y>0)puff(p,2,.46,false)
  if(t<1)return true
- r.g.visible=false;impact(r.q,r.gun?2:r.missile?1:0,r.victim)
+ r.g.visible=false;impact(r.q,r.gun?2:r.k==='rocket'?4:r.missile||r.k==='howitzer'?1:0,r.victim)
  return false
  })
 }
@@ -7287,14 +7553,19 @@ function vehicleFrame(dt){
  let toCenter=Math.atan2(-p.x,-p.z)-v.angle
  v.angle+=T.MathUtils.clamp(Math.atan2(Math.sin(toCenter),Math.cos(toCenter)),-dt*2.9,dt*2.9)
  }
- let top=air?(v.key==='bomber'?139:183):v.sea?53:68
- v.speed=T.MathUtils.damp(v.speed,top*(air?.67+.33*thrust:thrust),3,dt)
+ if(v.rotor){
+ if(v.key==='heli')v.rotor.rotation.y+=dt*33
+ else v.rotor.rotation.z+=dt*46
+ }
+ let top=air?({heli:92,drone:118,bomber:139,jet:215}[v.key]||183):v.sea?53:v.key==='howitzer'?45:68
+ v.speed=T.MathUtils.damp(v.speed,top*(air&&v.key!=='heli'?.67+.33*thrust:thrust),3,dt)
  let d=V(Math.sin(v.angle),0,Math.cos(v.angle)),q=p.clone().addScaledVector(d,v.speed*dt)
  if(air){
  if(Math.max(Math.abs(q.x),Math.abs(q.z))>1050){
  v.angle=Math.atan2(-p.x,-p.z);q.copy(p)
  }
  p.copy(q)
+ if(v.key==='heli'||v.key==='drone')p.y=T.MathUtils.clamp(p.y+axis('Z','X')*dt*105,55,410)
  if(v.flying){v.takeoff+=dt;p.y=11+238*T.MathUtils.smoothstep(v.takeoff,.42,2.65)}
  obj.rotation.set(v.flying&&v.takeoff<2.6?-.19:0,v.angle,turn*.35,'YXZ')
  }else{
@@ -7304,7 +7575,7 @@ function vehicleFrame(dt){
  v.depth=T.MathUtils.damp(v.depth,v.dive?24:0,1.6,dt)
  p.y=v.sea?.54-v.depth+Math.sin(v.elapsed*2)*.35:elevation(p.x,p.z)+1
  obj.rotation.set(0,v.angle,v.sea?.018*Math.sin(v.elapsed*1.6):0,'YXZ')
- if(v.trace)v.trace.visible=!v.sea||v.depth>4
+ if(v.trace)v.trace.visible=v.sea?v.depth>4:buildings.some(b=>!b.mass&&Math.abs(b.x-p.x)<b.w*.5+12&&Math.abs(b.z-p.z)<b.d*.5+12)
  if(v.sea&&Math.abs(v.speed)>6&&Math.random()<dt*12)effect(sphere,0xc4eafb,p.clone().addScaledVector(d,-40).setY(.8),1,.54,V(),4)
  }
  let range=(air?158:v.sea?245:86)*v.zoom,a=v.angle+v.orbit
@@ -7317,7 +7588,7 @@ function vehicleFrame(dt){
  if(held)vehicleShoot()
  vehicleRounds(v,dt)
  let state=v.key==='sub'?' · '+Math.round(v.depth)+' m':''
- consoleBar.querySelector('span').textContent=state+'　W/S Move · A/D Steer · Q/E View · Click to attack'
+ consoleBar.querySelector('span').textContent=state+(v.rotor?' · Z/X Altitude':'')+'　W/S Move · A/D Steer · Q/E View · Click to attack'
  salvoButton.disabled=v.cd>0
  salvoButton.textContent=v.cd>0?v.label+' '+v.cd.toFixed(1)+'s':v.label
 }

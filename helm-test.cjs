@@ -14,7 +14,7 @@ const {chromium}=require('playwright-core'),assert=require('node:assert/strict')
  await page.screenshot({path:'pyong'+i+'.jpg'})
  }
  await page.selectOption('#portViews','0')
- for(let k of ['carrier','battleship','sub','bomber','strike','flak']){
+ for(let k of ['carrier','battleship','sub','bomber','strike','flak','tank','howitzer','rocket','heli','jet','drone','ship']){
  await page.selectOption('#helm',k)
  await page.waitForTimeout(110)
  await page.screenshot({path:'helm'+k+'.jpg'})
@@ -49,7 +49,7 @@ const {chromium}=require('playwright-core'),assert=require('node:assert/strict')
  for(let i=0;i<27;i++){
  await page.selectOption('#city',String(i))
  await page.evaluate(()=>{
- for(let k of ['carrier','battleship','sub','bomber','strike','flak']){
+ for(let k of ['carrier','battleship','sub','bomber','strike','flak','tank','howitzer','rocket','heli','jet','drone','ship']){
  board(k);vehicleFrame(.04)
  let p=vehicle.unit.position
  if(!Number.isFinite(p.x+p.y+p.z+cam.position.y)||(vehicle.sea&&waterDistance(cityId,p.x,p.z)<=0))throw Error(cityId+' '+k)
