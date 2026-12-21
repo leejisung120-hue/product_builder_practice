@@ -3802,6 +3802,48 @@ window.addEventListener('pointercancel',clearInput)
 window.addEventListener('pointerup',e=>padKeys.delete(e.pointerId),true)
 window.addEventListener('pointermove',e=>{if(!e.buttons)padKeys.delete(e.pointerId)},true)
 
+const commentsPanel=$('#commentsPanel'),threadRoot=$('#disqus_thread')
+const threadState=$('#commentState'),threadLink=$('#threadLink')
+let threadScript=null,threadTimer
+function threadFailed(){
+ clearTimeout(threadTimer)
+ threadState.textContent='댓글을 불러오지 못했습니다. 연결과 광고 차단 설정을 확인해 주세요.'
+ threadLink.hidden=location.protocol!=='file:'
+}
+window.disqus_config=function(){
+ this.page.url='https://leejisung120-hue.github.io/product_builder_practice/'
+ this.page.identifier='product-builder-practice-demolition'
+ this.page.title='DEMOLITION'
+ this.language=document.documentElement.lang
+ this.callbacks.onReady.push(()=>{
+ clearTimeout(threadTimer)
+ threadState.textContent=''
+ threadLink.hidden=true
+ })
+}
+function openComments(){
+ if(commentsPanel.open)return
+ clearInput()
+ commentsPanel.showModal()
+ if(threadScript)return
+ threadState.textContent='댓글을 불러오는 중…'
+ threadLink.hidden=location.protocol!=='file:'
+ const script=document.createElement('script')
+ script.async=true
+ script.src='https://https-product-builder-practice-5st-pages-dev.disqus.com/embed.js'
+ script.setAttribute('data-timestamp',Date.now())
+ script.onerror=()=>{script.remove();threadScript=null;threadFailed()}
+ threadScript=script
+ threadTimer=setTimeout(()=>{
+ if(threadRoot.querySelector('iframe'))threadState.textContent=''
+ else threadFailed()
+ },16000)
+ document.head.appendChild(script)
+}
+$('#commentsOpen').onclick=openComments
+$('#commentsClose').onclick=()=>commentsPanel.close()
+commentsPanel.onclose=()=>{clearInput();$('#commentsOpen').focus()}
+commentsPanel.onclick=e=>{if(e.target===commentsPanel&&e.clientX>commentsPanel.getBoundingClientRect().right)commentsPanel.close()}
 const contact=$('#contact'),contactForm=contact.querySelector('form'),sendContact=$('#contactSend'),contactStatus=$('#contactStatus')
 $('#contactOpen').onclick=()=>{
  clearInput()
@@ -3841,7 +3883,7 @@ contactForm.onsubmit=async e=>{
  sendContact.disabled=false
  }
 }
-window.onkeydown=e=>{if(book.open||contact.open)return;unlock();if(e.repeat||e.ctrlKey||e.metaKey||e.altKey)return;keys[e.code]=1;if(e.code==="KeyB"&&!e.repeat){enterBeast();return}if(drive){if(e.code==="Escape")leaveBeast();if(e.code==="KeyR")reset();if(e.code==="KeyF"){pitch=.4;drive.distance=365}if(!e.repeat&&["KeyJ","KeyK","KeyL","KeyU","KeyI","KeyO","KeyH"].includes(e.code))manualAttack(({KeyJ:"fist",KeyK:"tail",KeyL:"beam",KeyU:"slam",KeyI:"rush",KeyO:"jump",KeyH:"special"})[e.code]);return}if(e.code==="KeyM")select(11);if(e.code==="KeyX")select(10);if(/^[0-9]$/.test(e.key))select((+e.key+9)%10);if(e.code==='KeyR')reset();if(e.code==='KeyF'){home()}}
+window.onkeydown=e=>{if(book.open||contact.open||commentsPanel.open)return;unlock();if(e.repeat||e.ctrlKey||e.metaKey||e.altKey)return;keys[e.code]=1;if(e.code==="KeyB"&&!e.repeat){enterBeast();return}if(drive){if(e.code==="Escape")leaveBeast();if(e.code==="KeyR")reset();if(e.code==="KeyF"){pitch=.4;drive.distance=365}if(!e.repeat&&["KeyJ","KeyK","KeyL","KeyU","KeyI","KeyO","KeyH"].includes(e.code))manualAttack(({KeyJ:"fist",KeyK:"tail",KeyL:"beam",KeyU:"slam",KeyI:"rush",KeyO:"jump",KeyH:"special"})[e.code]);return}if(e.code==="KeyM")select(11);if(e.code==="KeyX")select(10);if(/^[0-9]$/.test(e.key))select((+e.key+9)%10);if(e.code==='KeyR')reset();if(e.code==='KeyF'){home()}}
 window.onkeyup=e=>keys[e.code]=0
 for(let el of document.querySelectorAll('#pad button')){
  el.style.touchAction='none'
@@ -5388,7 +5430,7 @@ function pressed(letter){let code='Key'+letter;return keys[code]||Number([...pad
 const axis=(a,b)=>pressed(a)-pressed(b)
 let prev=performance.now()
 function frame(t){
- if(contact.open){prev=t;requestAnimationFrame(frame);return}
+ if(contact.open||commentsPanel.open){prev=t;requestAnimationFrame(frame);return}
  if(book.open){prev=t;drawPreview(t);requestAnimationFrame(frame);return}
  if(magma)magma.material.uniforms.clock.value=t*.001
  tide.material.uniforms.clock.value=t*.001
@@ -5442,3 +5484,5 @@ function frame(t){
 }
 frame(performance.now())
 
+
+if(location.hash==='#comments')openComments()

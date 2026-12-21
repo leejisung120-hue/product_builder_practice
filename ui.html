@@ -103,9 +103,35 @@ html[lang=en] nav button{font-size:11px}
 #contactSend:disabled{opacity:.6;cursor:wait}
 #contactStatus{font:normal 14px/1.45 Arial,sans-serif;margin:0;color:var(--muted)}
 #contactStatus:empty{display:none}
+
+header{padding-left:10px}
+#commentsOpen{display:inline-flex;align-items:center;gap:7px;white-space:nowrap;padding:9px 11px;flex-shrink:0}
+#commentsOpen svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
+#commentsPanel{position:fixed;inset:0 auto 0 0;margin:0;padding:0;width:min(480px,100vw);height:100%;max-width:100vw;max-height:100dvh;overflow:auto;overscroll-behavior:contain;background:#101e31;color:#eff6ff;border:0;box-shadow:8px 0 36px #0004}
+#commentsPanel::backdrop{background:#04132570}
+.light #commentsPanel{background:white;color:#11283b}
+.commentBar{display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:3;background:inherit;border-bottom:1px solid #91a6c644;padding:12px 18px}
+.commentBar h2{font-size:20px;margin:0}
+#commentsClose{font-size:24px;padding:3px 11px}
+#disqus_thread{margin:16px;background:inherit;color:inherit}
+#commentState{margin:16px;font-size:14px;line-height:1.6}
+#commentState:empty{display:none}
+#threadLink{display:block;margin:16px;color:inherit}
+#threadLink[hidden]{display:none}
+@media(max-width:1300px){header strong{display:none}}@media(max-width:980px){#commentsOpen span{display:none}#commentsOpen{padding:8px}}
+@media(max-width:640px){header>svg{display:none}.meter{font-size:0;gap:0}header{padding-inline:5px}}
+@media(max-width:410px){#commentsOpen{padding:5px}header b{min-width:0;font-size:11px}}
+@media(max-width:365px){header #sound,header #reset{font-size:0;padding:6px}header #sound::first-letter,header #reset::first-letter{font-size:14px}}
 </style>
-<header><svg viewBox="0 0 32 32" fill="#cbff45"><path d="M0 27L10 5H16L6 27ZM10 27L20 5H26L16 27ZM20 27L30 5H32V15L26 27Z"/></svg><strong>DEMOL<i>ITION</i></strong><div class="meter">도시 파괴율 <progress max="100" value="0"></progress><b>0%</b></div><button type="button" id="contactOpen" aria-label="제휴 문의" title="제휴 문의"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m3 6 9 7 9-7"/></svg><span>제휴 문의</span></button><a id="language" href="en.html" hreflang="en" aria-label="English">EN</a><button type="button" id="theme"><svg viewBox="0 0 24 24" aria-hidden="true"><g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></g><path class="moon" d="M21 14A9.3 9.3 0 0 1 10 3a9.3 9.3 0 1 0 11 11Z"/></svg><span></span></button><button id="sound">🔊 소리 켜짐</button><button id="reset">↻ 도시 복구</button></header>
-<div id="pad"><button data-k="KeyA">◀</button><button data-k="KeyW">▲</button><button data-k="KeyS">▼</button><button data-k="KeyD">▶</button></div><dialog id="contact" aria-labelledby="contactTitle">
+<header><button id="commentsOpen" type="button" aria-label="댓글" title="댓글" aria-haspopup="dialog" aria-controls="commentsPanel"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 3h14a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2h-9l-6 4v-4a2 2 0 0 1-1-2V5a2 2 0 0 1 2-2Z"/><path d="M7 8h10M7 12h7"/></svg><span>댓글</span></button><svg viewBox="0 0 32 32" fill="#cbff45"><path d="M0 27L10 5H16L6 27ZM10 27L20 5H26L16 27ZM20 27L30 5H32V15L26 27Z"/></svg><strong>DEMOL<i>ITION</i></strong><div class="meter">도시 파괴율 <progress max="100" value="0"></progress><b>0%</b></div><button type="button" id="contactOpen" aria-label="제휴 문의" title="제휴 문의"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m3 6 9 7 9-7"/></svg><span>제휴 문의</span></button><a id="language" href="en.html" hreflang="en" aria-label="English">EN</a><button type="button" id="theme"><svg viewBox="0 0 24 24" aria-hidden="true"><g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></g><path class="moon" d="M21 14A9.3 9.3 0 0 1 10 3a9.3 9.3 0 1 0 11 11Z"/></svg><span></span></button><button id="sound">🔊 소리 켜짐</button><button id="reset">↻ 도시 복구</button></header>
+<div id="pad"><button data-k="KeyA">◀</button><button data-k="KeyW">▲</button><button data-k="KeyS">▼</button><button data-k="KeyD">▶</button></div><dialog id="commentsPanel" aria-labelledby="commentsTitle">
+<div class="commentBar"><h2 id="commentsTitle">댓글</h2><button id="commentsClose" type="button" aria-label="닫기" autofocus>×</button></div>
+<p id="commentState" role="status"></p>
+<div id="disqus_thread"></div>
+<a id="threadLink" href="https://leejisung120-hue.github.io/product_builder_practice/#comments" target="_blank" rel="noopener" hidden>웹에서 댓글 열기</a>
+<noscript>Please enable JavaScript to view the <a href="https://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
+</dialog>
+<dialog id="contact" aria-labelledby="contactTitle">
 <button type="button" id="contactClose" aria-label="닫기">×</button>
 <h2 id="contactTitle">제휴 문의</h2>
 <form action="https://formspree.io/f/meakrpjo" method="post">

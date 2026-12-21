@@ -224,5 +224,10 @@
   "문의가 접수되었습니다": "Your inquiry has been sent",
   "감사합니다": "Thank you",
   "전송을 확인하지 못했습니다": "We could not confirm delivery",
-  "잠시 후 다시 시도해 주세요": "Please try again shortly"
+  "잠시 후 다시 시도해 주세요": "Please try again shortly",
+  "댓글": "Comments",
+  "웹에서 댓글 열기": "Open comments online",
+  "댓글을 불러오는 중": "Loading comments",
+  "댓글을 불러오지 못했습니다": "Could not load comments",
+  "연결과 광고 차단 설정을 확인해 주세요": "Check your connection and ad blocker settings"
 }
