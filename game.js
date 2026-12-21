@@ -1,4 +1,20 @@
 const T=THREE,$=s=>document.querySelector(s),cv=$('canvas'),V=(...a)=>new T.Vector3(...a),scene=new T.Scene(),cam=new T.PerspectiveCamera(56,1,.2,2400)
+const themeButton=$('#theme')
+function applyTheme(light){
+ document.documentElement.classList.toggle('light',light)
+ const label=light?'다크 모드':'화이트 모드'
+ themeButton.querySelector('span').textContent=label
+ themeButton.title=label+'로 전환'
+ themeButton.setAttribute('aria-label',themeButton.title)
+}
+let savedTheme
+try{savedTheme=localStorage.getItem('demolition.theme')}catch{}
+applyTheme(savedTheme==='light')
+themeButton.onclick=()=>{
+ const light=!document.documentElement.classList.contains('light')
+ applyTheme(light)
+ try{localStorage.setItem('demolition.theme',light?'light':'dark')}catch{}
+}
 let renderer
 try{renderer=new T.WebGLRenderer({canvas:cv,antialias:true})}catch(e){$('output').textContent='3D 가속을 켠 Edge 또는 Chrome에서 열어 주세요';throw e}
 function resize(){renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}

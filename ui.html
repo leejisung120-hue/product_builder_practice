@@ -37,8 +37,40 @@ aside{pointer-events:auto;padding:0;display:flex;gap:5px;background:none;top:11%
 #catalog[data-tier=rare] #podium:before{content:"";position:absolute;inset:8% 0 10%;background:radial-gradient(closest-side,transparent 87%,color-mix(in srgb,var(--accent) 21%,transparent) 87.3%,transparent 88%,transparent 94%,color-mix(in srgb,var(--accent) 14%,transparent) 94.2%,transparent 95%);mask-image:linear-gradient(50deg,transparent 10%,black 50%,transparent 95%);aspect-ratio:1;margin:auto;max-width:100%;max-height:100%;pointer-events:none}
 #catalog[data-tier=rare] #podium{background:radial-gradient(ellipse at 50% 46%,color-mix(in srgb,var(--accent) 32%,#0c111d),transparent 68%)}
 #catalog #podium div{pointer-events:none;font-size:11px;bottom:11px}
+
+#theme{display:flex;align-items:center;gap:6px;white-space:nowrap}
+#theme svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+#theme .moon,html.light #theme .sun{display:none}
+html.light #theme .moon{display:block}
+@media(max-width:1000px){#theme span{display:none}#theme{padding:8px}header{gap:5px}}
+@media(max-width:460px){header>svg{display:none}.meter{font-size:0;gap:0}b{font-size:15px;min-width:0}header button{white-space:nowrap;padding:7px 5px}}
+.light body,.light #catalog{background:#f7fafc;color:#10253c}
+.light header{background:linear-gradient(#fffffff7,#f6fbffe8 72%,transparent);text-shadow:none}
+.light header>svg{fill:#08786f}
+.light i,.light b{color:#006961}
+.light progress{accent-color:#007869}
+.light main:after{background:linear-gradient(transparent 75%,#eef6ffff)}
+.light footer{color:#22384d;background:#f8fbffdf}
+.light button,.light select,.light option,.light output,.light #activeCount:not(:empty),.light #catalog button{background:#fffffff2;color:#172c43;border-color:#bccbdd;box-shadow:0 2px 7px #17355221}
+.light button:hover,.light select:hover{border-color:#006760;background:#ebfffc}
+.light small{color:#53687b}
+.light #rules,.light #catalogButton,.light #signature:not(.active),.light #battle{background:#fff7e6;color:#814200;border-color:#d89838}
+.light #drive{color:#006658;border-color:#339c91}
+.light nav button:nth-child(7):not(.active){color:#a94600}
+.light nav button:nth-child(8):not(.active){color:#6635a9}
+.light nav button:nth-child(9):not(.active){color:#ae3021}
+.light nav button:nth-child(11){color:#125d97}
+.light nav button:last-child:not(.active){color:#00665e}
+.light nav button.active,.light nav button:nth-child(11).active,.light #moves button.active{background:#006b65;color:white;border-color:#004641}
+.light .active small{color:inherit}
+.light #catalog,.light .booktop{border-color:#cad5e3}
+.light #catalog button.chosen,.light #subBeast,.light kbd{color:color-mix(in srgb,var(--accent) 30%,#10233a);background:color-mix(in srgb,var(--accent) 25%,white)}
+.light #catalog button.chosen{border-color:currentColor}
+.light #entries em,.light #descBeast{color:#405269}
+.light #catalog #podium{background:radial-gradient(ellipse,color-mix(in srgb,var(--accent) 28%,white),#dae5ef)}
+.light #catalog #podium div{color:#192f47;background:#ffffffbf;padding:5px}
 </style>
-<header><svg viewBox="0 0 32 32" fill="#cbff45"><path d="M0 27L10 5H16L6 27ZM10 27L20 5H26L16 27ZM20 27L30 5H32V15L26 27Z"/></svg><strong>DEMOL<i>ITION</i></strong><div class="meter">도시 파괴율 <progress max="100" value="0"></progress><b>0%</b></div><button id="sound">🔊 소리 켜짐</button><button id="reset">↻ 도시 복구</button></header>
+<header><svg viewBox="0 0 32 32" fill="#cbff45"><path d="M0 27L10 5H16L6 27ZM10 27L20 5H26L16 27ZM20 27L30 5H32V15L26 27Z"/></svg><strong>DEMOL<i>ITION</i></strong><div class="meter">도시 파괴율 <progress max="100" value="0"></progress><b>0%</b></div><button type="button" id="theme"><svg viewBox="0 0 24 24" aria-hidden="true"><g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></g><path class="moon" d="M21 14A9.3 9.3 0 0 1 10 3a9.3 9.3 0 1 0 11 11Z"/></svg><span></span></button><button id="sound">🔊 소리 켜짐</button><button id="reset">↻ 도시 복구</button></header>
 <div id="pad"><button data-k="KeyA">◀</button><button data-k="KeyW">▲</button><button data-k="KeyS">▼</button><button data-k="KeyD">▶</button></div><main><canvas width="960" height="540"></canvas><aside><select id="rules" aria-label="게임 모드"><option value="free">자유 파괴</option><option value="war">괴수 VS 인간</option></select><select id="city" aria-label="도시 선택"></select><button id="orbit">시점 회전</button><select id="breed" aria-label="소환할 괴수" hidden><option value="auto">교대로 소환</option><option value="0">철갑수 · 적각</option><option value="1">비룡 · 청람</option><option value="2">갑각수 · 홍겸</option><option value="3">거상 · 백아</option><option value="4">삼두룡 · 녹린</option></select><button id="catalogButton">괴수 차트</button><button id="drive">괴수 직접 조종 · B</button></aside><span id="battle" hidden></span><span id="activeCount"></span><span id="reticle">⊕</span><output></output></main><dialog id="catalog" aria-label="괴수 차트">
 <div class="booktop"><strong>괴수 차트</strong><button id="standard">일반 괴수　12</button><button id="elite">프리미엄 괴수　6</button><button id="closeBook" aria-label="닫기">×</button></div>
 <div class="bookbody"><div id="entries"></div><div id="podium"><canvas id="portrait"></canvas><div>드래그 회전　·　휠 확대　·　더블클릭 초기화</div></div>

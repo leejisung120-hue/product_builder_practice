@@ -1,0 +1,28 @@
+const {chromium}=require('playwright-core'),assert=require('node:assert/strict')
+;(async()=>{
+ const browser=await chromium.launch({channel:'msedge',headless:true,args:['--enable-unsafe-swiftshader']})
+ try{
+ const p=await browser.newPage({viewport:{width:1280,height:720}})
+ const errors=[]
+ p.on('pageerror',e=>errors.push(e.message))
+ await p.goto(require('url').pathToFileURL(require('path').resolve('index.html')).href)
+ const light=()=>p.evaluate(()=>document.documentElement.classList.contains('light'))
+ assert.equal(await light(),false)
+ await p.keyboard.press('m')
+ await p.click('#theme')
+ assert.equal(await light(),true)
+ assert.equal(await p.evaluate(()=>mode),11)
+ await p.reload()
+ assert.equal(await light(),true)
+ await p.click('#catalogButton')
+ assert.equal(await p.isVisible('#catalog'),true)
+ await p.click('#closeBook')
+ await p.setViewportSize({width:375,height:812})
+ assert.ok(await p.evaluate(()=>document.querySelector('#reset').getBoundingClientRect().right<=innerWidth))
+ await p.click('#theme')
+ await p.reload()
+ assert.equal(await light(),false)
+ assert.deepEqual(errors,[])
+ console.log('Theme checks passed')
+ }finally{await browser.close()}
+})()
