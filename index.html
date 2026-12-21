@@ -1125,6 +1125,128 @@ const cycleSky=new T.ShaderMaterial({
  }`
 })
 const windowMaterials=new WeakSet()
+// Local coordinates stay anchored to the original building when it splits.
+function facadeStamp(g,id,b,x,y,z){
+ if(g.geometry===cube)g.geometry=cube.clone()
+ let info=g.geometry.getAttribute('facadeInfo')
+ if(!info){
+ info=new T.InstancedBufferAttribute(new Float32Array(g.instanceMatrix.count*4),4)
+ g.geometry.setAttribute('facadeInfo',info)
+ }
+ info.setXYZW(id,x-b.x,y,z-b.z,b.design)
+ info.needsUpdate=true
+}
+function facadeStyle(b){
+ const hash=(b.id*47+cityId*31)%101
+ // 0 curtain wall, 1 ribbed glass, 2 brick, 3 balconies, 4 limestone, 5 strip windows
+ let style=b.h>65?[0,1,0,5,1][hash%5]:[3,2,4,5,3,0][hash%6]
+ if(cityId===3&&b.h<46)style=4
+ if(cityId===1&&b.h<52&&hash<65)style=2
+ if(cityId===0&&b.h<52&&hash<56)style=3
+ if(cityId===4&&b.h>35)style=hash%2
+ if(cityId===2&&b.h<38)style=[5,3,2][hash%3]
+ const floors=Math.max(2,Math.round(b.h/(style===4?3.8:style===3?3:3.45)))
+ return 100*(style+1)+Math.min(99,floors)+b.h/1000
+}
+const elevationVertex=`
+attribute vec4 facadeInfo;
+varying vec4 front;
+varying vec3 faceDir;
+`
+const elevationCoord=`
+ front=vec4(0.);
+ faceDir=normal;
+ #ifdef USE_INSTANCING
+ vec3 span=vec3(length(instanceMatrix[0].xyz),length(instanceMatrix[1].xyz),length(instanceMatrix[2].xyz));
+ front=vec4(position*span+facadeInfo.xyz,facadeInfo.w);
+ #endif
+`
+const elevationFragment=`
+varying vec4 front;
+varying vec3 faceDir;
+float roomHash(vec2 p){
+ vec3 v=fract(p.xyx*vec3(.1031,.103,.0973));
+ v+=dot(v,v.yzx+33.33);
+ return fract((v.x+v.y)*v.z);
+}
+float lineAA(float p,float width,float aa){return 1.-smoothstep(width-aa,width+aa,abs(p));}
+`
+const paintFacade=`
+ if(front.w>90.){
+ float style=floor(front.w/100.)-1.;
+ float floors=floor(mod(front.w,100.));
+ float height=fract(front.w)*1000.;
+ bool glass=style<1.5;
+ bool stone=style==4.;
+ bool balcony=style==3.;
+ bool strip=style==5.;
+ float axis=abs(faceDir.x)>.5?front.z:front.x;
+ float unit=glass?2.08:strip?2.42:balcony?3.82:3.04;
+ vec2 grid=vec2(axis/unit,front.y*floors/max(.5,height));
+ vec2 cell=floor(grid),p=fract(grid),edge=abs(p-.5);
+ vec2 aa=clamp(fwidth(grid)*.48,.006,.31);
+ float micro=1.-smoothstep(.12,.49,max(aa.x,aa.y));
+ float seed=dot(vec3(height,style,floors),vec3(.71,13.5,17.));
+ float room=roomHash(cell+floor(seed*92.));
+ float floorLight=roomHash(vec2(cell.y,seed));
+ float hue=fract(seed);
+ vec3 shell=glass?vec3(.15,.23,.32):style==2.?mix(vec3(.29,.135,.089),vec3(.49,.31,.21),hue):stone?vec3(.79,.65,.48):mix(vec3(.42,.51,.58),vec3(.84,.79,.67),hue);
+ shell*=.86+.26*hue;
+ float bay=glass?.452:strip?.474:balcony?.396:stone?.267:.335;
+ float sill=glass?.402:strip?.264:stone?.356:.326;
+ vec2 mask=1.-smoothstep(vec2(bay,sill)-aa,vec2(bay,sill)+aa,edge);
+ float windowArea=mask.x*mask.y;
+ float inset=lineAA(edge.x-bay,.027,aa.x)*mask.y+lineAA(edge.y-sill,.032,aa.y)*mask.x;
+ float cornice=lineAA(p.y-.965,.029,aa.y);
+ float lintel=lineAA(p.y-.88,.064,aa.y);
+ shell*=1.-.26*lintel+.42*cornice;
+ if(style==2.){
+ vec2 brick=vec2(axis*1.85+mod(floor(front.y*4.2),2.)*.5,front.y*4.2);
+ shell*=1.+micro*(roomHash(floor(brick))-.55)*.26;
+ }
+ vec3 eyeDir=normalize(vViewPosition);
+ vec3 mirror=reflect(-eyeDir,normalize(normal));
+ float reflected=mirror.y+.15*front.y/max(height,1.);
+ float band=smoothstep(.04,.12,abs(fract((axis+front.y*.52)*.062+seed)-.46));
+ float skyline=.065+.32*roomHash(vec2(floor(axis*.46),floor(seed)));
+ float dawn=smoothstep(-.62,.38,reflected);
+ vec3 pane=mix(vec3(.051,.094,.155),mix(vec3(.23,.54,.78),vec3(.45,.67,.78),hue),dawn);
+ pane*=.72+.28*smoothstep(skyline-.03,skyline+.03,reflected+.15);
+ pane*=.76+.26*room+.19*band;
+ pane+=vec3(.22,.28,.31)*pow(max(0.,1.-abs(dot(eyeDir,normal))),3.);
+ float frame=lineAA(p.x-.5,.018,aa.x)*micro;
+ if(!glass)pane*=.63;
+ pane*=1.-.48*frame-.37*smoothstep(.62,.88,p.y);
+ float shade=step(.61,room)*smoothstep(.46+room*.31,.51+room*.31,p.y);
+ pane=mix(pane,vec3(.56,.56,.48),shade*.55);
+ vec3 wall=mix(shell,pane,windowArea);
+ wall*=1.-.34*min(1.,inset)*micro;
+ if(style==1.||stone){
+ float rib=lineAA(edge.x-.475,stone?.052:.044,aa.x);
+ wall=mix(wall,shell*1.6,rib);
+ }
+ if(balcony){
+ float rail=lineAA(p.y-.417,.021,aa.y);
+ float bars=lineAA(fract(p.x*9.)-.5,.086,.06)*micro*step(.13,p.y);
+ wall=mix(wall,vec3(.16,.23,.28),max(rail,bars*step(p.y,.44))*mask.x);
+ wall=mix(wall,shell*1.17,lineAA(p.y-.13,.074,aa.y));
+ wall*=1.-.36*smoothstep(.71,.99,p.y);
+ }
+ float base=1.-smoothstep(.0,.24,front.y/max(height,1.));
+ wall*=1.-.27*base;
+ float trim=glass?lineAA(mod(grid.y,9.)-.075,.069,aa.y):0.;
+ wall=mix(wall,shell*1.65,trim);
+ float lit=step(.81,room*.77+floorLight*.39);
+ float blind=1.-.72*shade-.35*frame;
+ vec3 lamps=mix(vec3(2.4,1.15,.39),vec3(.74,1.34,1.85),step(.73,roomHash(cell+31.)));
+ float shop=(1.-step(1.,cell.y))*mask.x*mask.y;
+ vec3 neon=mix(vec3(.95,.38,.095),vec3(.15,.68,1.1),step(.6,hue));
+ float sign=step(.61,hue)*lineAA(grid.y-1.04,.081,aa.y);
+ diffuseColor.rgb=wall;
+ totalEmissiveRadiance=mix(pane*.22*windowArea,lamps*lit*windowArea*blind*(.52+.48*floorLight)+shop*vec3(.39,.23,.11)+neon*(sign+trim*.21)+wall*.039,isNight);
+ }
+`
+
 function lightWindows(m){
  if(!m.map||windowMaterials.has(m))return
  windowMaterials.add(m)
@@ -1132,14 +1254,16 @@ function lightWindows(m){
  m.customProgramCacheKey=()=>key+'-lightcycle'
  m.onBeforeCompile=(shader,renderer)=>{
  old.call(m,shader,renderer)
+ shader.vertexShader=elevationVertex+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n'+elevationCoord)
  shader.uniforms.isNight=nightUniform
- shader.fragmentShader='uniform float isNight;\n'+shader.fragmentShader.replace('#include <emissivemap_fragment>',`
+ shader.fragmentShader=elevationFragment+'uniform float isNight;\n'+shader.fragmentShader.replace('#include <emissivemap_fragment>',`
  vec3 pane=texture2D(map,vMapUv).rgb;
  float warm=smoothstep(.055,.36,pane.r-pane.b)*smoothstep(.19,.68,pane.r);
  float cool=smoothstep(.67,.94,pane.b)*smoothstep(.59,.94,pane.g);
  float lit=max(warm,cool);
  diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.15,.235,.335),lit*(1.-isNight)*.9);
  totalEmissiveRadiance=isNight*(pane*.052+vec3(3.5,1.65,.52)*warm+vec3(.66,1.19,1.9)*cool);
+ ${paintFacade}
  `)
  }
  m.needsUpdate=true
@@ -1555,7 +1679,102 @@ function effect(geo,color,p,size,d,v=V(),grow=0){
 }
 function score(){cityAudio();let p=Math.min(100,Math.floor((damage+.00001)*10000/buildings.length)/100);$('progress').value=p;$('b').textContent=p+'%';$('output').textContent=p===100?'도시 파괴 완료!　R로 다시 시작':''}
 // Rectangles in a three-bay floor plan double as the fracture mask.
+// Standing seams and weathering on service rooms and mansard roofs.
+roofs.material.map=texture(256,256,c=>{
+ c.fillStyle='#e4e8ee';c.fillRect(0,0,256,256)
+ for(let x=0;x<256;x+=32){
+ c.fillStyle='#9ba6b3';c.fillRect(x,0,3,256)
+ c.fillStyle='#fbfcff';c.fillRect(x+3,0,1,256)
+ for(let y=9;y<256;y+=48){c.fillStyle='#788594';c.fillRect(x+6,y,2,2)}
+ }
+ c.fillStyle='#445469';c.fillRect(0,244,256,12)
+ c.fillStyle='#a2b4bf';c.fillRect(0,6,256,4)
+})
+const rooftop=batch(mat(0xffffff),84000)
+rooftop.receiveShadow=true
+const trimTint=new T.Color(),roofTransform=new T.Matrix4()
+function dressRoof(b,part,capHeight,paris){
+ let [x,z,w,d]=part,W=w*b.w/3,D=d*b.d/3,X=b.x+(x+w/2-1.5)*b.w/3,Z=b.z+(z+d/2-1.5)*b.d/3
+ const style=Math.floor(b.design/100)-1
+ b.trim=[]
+ function block(dx,y,dz,sx,sy,sz,col,level=-1){
+ if(rooftop.count>=rooftop.instanceMatrix.count)return
+ const i=rooftop.count++
+ put(rooftop,i,X+dx,b.h+y,Z+dz,sx,sy,sz)
+ rooftop.setColorAt(i,trimTint.set(col))
+ b.trim.push(i)
+ if(level>=0)(b.balconyLevels??=new Map()).set(i,level)
+ }
+ const edge=style<2?0xa7c2d1:style===2?0xad7960:0xdcd6c4
+ if(style===3&&b.h>10){
+ const floors=Math.floor(b.design%100),layers=Math.max(3,Math.ceil(b.h/9))
+ for(let j=1;j<floors;j++){
+ let y=(j+.11)*b.h/floors,level=Math.min(layers-1,Math.floor(y*layers/b.h))
+ let span=b.plan.find(p=>p[4]<=level&&level<p[5])
+ if(!span)continue
+ let [left,back,width,depth]=span
+ let px=b.x+(left+width/2-1.5)*b.w/3-X,pz=b.z+(back+depth-1.5)*b.d/3-Z
+ let length=width*b.w*.26
+ block(px,y-b.h,pz+.45,length,.17,1.15,edge,level)
+ block(px,y-b.h+.52,pz+.96,length,.83,.11,0x537181,level)
+ block(px,y-b.h+.99,pz+.96,length,.13,.14,0xc2c8ce,level)
+ }
+ }
+ if(paris){
+ for(let s of [-1,1]){
+ block(s*W*.31,capHeight*.49,0,1.25,capHeight+.9,1.45,0x996353)
+ block(s*W*.31,capHeight+.45,0,1.42,.43,1.62,0xdac8ad)
+ }
+ return
+ }
+ block(0,-.15,0,W+.45,.37,D+.45,0x394453)
+ for(let s of [-1,1]){
+ block(s*W*.5,.24,0,.32,.62,D+.33,edge)
+ block(0,.24,s*D*.5,W,.62,.32,edge)
+ }
+ if(b.h>48||b.id%5===0){
+ const mast=b.h>65?5+b.id%10:3
+ block(W*.12,capHeight+mast*.5,0,.2,mast,.2,0x484f60)
+ block(W*.12,capHeight+mast,0,.38,.54,.38,0xce3e2b)
+ block(W*.12,capHeight+mast*.68,0,1.77,.13,.21,0xc1ced1)
+ }
+ if(Math.min(W,D)<8)return
+ let u=Math.min(3,W*.19,D*.18)
+ if(cityId===1&&b.id%4===1){
+ block(W*.31,1.24,D*.29,u,2.48,u,0x323948)
+ block(W*.31,3.48,D*.29,u*1.3,2.94,u*1.3,0x985e45)
+ block(W*.31,5,D*.29,u*1.49,.31,u*1.49,0x454450)
+ }else{
+ for(let s of [-1,1]){
+ block(s*u*.61,.55,D*.384,u,1.1,u,0xb6c2c6)
+ block(s*u*.61,1.13,D*.384,u*.72,.12,u*.72,0x374451)
+ }
+ }
+ if(b.id%3===0&&W>13){
+ block(-W*.36,.64,0,W*.136,1,D*.54,0x233d57)
+ for(let i=-1;i<=1;i++)block(-W*.36,1.18,i*D*.15,W*.142,.12,.14,0xadc2d0)
+ }
+}
+function hideTrim(b){
+ for(let id of b.trim||[])put(rooftop,id,0,-500,0,.001,.001,.001)
+}
+function bindTrim(b){
+ if(!b.trim?.length)return
+ let m=new T.Matrix4(),inv=new T.Matrix4()
+ const levels=Array.from({length:b.layers},()=>[])
+ for(let c of b.cells)if(c.live)levels[c.l].push(c)
+ for(let id of b.trim){
+ rooftop.getMatrixAt(id,m)
+ const p=V().setFromMatrixPosition(m)
+ const roofCells=levels[b.balconyLevels?.get(id)??(b.layers-1)]
+ let a=roofCells.reduce((a,c)=>c.p.distanceToSquared(p)<a.p.distanceToSquared(p)?c:a)
+ a.batch.getMatrixAt(a.id,inv)
+ ;(a.trim??=[]).push({id,local:inv.invert().multiply(m).clone()})
+ }
+}
+
 function skyline(){
+ rooftop.count=0
  for(let b of buildings){
  if(b.icon||b.tower)continue
  let g=b.group,paris=cityId===3&&b.h<31
@@ -1578,21 +1797,24 @@ function skyline(){
  if(style===6)parts=[[0,0,3,2,0,n],[0,2,3,1,0,low]]
  if(style===7)parts=[[0,0,3,3,0,low],[1,0,1,3,low,n]]
  if(b.h>72&&style>=4)parts=[[0,0,3,3,0,2],[0,0,2,3,2,n-2],[0,1,2,2,n-2,n]]
- b.plan=parts;b.extras=[]
+ b.plan=parts;b.extras=[];b.design=facadeStyle(b)
  let tint=new T.Color().setHSL(.05+rnd()*.58,.08+rnd()*.24,.69+rnd()*.3)
  b.shade=tint
  for(let [x,z,w,d,start,end] of parts){
  let id=start===0&&x===parts[0][0]&&z===parts[0][1]?b.i:g.count++
  if(id!==b.i)b.extras.push(id)
  put(g,id,b.x+(x+w/2-1.5)*b.w/3,(start+end)*b.h/(2*n),b.z+(z+d/2-1.5)*b.d/3,w*b.w/3,(end-start)*b.h/n,d*b.d/3)
+ facadeStamp(g,id,b,b.x+(x+w/2-1.5)*b.w/3,(start+end)*b.h/(2*n),b.z+(z+d/2-1.5)*b.d/3)
  g.setColorAt(id,tint)
  }
  g.instanceColor.needsUpdate=true
- let [x,z,w,d]=parts.find(a=>a[5]===n)
+ let crown=parts.find(a=>a[5]===n),[x,z,w,d]=crown
  let h=paris?3+rnd()*4:b.h>55&&rnd()<.39?7+rnd()*13:1+rnd()*4
  let size=paris?1.01:h>7?.23:.27+rnd()*.51
  put(roofs,b.id,b.x+(x+w/2-1.5)*b.w/3,b.h+h/2,b.z+(z+d/2-1.5)*b.d/3,w*b.w/3*size,h,d*b.d/3*size)
+ dressRoof(b,crown,h,paris)
  }
+ if(rooftop.instanceColor)rooftop.instanceColor.needsUpdate=true
 }
 function place(b){
  renderer.shadowMap.needsUpdate=true
@@ -1630,6 +1852,7 @@ function wallBatch(b){
  panels.push(group);scene.add(group);return group
 }
 function freePanel(b,a){
+ if(a.trim)hideTrim({trim:a.trim.map(o=>o.id)})
  put(a.batch,a.id,0,-100,0,.01,.01,.01);a.batch.free.push(a.id)
  if(a.roof)put(roofs,b.id,0,-100,0,.01,.01,.01)
 }
@@ -1638,6 +1861,7 @@ function resetPanels(){
  panels.length=fallingWalls.length=0
 }
 function wallMatrix(a,m){
+ if(a.trim){for(let o of a.trim)rooftop.setMatrixAt(o.id,roofTransform.multiplyMatrices(m,o.local));rooftop.instanceMatrix.needsUpdate=true}
  a.batch.setMatrixAt(a.id,m);a.batch.instanceMatrix.needsUpdate=true
  if(a.roof){roofs.setMatrixAt(a.building,m.clone().multiply(a.roof));roofs.instanceMatrix.needsUpdate=true;roofs.boundingSphere=null}
 }
@@ -1767,6 +1991,7 @@ function split(b){
  }
  let batch=wallBatch(b),id=batch.free.pop()??batch.count++
  let a={id,batch,p,l,i,j,live:true}
+ facadeStamp(batch,id,b,p.x,p.y,p.z)
  batch.setColorAt(id,b.shade);batch.instanceColor.needsUpdate=true
  b.cells.push(a);put(batch,id,p.x,p.y,p.z,b.w/3,b.dy,b.d/3)
  let inner=(u,v)=>+b.plan.some(([x,z,w,d,start,end])=>l>=start&&l<end&&u>=x&&u<x+w&&v>=z&&v<z+d)
@@ -1777,6 +2002,7 @@ function split(b){
  a.roof=dummy.matrix.clone().invert().multiply(m);a.building=b.id
  }
  }
+ bindTrim(b)
  b.mass=b.cells.filter(a=>a.live).length
  renderer.shadowMap.needsUpdate=true
 }
@@ -3599,6 +3825,7 @@ function novaStep(dt){
  }
  while(queue.length&&queue.at(-1).d<radius&&(!n.moon||queue.at(-1).d<=n.limit)){
  let {b}=queue.pop()
+ hideTrim(b)
  if(n.moon){
  if(!b.cells){damage++;b.cells=[]}
  else for(let cell of b.cells)if(cell.live)removeCell(b,cell)
