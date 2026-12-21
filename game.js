@@ -74,7 +74,10 @@ const cities=[
  ['대구','83타워와 수성못',0xb2cef0,0xffebcd,0x2d7883,.00063],
  ['부산','광안대교와 마린시티',0x97d4fa,0xfff3e0,0x116195,.00055],
  ['타이베이','타이베이 101과 단수이강',0xbad8d1,0xffeccc,0x2d7072,.00061],
- ['샌프란시스코','금문교와 만',0xc1d6dc,0xffeacb,0x245884,.00065]
+ ['샌프란시스코','금문교와 만',0xc1d6dc,0xffeacb,0x245884,.00065],
+ ['인천','송도와 인천대교',0xbfd6ec,0xffefcd,0x276c86,.00053],
+ ['오사카','오사카성과 도톤보리',0xb6ceeb,0xffdeb6,0x336c72,.00057],
+ ['홍콩','빅토리아항과 센트럴',0xb7cdef,0xffdcae,0x185576,.00061]
 ]
 const city=$('#city')
 cities.forEach(([name,desc],i)=>city.add(new Option(name+'  ·  '+desc,i)))
@@ -471,6 +474,8 @@ function peak(x,z,rx,rz,h,style='forest'){
  dirtySoil=earth.visible=true
 }
 function mountains(k){
+ if(k===17)for(let i=-5;i<=5;i++)peak(i*182,-465+64*Math.sin(i*2.4),311,285,148+84*Math.cos(i*1.64))
+ if(k===16)for(let i=-2;i<=2;i++)peak(i*373,-863,386,207,94+37*Math.sin(i*3.6))
  if(k>=11){
  for(let i=-4;i<=4;i++)peak(i*227,-795+Math.cos(i*2)*42,312,217,110+54*Math.sin(i*3.6))
  if(k===11){
@@ -584,11 +589,15 @@ function shoreline(k,x){
  case 11:return -444+63*Math.sin(x*.006)+23*Math.cos(x*.012)
  case 12:return 38+Math.min(337,.00144*x*x)+27*Math.sin(x*.014)
  case 13:return 195+62*Math.sin(x*.007)+.085*x
+ case 15:return 277+Math.min(287,x*x*.00082)+14*Math.sin(x*.012)
+ case 16:return 126+7*Math.sin(x*.009)
+ case 17:return 165+31*Math.sin(x*.006)+24*Math.sin(x*.012)
  case 14:return 86+Math.min(324,.00142*x*x)+24*Math.sin(x*.008)
  case 10:return 180-165*Math.cos((x+210)*.0036)
  }
 }
 function waterDistance(k,x,z){
+ if(k>=15)return portWater(k,x,z)
  if(k===0)return span(z)>0?span(z)-Math.abs(x-river(z)):-40
  if(k===1)return z-515
  if(k===2){
@@ -616,12 +625,12 @@ function fillWater(k){
  tide.material.uniforms.skyTint.value.set(cities[k][2]).convertLinearToSRGB()
 }
 const tide=mesh(new T.PlaneGeometry(2080,2080,220,220),new T.ShaderMaterial({
- uniforms:{clock:{value:0},mask:{value:hydroMask},craters:{value:cuts},deep:{value:new T.Color()},skyTint:{value:new T.Color()}},
+ uniforms:{harbourLights:{value:0},clock:{value:0},mask:{value:hydroMask},craters:{value:cuts},deep:{value:new T.Color()},skyTint:{value:new T.Color()}},
  vertexShader:`uniform float clock;varying vec3 wp;void main(){
  wp=(modelMatrix*vec4(position,1.)).xyz;
  wp.y+=.21*sin(wp.x*.13+clock)+.13*sin(wp.z*.31+wp.x*.07-clock*1.4);
  gl_Position=projectionMatrix*viewMatrix*vec4(wp,1.);}`,
- fragmentShader:`uniform float clock;uniform sampler2D mask,craters;uniform vec3 deep,skyTint;varying vec3 wp;
+ fragmentShader:`uniform float clock,harbourLights;uniform sampler2D mask,craters;uniform vec3 deep,skyTint;varying vec3 wp;
  float whash(vec2 v){
  vec3 q=fract(v.xyx*vec3(.1031,.1030,.0973));q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
  float noiseW(vec2 st){
@@ -640,6 +649,15 @@ const tide=mesh(new T.PlaneGeometry(2080,2080,220,220),new T.ShaderMaterial({
  vec3 refl=reflect(-eye,n);float f=pow(1.-clamp(dot(n,eye),0.,1.),3.);
  vec3 c=mix(deep*.69,skyTint,.12+.62*f);
  c+=vec3(.01,.12,.12)*(.48+.16*w);
+ if(harbourLights>.5){
+ float lane=p.x*.072+w*.32+eye.x*1.7;
+ float id=whash(vec2(floor(lane),3.));
+ float sparkle=noiseW(p*vec2(.52,2.7)+clock*.91);
+ float streak=(1.-smoothstep(.0,.37,abs(fract(lane)-.5)))*smoothstep(.45,.8,sparkle)*smoothstep(.22,.88,id);
+ vec3 tint=mix(vec3(.16,.64,1.),vec3(1.,.65,.23),step(.6,id));
+ if(id>.84)tint=vec3(1.,.15,.42);
+ c+=tint*streak*(.22+.7*f+.3*id);
+ }
  float spec=max(0.,dot(refl,normalize(vec3(.34,.33,-1.))));
  c+=vec3(1.,.86,.62)*(pow(spec,240.)*.81+pow(spec,22.)*.14);
  c=mix(c,vec3(.8,.95,.94),.68*(1.-smoothstep(.49,.62,coast+.036*w)));
@@ -653,6 +671,9 @@ function fleetPoint(slot,t){
  if(k===2)return V(-480+i*465+u*180,.54,820+i*65)
  if(k===3){let x=17+177*(i-1)+88+u*30;return V(x,.54,seine(x))}
  if(k===4)return V(-739-i*62,.54,-335+i*400+u*148)
+ if(k===15)return V((i-1)*294+u*82,.54,569+i*81)
+ if(k===16){let x=(i-1)*412+u*96;return V(x,.54,-449-37*Math.sin(x*.012))}
+ if(k===17)return V((i-1)*408+u*116,.54,85+i*63)
  if(k===11||k===13){
  let x=[-465,0,465][i]+u*63
  return V(x,.54,shoreline(k,x))
@@ -662,6 +683,338 @@ function fleetPoint(slot,t){
  if(k===6&&i===1)x=165+u*53
  return V(x,.54,shoreline(k,x)+(k===5||k===8?0:k===6&&i===1?94:102+72*i))
 }
+const portTours={
+ 15:[['송도 전경',0,0,422,.195,0,0],['센트럴파크',-15,65,193,.4,-.26,5],['트라이보울',-181,12,89,.214,.34,1],['포스코타워',85,-72,235,.14,.24,96],['인천대교',0,397,245,.23,-.47,22]],
+ 16:[['오사카 전경',0,0,438,.25,0,0],['오사카성',155,-173,151,.36,.39,36],['도톤보리',-54,126,99,.124,1.52,2],['우메다',-210,-206,198,.24,-.42,68],['쓰텐카쿠',301,16,136,.19,.32,39]],
+ 17:[['홍콩 전경',0,0,464,.159,0,21],['빅토리아항',-25,144,292,.168,-.51,30],['센트럴',-83,-72,249,.18,.24,83],['침사추이',159,402,127,.22,2.82,11],['빅토리아 피크',0,-44,292,.402,3.2,92]]
+}
+const portViews=document.createElement('select')
+portViews.id='portViews';portViews.setAttribute('aria-label','명소 선택')
+let portLift=0
+function portView(i){
+ const [,x,z,d,p,a,l]=portTours[cityId][i]
+ portViews.value=i;pos.set(x,0,z);alt=d;pitch=p;yaw=a;portLift=l
+}
+portViews.onchange=()=>{
+ portViews.blur()
+ if(!drive&&!nova){clearInput();portView(+portViews.value)}
+}
+function portWater(k,x,z){
+ if(k===15){
+ const park=1-Math.hypot(x/301,(z-67-26*Math.sin(x*.012))/46)
+ return Math.max(z-shoreline(k,x),park*54,38-Math.hypot(x+204,z-12))
+ }
+ if(k===16){
+ const moat=Math.max(Math.abs(x-155),Math.abs(z+173))
+ return Math.max(27-Math.abs(z-shoreline(k,x)),13-Math.abs(moat-99),48-Math.abs(z+449+37*Math.sin(x*.012)))
+ }
+ return 173-Math.abs(z-shoreline(k,x))
+}
+function portGround(k,c,path,roadLine){
+ const strip=(f,col,w)=>path(Array.from({length:209},(_,i)=>[i*10-1040,f(i*10-1040)]),col,w)
+ if(k===15){
+ c.fillStyle='#568057';c.beginPath();c.ellipse(0,58,342,112,0,0,Math.PI*2);c.fill()
+ for(let r of [1.21,1.45])path(Array.from({length:151},(_,i)=>{
+ let a=i*Math.PI/75,x=302*Math.cos(a)*r*.89
+ return [x,67+26*Math.sin(x*.012)+49*r*Math.sin(a)]
+ }),'#eed4aa',5)
+ for(let z of [-190,202])roadLine([[-920,z],[920,z]],14)
+ }else if(k===16){
+ c.fillStyle='#517349';c.fillRect(31,-297,248,248)
+ for(let w of [115,72,51])c.strokeStyle='#d1bba1',c.lineWidth=6,c.strokeRect(155-w,-173-w,2*w,2*w)
+ for(let s of [-1,1])strip(x=>shoreline(k,x)+s*35,'#bca995',13)
+ }else{
+ for(let s of [-1,1]){
+ strip(x=>shoreline(k,x)+s*187,'#cab89a',22)
+ strip(x=>shoreline(k,x)+s*214,'#364151',11)
+ }
+ }
+}
+function portLandscape(k,group,ivy,deck,glints,beam){
+ const light=(x,y,z)=>beam(glints,x,y,z,.95,2,.95)
+ for(let i=0;i<1100;i++){
+ let x=rnd()*1850-925,z
+ if(k===15){x=rnd()*660-330;z=67+Math.sin(x*.012)*26+(i%2?1:-1)*(52+rnd()*39)}
+ if(k===16){x=155+rnd()*239-119;z=-173+rnd()*239-119;if(Math.max(Math.abs(x-155),Math.abs(z+173))<53)continue}
+ if(k===17)z=-275-rnd()*360
+ if(portWater(k,x,z)>-2)continue
+ let y=elevation(x,z)
+ if(k===17&&y<2)continue
+ beam(ivy,x,y+3,z,2+rnd()*4,3+rnd()*5,3+rnd()*3)
+ }
+ for(let i=-195;i<=195;i++){
+ let x=i*5
+ for(let s of [-1,1]){
+ let z=shoreline(k,x)+s*(k===16?30:178)
+ if(k===15){if(Math.abs(x)>298)continue;z=67+Math.sin(x*.012)*26+s*(49*Math.sqrt(1-(x/301)**2)+2)}
+ beam(deck,x,1,z,5.2,1.55,3.5)
+ if(i%2===0)light(x,3,z)
+ }
+ }
+ if(k===16){
+ for(let x of [-194,-41,153,367]){
+ const z=shoreline(k,x);beam(deck,x,5,z,18,3,81)
+ for(let s of [-1,1])for(let j=-4;j<=4;j++)light(x+8*s,8,z+9*j)
+ }
+ for(let s of [-1,1])beam(deck,155,3,-173+s*99,14,3,43)
+ }
+ if(k===17)for(let x of [-380,-268,-157,227,401]){
+ let z=shoreline(k,x)-149
+ beam(deck,x,2,z,28,4,67)
+ for(let s of [-1,1])for(let j=-3;j<=3;j++)light(x+s*13,5,z+j*9)
+ }
+}
+function portBuildings(k,group,icon,rod,cyl,walls){
+ const stone=mat(0xc4c1b7),ivory=mat(0xf5efdc),ink=mat(0x203346),glass=mat(0x36647a),aqua=mat(0x348080),scarlet=mat(0xb52e23),gold=mat(0xdd9a31)
+ const warm=basic(0xffd28b),pink=basic(0xff5275),cool=basic(0x82eaff),lit=basic(0xfff2d2)
+ const label=(name,bg,fg='#ffffff')=>new T.MeshBasicMaterial({map:texture(384,96,c=>{
+ c.fillStyle=bg;c.fillRect(0,0,384,96);c.fillStyle=fg;c.textAlign='center';c.textBaseline='middle';c.font='bold 67px "Malgun Gothic",sans-serif';c.fillText(name,192,51,362)
+ })})
+ function mast(t,y,h){cyl(t,ivory,0,y+h*.5,0,1.3,.27,h,8);box(0,y+h,0,1.6,1.8,1.6,pink,t)}
+ function dial(t,x,y,z,r,m){
+ let o=mesh(new T.TorusGeometry(r,.96,6,48),m,t);o.position.set(x,y,z)
+ }
+ function tower(x,z,h,w,style){
+ let g=icon(x,z,w+6,h+6)
+ box(0,h/2,0,w,h,w*.8,walls[style].material[0],g)
+ for(let s of [-1,1])for(let r of [-1,1])box(s*w*.49,h*.5,r*w*.39,1.6,h,1.6,ivory,g)
+ for(let y=6;y<h;y+=12)box(0,y,0,w+.6,.63,w*.8+.6,stone,g)
+ box(0,h,0,w+1,1,w*.8+1,style%2?warm:cool,g)
+ box(0,h+3,0,w*.64,5,w*.56,ink,g)
+ return g
+ }
+ const movers=[]
+ function boat(x,z,scale,junk=false){
+ const t=joint(group),paint=mat(k===17?0x195940:0x207ca8)
+ t.scale.setScalar(scale)
+ box(0,1.1,0,21,2.6,6,paint,t)
+ for(let s of [-1,1])box(10*s,1.55,0,4,2,4,paint,t).rotation.y=.78
+ box(0,2.6,0,21,.55,6.7,ivory,t)
+ if(junk){
+ for(let i of [-1,1]){
+ let h=i<0?18:25
+ cyl(t,ink,i*4,3+h/2,0,.29,.2,h,6)
+ for(let j=0;j<7;j++){
+ let w=6+2*Math.sin(j*.62)
+ box(i*4,4+j*h/8,0,w,h/8,.55,scarlet,t).rotation.z=.14
+ box(i*4,4+j*h/8+h/16,0,w,.13,.7,ink,t).rotation.z=.14
+ }}
+ }else{
+ for(let i=0;i<(k===17?2:1);i++){
+ box(0,4+i*3,0,17,2.6,5,ivory,t)
+ for(let s of [-1,1])for(let j=-3;j<=3;j++)box(j*2.25,4+i*3,s*2.54,1.75,1.5,.14,j%3?ink:warm,t)
+ box(0,5.45+i*3,0,19,.46,6.2,paint,t)
+ }}
+ movers.push({t,x,z})
+ }
+ group.userData.cruise=time=>{
+ movers.forEach(({t,x,z},i)=>{
+ let a=time*.071+i*2.3,px=x+Math.sin(a)*(k===15?48:k===16?33:147)
+ t.visible=elevation(px,z)>-1
+ t.position.set(px,1+.21*Math.sin(time*2+i),k===15?z+26*Math.sin(px*.012):k===16?shoreline(k,px)+z:z)
+ t.rotation.set(.036*Math.sin(time*1.6+i),k===15?-.28*Math.cos(px*.012):k===16?-.061*Math.cos(px*.009):0,.025*Math.cos(time*2+i))
+ })
+ }
+ if(k===15){
+ for(let side of [-1,1]){
+ let x=side*177,z=67+26*Math.sin(x*.012),bridge=icon(x,z,103,27)
+ for(let j=-8;j<8;j++){
+ let top=t=>[0,3+11*(1-(t/8)**2),t*6.25]
+ let a=top(j),b=top(j+1)
+ rod(bridge,stone,a,b,2.3).scale.x=8
+ for(let s of [-1,1]){
+ rod(bridge,warm,[s*3.8,a[1]+1.3,a[2]],[s*3.8,b[1]+1.3,b[2]],.37)
+ if(j%4===0)cyl(bridge,ivory,s*3,a[1]/2,a[2],.8,.8,a[1])
+ }
+ }
+ }
+ const t=icon(87,-84,69,252)
+ for(let j=0;j<38;j++){
+ let y=j*6+4,r=32-j*.49
+ let slice=cyl(t,walls[3].material[0],0,y,0,r,r-.49,6,3);slice.rotation.y=.24+j*.024
+ cyl(t,j%8===7?cool:stone,0,y+3,0,r+.3,r-.1,.63,3).rotation.y=slice.rotation.y
+ }
+ for(let i=0;i<3;i++)for(let j=0;j<19;j++){
+ let edge=u=>{let a=i*2.094+.24+u*.024;return [Math.sin(a)*(32-u*.49),1+6*u,Math.cos(a)*(32-u*.49)]}
+ rod(t,j%4===3?cool:ivory,edge(j*2),edge(j*2+2),1.62)
+ }
+ cyl(t,glass,0,232,0,14,7,9,3);mast(t,235,16)
+ let bowl=icon(-204,12,82,28)
+ for(let [x,z,r] of [[-17,-6,21],[16,-8,19],[2,14,14]]){
+ for(let j=0;j<6;j++){
+ let rad=n=>r*Math.sqrt(.06+.94*n/6)
+ cyl(bowl,stone,x,4+j*3,z,rad(j),rad(j+1),3.02,24)
+ }
+ cyl(bowl,cool,x,21,z,r,r,.74,24);cyl(bowl,ink,x,21.6,z,r*.9,r*.87,.7,24)
+ }
+ box(0,2,0,76,2,12,glass,bowl)
+ for(let i=-5;i<=5;i++)box(i*6,2.6,0,.4,1,12,cool,bowl)
+ let hall=icon(241,-58,146,51)
+ box(0,10,0,140,20,66,glass,hall)
+ for(let i=-1;i<=1;i++)for(let j=0;j<12;j++){
+ let a=j/11
+ box(i*44+(a-.5)*43,19+Math.sin(a*2.7)*17+a*6,0,5,2,71,ivory,hall).rotation.z=Math.cos(a*2.7)*.78
+ }
+ box(0,15,33.5,57,7,.8,label('CONVENSIA','#184967'),hall)
+ for(let i=0;i<4;i++){
+ const h=[137,166,154,122][i],u=icon(i*46-168,-133-i%2*32,43,h+4)
+ for(let j=0;j<22;j++){
+ let a=j/22
+ let o=box(0,(j+.5)*h/22,0,30,h/22,24,walls[i].material[0],u);o.rotation.y=a*1.08
+ box(0,(j+1)*h/22,0,31,.66,25,j===21?lit:ivory,u).rotation.y=o.rotation.y
+ }}
+ for(let i=-6;i<=6;i++){
+ let x=i*72,g=icon(x,397,72,Math.abs(i)===3?136:31)
+ box(0,23,0,72,4,18,stone,g);box(0,25,0,72,1,16,ink,g)
+ for(let s of [-1,1])box(0,26,8*s,72,.6,.62,cool,g)
+ if(Math.abs(i)===3){
+ for(let s of [-1,1]){
+ rod(g,ivory,[0,0,14*s],[0,85,0],5)
+ rod(g,ivory,[0,85,0],[0,133,9*s],4)
+ }
+ for(let r of [-1,1])for(let j=1;j<11;j++)rod(g,lit,[0,88+j*4,0],[r*17*j,25,0],.67)
+ }else box(0,11,0,5,22,12,stone,g)
+ }
+ boat(-85,66,.62);boat(128,69,.71)
+ }
+ if(k===16){
+ let castle=icon(155,-173,145,129)
+ for(let i=0;i<9;i++)box(0,2+i*3,0,121-i*4,3.1,114-i*4,i%2?stone:mat(0x86857b),castle)
+ for(let i=0;i<5;i++){
+ let w=82-10*i,y=27+i*17
+ box(0,y+6,0,w,13,w*.83,i===4?ink:ivory,castle)
+ for(let j=-3;j<=3;j++)for(let s of [-1,1])box(j*w*.116,y+6,s*(w*.415+.22),w*.061,6,.55,i===4?warm:ink,castle)
+ for(let j=0;j<5;j++){
+ box(0,y+13+j,0,w+13-4*j,1.2,w*.83+13-4*j,j===0?gold:aqua,castle)
+ }
+ for(let s of [-1,1]){
+ rod(castle,aqua,[0,y+21,s*w*.47],[s*w*.34,y+11,s*w*.47],2.6)
+ rod(castle,aqua,[0,y+21,s*w*.47],[-s*w*.34,y+11,s*w*.47],2.6)
+ for(let r of [-1,1])rod(castle,gold,[s*w*.45,y+14,r*w*.44],[s*(w*.5+6),y+17,r*(w*.41+6)],1.6)
+ }}
+ for(let s of [-1,1])rod(castle,gold,[s*12,112,0],[s*19,125,0],3)
+ for(let x of [85,225])for(let z of [-243,-103]){
+ let watch=icon(x,z,24,32)
+ box(0,11,0,19,22,18,ivory,watch)
+ for(let y of [11,22])cyl(watch,aqua,0,y,0,16,7,6,4).rotation.y=.785
+ }
+ const neon=['たこ焼き','道頓堀','大阪','らーめん','劇場','鮨','うどん','居酒屋','お好み焼き','珈琲店','カラオケ','串かつ'].map((s,i)=>label(s,['#cc2823','#2554ae','#f8bd34','#187064','#9d2466','#15304c'][i%6],i%6===2?'#312023':'#fff'))
+ for(let s of [-1,1])for(let i=0;i<12;i++){
+ let x=-169+i*27,z=shoreline(k,x)+s*54,h=24+(i*11+(s+1)*9)%31
+ let shop=icon(x,z,26,h+14),sign=neon[(i+(s+1)*2)%12]
+ box(0,h*.5,0,25,h,25,i%2?stone:ink,shop)
+ for(let y=4;y<h-3;y+=6){
+ box(0,y,-s*12.65,23,4,.4,glass,shop)
+ for(let j=-2;j<=2;j++)box(j*4.4,y,-s*13,2.4,2,.3,j%2?warm:lit,shop)
+ }
+ box(0,h+3,-s*11,24,7,1,sign,shop)
+ box(0,h+3,-s*10.42,24,7,.24,ink,shop)
+ box(3,h+1.5,3,11,3,7,stone,shop)
+ for(let y=4;y<h-2;y+=6){
+ box(0,y,s*12.7,22,3.6,.4,walls[i%7].material[0],shop)
+ box(0,y-2,s*13,24,.6,1.1,stone,shop)
+ }
+ box(0,h-5,s*13.3,21,5,.52,neon[(i+4)%12],shop)
+ for(let r of [-1,1])box(r*11.7,h/2,-s*13,.56,h,.7,i%2?pink:cool,shop)
+ box(0,7,-s*13.5,25,6,.76,neon[(i+5)%12],shop)
+ box(-9,17,-s*14,17,5,1,sign,shop).rotation.z=1.57
+ box(0,4,-s*14,24,1.2,5,scarlet,shop)
+ for(let j=-2;j<=2;j++)cyl(shop,j%2?pink:warm,j*4.4,3,-s*16,1,1,2.5,8)
+ if(i===6&&s===-1){
+ box(0,h*.5+5,14,23,h-6,1,label('OSAKA','#184aae'),shop)
+ dial(shop,0,h*.63,15,8,pink)
+ }
+ }
+ const drum=icon(-223,68,53,72)
+ box(0,25,0,49,50,39,ink,drum)
+ dial(drum,0,41,20,20,warm);dial(drum,0,41,20,16,pink)
+ for(let j=0;j<16;j++)box(19*Math.sin(j*.393),41+19*Math.cos(j*.393),21,3,3,3,cool,drum)
+ box(0,12,20,46,9,1,label('なにわ横丁','#e93e19'),drum)
+ let sky=icon(-210,-206,114,184)
+ for(let s of [-1,1]){
+ box(s*37,82,0,36,164,46,walls[2].material[0],sky)
+ for(let r of [-1,1])box(s*37+r*16,82,24,3,164,3,stone,sky)
+ rod(sky,ivory,[s*26,117,6],[-s*26,158,6],4)
+ }
+ for(let s of [-1,1])box(0,166,s*21,112,12,9,stone,sky)
+ cyl(sky,ink,0,169,0,27,27,10,36)
+ let edge=mesh(new T.TorusGeometry(24,1.2,6,48),cool,sky);edge.rotation.x=1.57;edge.position.y=175
+ let tower=icon(301,16,54,126)
+ for(let s of [-1,1])for(let r of [-1,1]){
+ rod(tower,stone,[s*23,0,r*21],[s*8,41,r*8],3)
+ rod(tower,ink,[s*8,41,r*8],[s*8,88,r*8],2)
+ for(let j=0;j<4;j++)rod(tower,stone,[s*8,41+j*11,r*8],[-s*8,52+j*11,r*8],1)
+ }
+ for(let y of [30,85,93,101])box(0,y,0,33,5,33,y===93?warm:stone,tower)
+ box(0,65,9,36,8,1,label('通天閣','#25324a'),tower).rotation.z=1.57
+ mast(tower,102,22)
+ boat(-116,-4,.59);boat(63,5,.61)
+ }
+ if(k===17){
+ let fin=icon(-125,-74,74,286)
+ for(let i=0;i<19;i++){
+ let y=7+i*14,r=31-9*(i/18)**4
+ let floor=cyl(fin,walls[4].material[0],0,y,0,r,r-.3,14,16)
+ floor.scale.z=.74
+ cyl(fin,i%4?stone:cool,0,y+6.85,0,r+.16,r+.16,.64,16).scale.z=.74
+ }
+ for(let i=0;i<16;i++){
+ let a=i*Math.PI/8
+ rod(fin,ivory,[Math.cos(a)*31,0,Math.sin(a)*23],[Math.cos(a)*30,204,Math.sin(a)*22],1.1)
+ rod(fin,ivory,[Math.cos(a)*30,204,Math.sin(a)*22],[Math.cos(a)*18,270,Math.sin(a)*13],1.2)
+ }
+ for(let s of [-1,1])box(s*15,272,0,5,20,15,lit,fin)
+ let bank=icon(92,-98,62,252)
+ for(let i=0;i<4;i++){
+ let x=(i%2-.5)*26,z=(Math.floor(i/2)-.5)*26,h=214-i*34
+ box(x,h/2,z,26,h,26,walls[5].material[0],bank)
+ for(let j=0;j<4;j++){
+ let y=j*h/4
+ for(let s of [-1,1]){
+ rod(bank,lit,[x-13*s,y,z+13.3],[x+13*s,y+h/4,z+13.3],1.17)
+ rod(bank,ivory,[x+13.3,y,z-13*s],[x+13.3,y+h/4,z+13*s],.86)
+ rod(bank,cool,[x-13*s,y,z-13.3],[x+13*s,y+h/4,z-13.3],.82)
+ }
+ }
+ }
+ for(let s of [-1,1])cyl(bank,ivory,-13+s*7,230,-13,.86,.49,40)
+ for(let [x,z,h,w] of [[-245,-135,175,51],[-189,-92,142,43],[24,-142,181,51],[177,-136,167,43],[235,-166,118,47],[356,-160,180,48]])tower(x,z,h,w,Math.abs(x)%6)
+ const wheel=icon(-17,-21,78,81)
+ for(let s of [-1,1]){
+ let rim=mesh(new T.TorusGeometry(33,1,6,48),pink,wheel);rim.position.set(0,41,s*2.5)
+ rod(wheel,ivory,[s*17,0,0],[0,41,0],2)
+ }
+ for(let i=0;i<24;i++){let a=i*Math.PI/12,p=[33*Math.cos(a),41+33*Math.sin(a),0];rod(wheel,ivory,[0,41,0],p,.48);box(...p,4,3,6,scarlet,wheel)}
+ let clock=icon(135,402,30,72)
+ box(0,27,0,20,54,20,mat(0xa8573f),clock)
+ for(let y of [5,36,52])box(0,y,0,23,2,23,ivory,clock)
+ for(let s of [-1,1]){
+ cyl(clock,warm,0,44,s*10.5,6,6,1,24).rotation.x=1.57
+ rod(clock,ink,[0,44,s*11.2],[0,49,s*11.2],.75)
+ rod(clock,ink,[0,44,s*11.2],[3,42,s*11.2],.82)
+ }
+ cyl(clock,aqua,0,60,0,13,1,14,4).rotation.y=.785
+ mast(clock,65,6)
+ for(let s of [-1,1]){
+ box(10*s,28,0,1.5,54,21,stone,clock)
+ cyl(clock,warm,0,44,s*10.5,6,6,1,24).rotation.x=1.57
+ }
+ const pier=icon(33,375,99,29)
+ box(0,3,0,96,6,66,stone,pier)
+ for(let j=-5;j<=5;j++){
+ box(j*8,11,0,1.3,16,52,ivory,pier)
+ box(j*8,19,0,8,2,61,aqua,pier).rotation.z=j%2?.23:-.23
+ box(j*8,14,-26,1,1,1,warm,pier)
+ }
+ box(0,16,-29,60,6,.5,label('STAR FERRY','#135442'),pier)
+ let roof=icon(225,406,100,47)
+ box(0,10,0,98,20,67,stone,roof)
+ for(let i=0;i<6;i++)box(0,22+i*4,0,98-8*i,4,69-7*i,i%2?ivory:stone,roof)
+ boat(-295,115,1.7);boat(130,168,1.46,true);boat(394,206,1.45);boat(-87,257,1.32)
+ }
+ group.userData.cruise(0)
+}
+
 function daeguBank(a,r=1){
  const bulge=r*(1+.073*Math.cos(3*a)-.054*Math.sin(2*a)+.036*Math.cos(5*a))
  return [194+162*Math.cos(a)*bulge,247+81*Math.sin(a)*bulge]
@@ -1052,7 +1405,7 @@ function makeDistrict(k){
  let group=joint(scene),walls=[],icons=[],tokyo=k===2,paris=k===3
  let groundMap=texture(2048,2048,c=>{
  c.scale(2048/2080,2048/2080);c.translate(1040,1040)
- c.fillStyle=k>=5?['#918d85','#a7af93','#70757f','#24223d','#738570','#d2bf8e','#848a79','#929da1','#788780','#9c9385'][k-5]:tokyo?'#172440':paris?'#94877b':'#d1ac7c';c.fillRect(-1040,-1040,2080,2080)
+ c.fillStyle=k>=5?['#918d85','#a7af93','#70757f','#24223d','#738570','#d2bf8e','#848a79','#929da1','#788780','#9c9385','#859798','#817870','#5d6b73'][k-5]:tokyo?'#172440':paris?'#94877b':'#d1ac7c';c.fillRect(-1040,-1040,2080,2080)
  function path(points,color,w){
  c.beginPath();for(let [x,z] of points)c.lineTo(x,z);c.strokeStyle=color;c.lineWidth=w;c.stroke()}
  function roadLine(pts,w){
@@ -1101,6 +1454,7 @@ function makeDistrict(k){
  roadLine([[x,z-247],[x,z]],7)
  }}
  }
+ if(k>=15)portGround(k,c,path,roadLine)
  if(k===11)daeguStreets(c,path,roadLine)
  for(let n=0;n<40000;n++){let x=rnd()*2080-1040,z=rnd()*2080-1040
  if(coast(k,x,z)){c.fillStyle='#deeefe33';c.fillRect(x,z,rnd()*13,.65)}
@@ -1156,6 +1510,7 @@ function makeDistrict(k){
  let x=j*2,z=bay(x)-16;beam(glints,x,3,z,1.3,1,1)
  }
  let ivy=instances(mat(0x315641),1900);ivy.geometry=new T.IcosahedronGeometry(1,0);maskSurface(ivy)
+ if(k>=15)portLandscape(k,group,ivy,deck,glints,beam)
  if(k===11)daeguWaterfront(group,ivy,glints,deck,beam)
  if(paris)for(let i=0;i<960;i++){
  let x=-90+(rnd()<.5?1:-1)*(31+30*rnd()),z=rnd()*407-397
@@ -1242,7 +1597,8 @@ function makeDistrict(k){
  for(let s of [-1,1])rod(sail,white,[s*27,0,0],[3,128,0],3)
  cyl(sail,trim,3,139,0,1,.5,26);cyl(sail,white,23,103,0,10,10,2)
  }
- if(k>=5)landmarks(k,icon,rod,cyl,walls)
+ if(k>=15)portBuildings(k,group,icon,rod,cyl,walls)
+ else if(k>=5)landmarks(k,icon,rod,cyl,walls)
  return {group,walls,icons,horizon}
 }
 function loadDistrict(k){
@@ -1273,7 +1629,25 @@ function loadDistrict(k){
  h=12+r**1.45*(45+145*Math.exp(-dist/115))
  if(z>230&&Math.abs(x)<178)h*=.32
  }
- if(k>=11){
+ if(k===15){
+ if(Math.hypot(x/344,(z-58)/120)<1.04)continue
+ h=18+r**1.36*(57+71*Math.exp(-Math.hypot(x+50,z+93)/302))
+ if(z>110&&Math.abs(x)<356)h*=.29
+ if(Math.abs(x)>318){w=32;d=17;h=58+11*Math.floor(r*5)}
+ }else if(k===16){
+ if(Math.max(Math.abs(x-155),Math.abs(z+173))<122)continue
+ h=9+r*r*(37+111*Math.exp(-Math.hypot(x+210,z+223)/128))
+ if(Math.abs(x)<260&&z> -60)h=Math.min(h,21)
+ w=28;d=29
+ }else if(k===17){
+ let shore=shoreline(k,x)
+ if(z<shore)h=44+r**1.3*(101+89*Math.exp(-Math.abs(x)/295))
+ else h=14+r*31
+ if(z>340&&Math.abs(x)<323)h*=.45
+ if(z>527&&Math.abs(x)>235)h*=2.4
+ if(z<shore&&z>shore-265)h*=.52
+ w=29;d=25
+ }else if(k>=11){
  const dist=(a,b)=>Math.hypot(x-a,z-b)
  let focus=k===11?Math.min(dist(211,-204),dist(-322,-95)):k===12?dist(114,-164):k===13?dist(58,-165):dist(-34,-134)
  h=8+r**1.48*([37,72,49,45][k-11]+[80,134,108,129][k-11]*Math.exp(-focus/159))
@@ -1360,6 +1734,9 @@ function facadeStyle(b){
  if(cityId===3&&b.h<46)style=4
  if(cityId===1&&b.h<52&&hash<65)style=2
  if(cityId===0&&b.h<52&&hash<56)style=3
+ if(cityId===15)style=b.h>54&&Math.abs(b.x)>318?[3,5,1,3,0][hash%5]:hash%2
+ if(cityId===16)style=[2,3,5,0][hash%4]
+ if(cityId===17)style=b.h>68?hash%2:[3,5,3][hash%3]
  if(cityId===4&&b.h>35)style=hash%2
  if(cityId===2&&b.h<38)style=[5,3,2][hash%3]
  if(cityId===11&&b.x>141&&b.x<536&&b.h>=48)style=3
@@ -1513,6 +1890,7 @@ function syncLamps(){
 }
 function cityLighting(light){
  const dark=!light
+ tide.material.uniforms.harbourLights.value=cityId>=15&&dark?1:0
  nightUniform.value=dark?1:0
  const dome=district?.horizon||(cityId===0?hanSky:nySky)
  dome.material=cycleSky
@@ -1605,6 +1983,11 @@ function buildCity(){
  if(k===0){seoul();for(let tower of summitObjects){tower.visible=true;tower.position.y=0};expandDistricts()}
  else if(k===1){newYork();expandDistricts()}
  else loadDistrict(k)
+ if(portTours[k]){
+ portViews.replaceChildren()
+ portTours[k].forEach(([name],i)=>portViews.add(new Option(name,i)))
+ city.after(portViews)
+ }else portViews.remove()
  if(k===11){city.after(daeguViews);daeguViews.value=0}else daeguViews.remove()
  skyline();layStreets();fillWater(k);cityLighting(document.documentElement.classList.contains("light"))
 }
@@ -4250,7 +4633,7 @@ for(let el of document.querySelectorAll('#pad button')){
  el.onpointerdown=e=>{if(e.button!==0)return;e.preventDefault();el.setPointerCapture(e.pointerId);padKeys.set(e.pointerId,el.dataset.k)}
  el.onpointerup=el.onpointercancel=el.onlostpointercapture=e=>padKeys.delete(e.pointerId)}
 function dispose(o){if(o.userData.trail)o.geometry.dispose();scene.remove(o);o.material.dispose()}
-function home(){if(cityId===11){daeguLift=0;daeguViews.value=0;pos.set(0,0,0);alt=415;pitch=.213;yaw=0;return}if(cityId>=11){yaw=0;pitch=[.195,.115,.101,.115][cityId-11];alt=[381,377,436,420][cityId-11];return}if(cityId>1){yaw=0;pitch=[0,0,.12,.195,.105][cityId]??(cityId===8?.135:.22);alt=[0,0,302,306,382][cityId]??(cityId===8?414:342);return}if(cityId===1){yaw=0;pitch=.081;alt=376;return}yaw=cityId===0?0:.36;pitch=cityId===0?.095:.43;alt=cityId===0?310:205}
+function home(){if(portTours[cityId]){portView(0);return}if(cityId===11){daeguLift=0;daeguViews.value=0;pos.set(0,0,0);alt=415;pitch=.213;yaw=0;return}if(cityId>=11){yaw=0;pitch=[.195,.115,.101,.115][cityId-11];alt=[381,377,436,420][cityId-11];return}if(cityId>1){yaw=0;pitch=[0,0,.12,.195,.105][cityId]??(cityId===8?.135:.22);alt=[0,0,302,306,382][cityId]??(cityId===8?414:342);return}if(cityId===1){yaw=0;pitch=.081;alt=376;return}yaw=cityId===0?0:.36;pitch=cityId===0?.095:.43;alt=cityId===0?310:205}
 function reset(){
  clearInput()
  stopNova()
@@ -5793,6 +6176,10 @@ function frame(t){
  if(contact.open||commentsPanel.open){prev=t;requestAnimationFrame(frame);return}
  if(book.open){prev=t;drawPreview(t);requestAnimationFrame(frame);return}
  if(magma)magma.material.uniforms.clock.value=t*.001
+ if(portTours[cityId]){
+ if(portViews.disabled!==!!(drive||nova))portViews.disabled=!!(drive||nova)
+ if(!erased)district.group.userData.cruise(t*.001)
+ }
  if(cityId===11&&daeguViews.disabled!==!!(drive||nova))daeguViews.disabled=!!(drive||nova)
  if(cityId===11&&!erased)district.group.userData.fountain(t*.001)
  tide.material.uniforms.clock.value=t*.001
@@ -5816,6 +6203,7 @@ function frame(t){
  }
  if(district){
  if(!drive){
+ if(portTours[cityId])cam.position.y+=portLift
  if(cityId===11)cam.position.y+=daeguLift
  cam.position.y+=([0,0,32,53,82][cityId]??68)*alt/300
  jet.scale.multiplyScalar(.46);jet.position.y=-3.95
