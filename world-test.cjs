@@ -9,9 +9,9 @@ try{
  page.on('console',m=>{if(m.type()==='error')errors.push(m.text())})
  await page.goto(require('url').pathToFileURL(require('path').resolve('index.html')).href)
  await page.click('#theme')
- for(let i=21;i<26;i++){
+ for(let i=21;i<27;i++){
  await page.selectOption('#city',String(i))
- for(let j=0;j<5;j++){
+ for(let j=0;j<(i===26?8:7);j++){
  if(j)await page.selectOption('#portViews',String(j))
  await page.waitForTimeout(110)
  await page.screenshot({path:'world'+i+j+'.jpg'})
@@ -54,7 +54,7 @@ await page.selectOption('#rules','war')
 
  await page.click('#language')
  await page.click('#theme')
- for(let i=21;i<26;i++){
+ for(let i=21;i<27;i++){
  await page.selectOption('#city',String(i))
  console.log(await page.locator('#portViews option').allTextContents())
  await page.waitForTimeout(120)

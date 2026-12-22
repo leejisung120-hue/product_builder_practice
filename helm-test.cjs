@@ -9,7 +9,7 @@ const {chromium}=require('playwright-core'),assert=require('node:assert/strict')
  await page.goto(require('url').pathToFileURL(require('path').resolve('index.html')).href)
  await page.selectOption('#city','26')
  await page.click('#theme')
- for(let i=0;i<6;i++){
+ for(let i=0;i<8;i++){
  await page.selectOption('#portViews',String(i))
  await page.screenshot({path:'pyong'+i+'.jpg'})
  }
@@ -39,7 +39,7 @@ const {chromium}=require('playwright-core'),assert=require('node:assert/strict')
  await page.keyboard.press('Escape')
  assert(await page.evaluate(()=>!vehicle&&jet.visible))
  }
- await page.evaluate(()=>{let icons=buildings.filter(b=>b.icon);if(icons.length!==5)throw Error('icons');for(let b of icons){if(!b.mass)split(b);if(!b.mass)throw Error('split')}reset()})
+ await page.evaluate(()=>{let icons=buildings.filter(b=>b.icon);if(icons.length!==7)throw Error('icons');for(let b of icons){if(!b.mass)split(b);if(!b.mass)throw Error('split')}reset()})
  await page.selectOption('#rules','war')
  await page.evaluate(()=>summon(V(10,0,0)))
  await page.selectOption('#helm','battleship')
