@@ -15,7 +15,7 @@ const {chromium}=require('playwright-core'),assert=require('node:assert/strict')
  await page.mouse.down({button:'right'})
  await page.mouse.move(630,390,{steps:4})
  await page.mouse.up({button:'right'})
- assert.notEqual(await page.evaluate(()=>vehicle.orbit),start)
+ assert(await page.evaluate(()=>vehicle.orbit)<start)
  console.log(await page.evaluate(()=>{
  for(let option of Array.from(helm.options).slice(1)){
  board(option.value)
@@ -46,9 +46,9 @@ const {chromium}=require('playwright-core'),assert=require('node:assert/strict')
  board('sub');auxiliary();vehicleFrame(.05)
  for(let u of troops.slice(0,battle.deployed))u.dead=true
  warStep(.05)
- check(defenseLost&&!vehicle&&!jet.visible&&helm.disabled,'collapse')
+ check(defenseLost&&vehicle.key==="sub"&&!jet.visible&&!helm.disabled,'collapse')
  board('tank');select(6);summon(V(80,0,60));warStep(.05)
- check(!vehicle&&mode===9&&defenseLost&&battle.deployed===10,'lock bypass')
+ check(vehicle.key==="tank"&&mode===6&&defenseLost&&battle.deployed===10,'solo combat')
  return $('#battle').textContent
  }))
  await page.waitForFunction(()=>$('#battle').getBoundingClientRect().top>$('aside').getBoundingClientRect().bottom)
