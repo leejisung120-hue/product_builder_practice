@@ -8,6 +8,7 @@ const {chromium}=require('playwright-core'),assert=require('node:assert/strict')
  page.on('pageerror',e=>{console.log(e.stack);errors.push(e.message)})
  page.on('console',e=>{if(e.type()==='error')errors.push(e.text())})
  await page.goto(require('url').pathToFileURL(require('path').resolve('index.html')).href)
+ await page.click('nav button:nth-child(10)')
  await page.click('#catalogButton')
  for(let i=0;i<12;i++){
  await page.evaluate(i=>{showEntry(i);drawPreview(1350)},i)

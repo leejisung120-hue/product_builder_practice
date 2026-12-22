@@ -164,7 +164,7 @@ nav button{white-space:normal;line-height:1.1;min-width:0;overflow-wrap:anywhere
 <label>Your proposal<textarea name="message" required rows="5" maxlength="4000"></textarea></label>
 <button type="submit" id="contactSend">Send inquiry</button>
 <p id="contactStatus" role="status" aria-live="polite"></p>
-</form></dialog><main><canvas width="960" height="540"></canvas><aside><select id="rules" aria-label="Game mode"><option value="free">Free play</option><option value="war">Monsters VS Humans</option></select><select id="city" aria-label="Choose city"></select><button id="orbit">Orbit</button><select id="breed" aria-label="Choose monster" hidden><option value="auto">Cycle monsters</option><option value="0">Iron Beast · Redhorn</option><option value="1">Wyvern · Azure</option><option value="2">Carapace · Redclaw</option><option value="3">Mammoth · Ivory</option><option value="4">Hydra · Jade</option></select><button id="catalogButton">Bestiary</button><button id="drive">Pilot monster · B</button><button id="cancelSummon" title="Shift + click to dismiss all" hidden>Dismiss summon</button></aside><span id="battle" hidden></span><span id="activeCount"></span><span id="reticle">⊕</span><output></output></main><dialog id="catalog" aria-label="Bestiary">
+</form></dialog><main><canvas width="960" height="540"></canvas><aside><select id="rules" aria-label="Game mode"><option value="free">Free play</option><option value="war">Monsters VS Humans</option></select><select id="city" aria-label="Choose city"></select><button id="orbit">Orbit</button><select id="breed" aria-label="Choose monster" hidden><option value="auto">Cycle monsters</option><option value="0">Iron Beast · Redhorn</option><option value="1">Wyvern · Azure</option><option value="2">Carapace · Redclaw</option><option value="3">Mammoth · Ivory</option><option value="4">Hydra · Jade</option></select><button id="catalogButton" hidden>Bestiary</button><button id="drive">Pilot monster · B</button><button id="cancelSummon" title="Shift + click to dismiss all" hidden>Dismiss summon</button></aside><span id="battle" hidden></span><span id="activeCount"></span><span id="reticle">⊕</span><output></output></main><dialog id="catalog" aria-label="Bestiary">
 <div class="booktop"><strong>Bestiary</strong><button id="standard">Standard　12</button><button id="elite">Premium　7</button><button id="closeBook" aria-label="Close">×</button></div>
 <div class="bookbody"><div id="entries"></div><div id="podium"><canvas id="portrait"></canvas><div>Drag to rotate　·　Scroll to zoom　·　Double-click to reset</div></div>
 <section><div id="subBeast"></div><h2 id="titleBeast"></h2><p id="descBeast"></p><div id="skillList"></div><button id="applyEntry">Ready to summon</button></section></div>
@@ -4067,8 +4067,8 @@ window.addEventListener('pointerdown',unlock,true)
 $('#sound').onclick=()=>{on=!on;if(!on)silenceStreet();if(master)master.gain.value=on?1:0;$('#sound').textContent=on?'🔊 Sound on':'🔇 Sound off';unlock();play(540,900,.25,.24)}
 let defenseLost=false
 let mode=0,next=0,held=false,keys={},yaw=.36,alt=205,pos=V(0,0,50),shake=0,damage=0
-function select(i){if(i>=12){clearInput();if(rotateMode)$("#orbit").click();if(vehicle&&mode===i)i=0}$('#breed').hidden=i!==9;mode=i;next=0;Array.from($('nav').children).forEach((el,j)=>el.classList.toggle('active',i===j))}
-weapons.forEach(([name,,,path],i)=>{let el=document.createElement('button');el.innerHTML='<small>'+(i>=12?'':i===11?'M':i===10?'X':(i+1)%10)+'</small><svg viewBox="0 0 100 46"><path fill-rule="evenodd" d="'+path+'"/></svg>'+name;el.onclick=()=>{el.blur();select(i);play(400+i*75,800,.13,.16)};$('nav').append(el)})
+function select(i,explicit=false){$("#catalogButton").hidden=!(explicit&&i===9);if(i>=12){clearInput();if(rotateMode)$("#orbit").click();if(vehicle&&mode===i)i=0}$('#breed').hidden=i!==9;mode=i;next=0;Array.from($('nav').children).forEach((el,j)=>el.classList.toggle('active',i===j))}
+weapons.forEach(([name,,,path],i)=>{let el=document.createElement('button');el.innerHTML='<small>'+(i>=12?'':i===11?'M':i===10?'X':(i+1)%10)+'</small><svg viewBox="0 0 100 46"><path fill-rule="evenodd" d="'+path+'"/></svg>'+name;el.onclick=()=>{el.blur();select(i,true);play(400+i*75,800,.13,.16)};$('nav').append(el)})
 select(0)
 const ray=new T.Raycaster(),pointer=new T.Vector2(),ground=new T.Plane(V(0,1,0),0)
 function target(){
@@ -6553,7 +6553,7 @@ contactForm.onsubmit=async e=>{
  sendContact.disabled=false
  }
 }
-window.onkeydown=e=>{if(book.open||contact.open||commentsPanel.open)return;unlock();if(e.repeat||e.ctrlKey||e.metaKey||e.altKey)return;keys[e.code]=1;if(vehicle){if(e.code==="Escape")disembark();if(e.code==="Space"){e.preventDefault();auxiliary()}if(e.code==="KeyR")reset();return}if(e.code==="KeyB"&&!e.repeat){enterBeast();return}if(drive){if(e.code==="Escape")leaveBeast();if(e.code==="KeyR")reset();if(e.code==="KeyF"){pitch=.4;drive.distance=365}if(!e.repeat&&["KeyJ","KeyK","KeyL","KeyU","KeyI","KeyO","KeyH"].includes(e.code))manualAttack(({KeyJ:"fist",KeyK:"tail",KeyL:"beam",KeyU:"slam",KeyI:"rush",KeyO:"jump",KeyH:"special"})[e.code]);return}if(e.code==="KeyM")select(11);if(e.code==="KeyX")select(10);if(/^[0-9]$/.test(e.key))select((+e.key+9)%10);if(e.code==='KeyR')reset();if(e.code==='KeyF'){home()}}
+window.onkeydown=e=>{if(book.open||contact.open||commentsPanel.open)return;unlock();if(e.repeat||e.ctrlKey||e.metaKey||e.altKey)return;keys[e.code]=1;if(vehicle){if(e.code==="Escape")disembark();if(e.code==="Space"){e.preventDefault();auxiliary()}if(e.code==="KeyR")reset();return}if(e.code==="KeyB"&&!e.repeat){enterBeast();return}if(drive){if(e.code==="Escape")leaveBeast();if(e.code==="KeyR")reset();if(e.code==="KeyF"){pitch=.4;drive.distance=365}if(!e.repeat&&["KeyJ","KeyK","KeyL","KeyU","KeyI","KeyO","KeyH"].includes(e.code))manualAttack(({KeyJ:"fist",KeyK:"tail",KeyL:"beam",KeyU:"slam",KeyI:"rush",KeyO:"jump",KeyH:"special"})[e.code]);return}if(e.code==="KeyM")select(11);if(e.code==="KeyX")select(10);if(/^[0-9]$/.test(e.key))select((+e.key+9)%10,true);if(e.code==='KeyR')reset();if(e.code==='KeyF'){home()}}
 window.onkeyup=e=>keys[e.code]=0
 for(let el of document.querySelectorAll('#pad button')){
  el.style.touchAction='none'
@@ -8266,96 +8266,145 @@ function regularMotion(a,t,force){
  }
 }
 function sovereignModel(){
- const root=joint(scene),body=joint(root,0,116,0),head=joint(body,0,52,14),jaw=joint(head,0,-8,9),halo=joint(body,0,39,-44)
- const tint=0xff883d,palette=[0x0b0a21,0x272041,0xe79838,0x431135,tint,0x933427,0xff254e,0x831339,0x8c85bd,0x341336,0xe0d3be,0xfff1a4,0xb853ff]
- const m=palette.map(c=>basic(c)),wings=[],arms=[],streamers=[],blinks=[]
- function scale(g,i,x,y,z,w,h,d,r=0,geo=gemGeo){
- let o=mesh(geo,m[i],g);o.position.set(x,y,z);o.scale.set(w,h,d);o.rotation.z=r;return o
+ const root=joint(scene),body=joint(root,0,101,0),neck=joint(body,0,24,9),head=joint(neck,0,37,26),jaw=joint(head,0,-7,6)
+ const tint=0xff8532,wings=[],arms=[],eyes=[],legs=[],tail=[]
+ const hide=0x393438,ridge=0x51413a,belly=0x99674c,horn=0xd5b17b,coal=0x201c21,red=0x732922
+ const iris=basic(0xffb82c),ember=basic(0xff5918),pupil=basic(0x170e08)
+ const flesh=new T.MeshStandardMaterial({vertexColors:true,bumpMap:skinTexture,bumpScale:1.6,emissive:0x100909,roughness:.64,side:T.DoubleSide})
+ const pigment=new Map()
+ function dye(c){if(c.isMaterial)return c;if(!pigment.has(c))pigment.set(c,mat(c));return pigment.get(c)}
+ function muscle(g,c,x,y,z,w,h,d,r=0){
+ let o=mesh(sphere,dye(c),g);o.scale.set(w,h,d);o.position.set(x,y,z);o.rotation.z=r;return o
  }
- const blade=(g,i,...path)=>sculpt(g,m[i],path,.012,9)
- // A tapered ridge with two bevels per side, drawn along the armour seam.
- function quill(g,i,rows){
- let vs=[],ix=[]
- for(let [j,[x,y,z,w,d]] of rows.entries()){
- vs.push(x-w,y,z,x-w*.67,y,z+d*.65,x,y,z+d,x+w*.67,y,z+d*.65,x+w,y,z,x,y,z-d*.4)
- if(j)for(let a=0;a<6;a++){
- let k=j*6+a,b=j*6+(a+1)%6;ix.push(k-6,b-6,b,k-6,b,k)
- }}
- let geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(vs,3));geo.setIndex(ix);geo.computeVertexNormals();mesh(geo,m[i],g)
+ function tendon(g,c,...rows){return sculpt(g,dye(c),rows,.074,10)}
+ function spike(g,x,y,z,dx,dy,dz,w){
+ tendon(g,ridge,[x,y,z,w],[x+dx*.48,y+dy*.6,z+dz*.37,w*.59],[x+dx*.72,y+dy*.82,z+dz*.64,w*.3])
+ tendon(g,horn,[x+dx*.59,y+dy*.72,z+dz*.5,w*.45],[x+dx*.83,y+dy*.9,z+dz*.76,w*.2],[x+dx,y+dy,z+dz,.08])
  }
- for(let r of [76,81,86])mesh(new T.TorusGeometry(r,r===81?1.45:.42,6,100),m[r===81?2:4],halo)
- for(let j=0;j<32;j++){
- let b=joint(halo);b.rotation.z=j*Math.PI/16
- scale(b,2,0,82,0,j%4?1:4,j%4?6:20,1)
- if(!(j%4))scale(b,11,0,82,2,1.4,8,1)
- }
- blade(body,0,[0,-48,0,10],[0,-17,0,21,15],[0,19,0,39,21],[0,34,0,30,14],[0,49,6,12])
- scale(head,0,0,2,0,21,22,19,0,sphere)
- quill(head,2,[[0,-8,23,.2,1],[0,10,21,6,5],[0,22,11,9,4],[0,50,-8,.1,1]])
- scale(head,6,0,15,25,3,8,2)
- quill(jaw,8,[[0,-19,11,.1,1],[0,-7,14,11,5],[0,2,9,14,2]])
- for(let s of [-1,1]){
- // Twin swept horns, ivory mask and inset eyes.
- for(let j=0;j<2;j++){
- let h=61-23*j
- blade(head,j?2:0,[s*13,9,0,8],[s*(26+j*7),20,-6,6],[s*(33+j*10),h-17,-14,4],[s*(32+j*18),h,-9,.12])
- blade(head,j?4:2,[s*13,10,7,2],[s*(26+j*7),20,0,2],[s*(33+j*10),h-17,-10,1.4],[s*(32+j*18),h,-9,.1])
- }
- blade(head,10,[s*2,4,22,1],[s*13,10,17,5],[s*23,14,4,3],[s*36,24,-9,.1])
- scale(head,6,s*10,1,19,10,3,2,s*.33)
- let eye=joint(head,s*10,1,21);blinks.push(eye);scale(eye,11,0,0,0,8,1.35,1,s*.33)
- quill(head,10,[[s*7,-17,19,.3,1],[s*14,-6,18,5,4],[s*20,3,12,4,4],[s*32,7,-5,.2,1]])
- for(let j=0;j<4;j++)scale(head,2,s*(2+j*2.4),-8,22-j*.6,1.3,3+j*.75,1)
- for(let i=0;i<3;i++){
- let w=joint(body,s*23,26-i*18,-15);wings.push({w,s,i})
- // Curved vanes, dark leading edges and luminous pinstripes.
- for(let j=0;j<6;j++){
- let x=s*(49+j*12-i*6),h=65+j*9-i*10
- let rows=[[0,0,0,4,1],[s*(15+6*j),23,-8,10,4],[x*.81,h*.61,-17,11,5],[x,h,-24,.15,.3]]
- quill(w,j%2?1:0,rows)
- blade(w,j===5?2:3,...rows.map(([x,y,z,r])=>[x-s*r*.62,y,z+3,r*.24]))
- blade(w,j%3?4:6,...rows.map(([x,y,z,r])=>[x,y,z+5,r*.078]))
- }
- }
- for(let j=0;j<4;j++){
- let y=14-j*11,x=34-j*4
- blade(body,j?1:8,[s*2,y-8,19,2],[s*18,y,14,8],[s*x,y+7,5,6],[s*(x+8),y+8,-8,.1])
- blade(body,2,[s*2,y-6,23,1],[s*18,y+4,21,2],[s*x,y+11,10,1.5],[s*(x+8),y+8,-8,.1])
- }
- let arm=joint(body,s*41,25,0),elbow=joint(arm,s*8,-38,0);arms.push({arm,elbow,s})
- blade(arm,0,[0,6,0,11],[s*6,-15,0,13],[s*8,-39,0,9])
- for(let j=0;j<3;j++){
- let x=s*(6+j*6),y=6-j*7
- blade(arm,j===0?2:1,[-s*11,y,2,6],[x,y,0,16,19],[s*30,y+9,-3,6],[s*(45-j*5),y+21,-9,.1])
- blade(arm,2,[-s*9,y-3,10,1],[x,y-6,16,2],[s*30,y+6,3,1],[s*(45-j*5),y+21,-9,.1])
- }
- blade(elbow,1,[0,6,0,8],[s*4,-10,4,15],[0,-31,9,9],[0,-39,11,11])
- for(let j=0;j<3;j++)scale(elbow,2,s*(12-j*2),-10-j*8,12,6,16,5,-s*.44)
- scale(elbow,6,0,-13,19,4,13,3)
- for(let j=0;j<5;j++){
- let x=s*(j-2)*4
- blade(elbow,10,[x,-35,12,3.1],[x*1.4,-48,17,2.4],[x,-56+Math.abs(j-2)*3,27,.1])
- }
- for(let j=0;j<3;j++){
- let x=s*(13+j*9)
- quill(body,j===1?8:1,[[x*1.9,-103+j*9,-16,.1,1],[x*1.38,-70,4,11,5],[x,-40,7,13,6],[s*16,-23,5,4,1]])
- blade(body,2,[x*1.9,-103+j*9,-16,.1],[x*1.38,-70,9,1.6],[x,-40,13,1.4],[s*16,-23,6,.1])
- }
- let parent=joint(body,s*25,31,-12)
+ tendon(body,hide,[0,-37,-19,17],[0,-21,-8,28],[0,1,0,31],[0,23,2,39,31],[0,33,1,30],[0,42,5,16])
+ tendon(neck,hide,[0,-5,0,26],[0,14,6,21],[0,29,13,17],[0,36,28,16])
  for(let j=0;j<8;j++){
- let knot=joint(parent,j?s*12:0,j?-15:0,j?-5:0);streamers.push({knot,j,s})
- blade(knot,7,[0,0,0,8-j*.6,1],[s*12,-15,-5,7.6-j*.6,1])
- blade(knot,4,[0,0,1,1],[s*12,-15,-4,.7])
+ let a=j*.47
+ muscle(body,belly,0,25-j*7,29-j*.75-j*j*.14,24-j*1.6,6,7)
+ spike(body,0,38-j*9,-23-j*2,0,20-j,-21,7-j*.4)
+ for(let s of [-1,1]){
+ muscle(body,ridge,s*(20+6*Math.sin(a)),23-j*6,21-j,13,5,7,s*.55)
+ muscle(body,ember,s*(22+6*Math.sin(a)),21-j*6,24-j,9,.8,2,s*.55)
+ }}
+ for(let j=0;j<5;j++)muscle(neck,belly,0,j*6,22+j*1.2,16-j,5,6)
+ // Long muzzle, articulated lower jaw and a serrated bite.
+ muscle(head,hide,0,3,0,24,21,23)
+ tendon(head,ridge,[0,4,5,19,13],[0,3,21,16,10],[0,1,37,13,8],[0,0,43,9,6])
+ muscle(jaw,hide,0,-5,15,15,7,23)
+ muscle(jaw,red,0,0,15,14,3,22)
+ muscle(jaw,0xbb6252,0,1,16,7,2.7,17)
+ for(let s of [-1,1]){
+ muscle(head,coal,s*7,6,38,3,2,5,s*.4)
+ muscle(head,ridge,s*16,-3,2,10,13,15)
+ let eye=joint(head,s*16,6,16);eyes.push(eye);eye.rotation.y=s*.47;eye.rotation.z=s*.43
+ muscle(eye,coal,0,0,0,8,5,4)
+ muscle(eye,iris,0,0,2,5.8,1.95,3)
+ muscle(eye,pupil,0,0,5,.7,1.95,.5)
+ tendon(head,ridge,[s*5,5,24,2],[s*17,12,16,6],[s*23,14,0,5],[s*32,22,-12,.1])
+ for(let j=0;j<9;j++){
+ let x=s*(15-j*.61),z=10+j*3.9
+ tendon(head,horn,[x,-4,z,1.95],[x,-8,z,1.4],[x-s,-11-(j%3===0?4:0),z-1,.08])
+ tendon(jaw,horn,[x,-3,z-6,1.5],[x,2,z-6,1],[x-s,4,z-7,.08])
+ }
+ spike(head,s*14,15,-3,s*22,42,-51,10)
+ for(let i=0;i<7;i++){
+ let z=9+i*4
+ muscle(head,i%2?hide:ridge,s*(11-i*.9),11-i*.75,z,3.5,2.8,3.6,s*.58)
+ }
+ for(let i=0;i<3;i++)spike(jaw,s*(9-i*3),-9,12+i*6,s*4,-14+i*3,-9,3)
+ for(let j=0;j<5;j++)spike(head,s*20,10-j*6,-4,s*(21-j),18-j*6,-34+j*3,6)
+ for(let j=0;j<4;j++)spike(neck,s*11,8*j,-10+3*j,s*15,11,-25,5)
+ // Shoulder muscles connect the wing spar to a scalloped, veined flight membrane.
+ let w=joint(body,s*30,24,-12);wings.push({w,s})
+ let wrist=[s*76,71,-27]
+ tendon(w,hide,[0,0,0,15],[s*43,18,-21,11],[...wrist,7],[s*84,97,-21,.1])
+ let tips=[[156,95,-59],[176,33,-74],[149,-22,-91],[109,-55,-93],[64,-61,-81],[4,-45,-35]]
+ function rib(j,t){
+ let [x,y,z]=tips[j]
+ return V(s*(76+(x-76)*t),71+(y-71)*t+Math.sin(t*Math.PI)*13,-27+(z+27)*t)
+ }
+ for(let j=0;j<tips.length;j++){
+ let path=[0,.34,.73,1].map(t=>[...rib(j,t).toArray(),5.2*(1-t)+.35])
+ tendon(w,hide,...path)
+ if(!j)continue
+ let v=[],uv=[],ix=[]
+ for(let k=0;k<=14;k++)for(let l=0;l<=8;l++){
+ let f=l/8,t=k/14,fold=Math.sin(f*Math.PI)
+ let h=t*(1-.21*fold*t*t)
+ let p=rib(j-1,h).lerp(rib(j,h),f);p.z-=fold*t*11
+ v.push(...p.toArray());uv.push(f,t)
+ let n=k*9+l;if(k&&l)ix.push(n-10,n-9,n,n-10,n,n-1)
+ }
+ let geo=new T.BufferGeometry()
+ geo.setAttribute('position',new T.Float32BufferAttribute(v,3));geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));geo.setIndex(ix);geo.computeVertexNormals()
+ mesh(geo,dye(j%2?0x932e26:0x7b2827),w)
+ for(let k=1;k<=3;k++){
+ let p=rib(j,k*.16),q=rib(j,k*.16+.25).lerp(rib(j-1,k*.16+.25),.25)
+ tendon(w,red,[...p.toArray(),1.3],[...q.toArray(),.1])
+ }
+ }
+ let arm=joint(body,s*33,21,7),elbow=joint(arm,s*13,-35,-7);arms.push({arm,elbow,s})
+ muscle(arm,hide,s*5,0,0,22,21,22)
+ for(let j=0;j<5;j++)for(let i=0;i<6;i++){
+ let a=i*.45+j%2*.2,h=j*5-7,r=22*Math.sqrt(1-h*h/441)
+ muscle(arm,(j+i)%3?ridge:hide,s*(5+Math.sin(a)*r),h,Math.cos(a)*r,4,4,4,s*.35)
+ }
+ for(let j=0;j<4;j++)spike(elbow,s*9,-j*7,4,s*(14-j*2),9,-9,4)
+ tendon(arm,hide,[0,0,0,17],[s*10,-15,0,16],[s*13,-36,-7,11])
+ for(let j=0;j<4;j++)spike(arm,s*13,11-j*7,-1,s*21,14-j*4,-19,6)
+ tendon(elbow,ridge,[0,0,0,11],[s*3,-13,4,14],[0,-32,13,9],[0,-40,18,12])
+ for(let j=0;j<4;j++){
+ let x=(j-1.5)*6
+ tendon(elbow,hide,[x,-35,18,5],[x*1.4,-47,24,3.6],[x*1.32,-52,29,2])
+ tendon(elbow,horn,[x*1.36,-49,26,3],[x*1.24,-55,31,1.9],[x,-57,39,.1])
+ }
+ let hip=joint(body,s*19,-19,-8);legs.push({hip,s})
+ tendon(hip,hide,[0,0,0,18],[s*9,-21,13,20],[s*13,-32,12,14],[s*11,-51,-10,11],[s*9,-70,-5,8],[s*10,-74,9,10])
+ for(let j=-1;j<=1;j++){
+ muscle(hip,ridge,s*10+j*8,-75,15,6,6,14)
+ tendon(hip,horn,[s*10+j*8,-75,22,5],[s*10+j*9,-75,32,2],[s*10+j*9,-78,38,.1])
+ }
+ }
+ let parent=body
+ for(let j=0;j<10;j++){
+ let knot=joint(parent,0,j?-4:-24,j?-17:-21),r=16-j*1.5;tail.push(knot)
+ tendon(knot,hide,[0,0,2,r],[0,-4,-18,r-1.2])
+ spike(knot,0,r*.7,-7,0,r,-11,r*.34)
  parent=knot
  }
+ // Batch skin and bone by joint while keeping the moving parts independent.
+ let groups=new Map()
+ root.traverse(o=>{
+ if(!o.material?.isMeshStandardMaterial)return
+ if(!groups.has(o.parent))groups.set(o.parent,[])
+ groups.get(o.parent).push(o)
+ })
+ for(let [g,parts] of groups){
+ let v=[],rgb=[],uv=[],ix=[],norm=[]
+ for(let o of parts){
+ let geo=o.geometry,attr=geo.attributes,base=v.length/3,c=o.material.color
+ o.updateMatrix()
+ let normal=new T.Matrix3().getNormalMatrix(o.matrix)
+ for(let i=0;i<attr.position.count;i++){
+ let p=V().fromBufferAttribute(attr.position,i).applyMatrix4(o.matrix)
+ let n=V().fromBufferAttribute(attr.normal,i).applyNormalMatrix(normal)
+ let grain=.9+.1*Math.sin(p.x*1.6+p.z*2.4+p.y*.7)
+ v.push(...p.toArray());norm.push(...n.toArray());rgb.push(c.r*grain,c.g*grain,c.b*grain)
+ uv.push(attr.uv.getX(i),attr.uv.getY(i))
  }
- for(let d of [-1,1]){
- scale(body,2,0,12,d*22,17,28,6)
- scale(body,7,0,12,d*26,13,23,5)
- scale(body,6,0,12,d*30,9,18,4)
- scale(body,11,0,12,d*34,4,13,3)
+ for(let i of geo.index.array)ix.push(base+i)
+ o.removeFromParent()
  }
- let art=bakeInk(root,2,m,palette,[],blinks,tint)
+ let geo=new T.BufferGeometry()
+ for(let [key,data,width] of [['position',v,3],['normal',norm,3],['color',rgb,3],['uv',uv,2]])geo.setAttribute(key,new T.Float32BufferAttribute(data,width))
+ geo.setIndex(ix);mesh(geo,flesh,g).castShadow=true
+ }
+
  let sun=mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({
  transparent:true,depthWrite:false,uniforms:{time:{value:0}},
  vertexShader:`varying vec2 p;void main(){p=position.xy;vec4 c=modelViewMatrix*vec4(0.,0.,0.,1.);c.xy+=p*length(modelMatrix[0].xyz);gl_Position=projectionMatrix*c;}`,
@@ -8370,25 +8419,29 @@ function sovereignModel(){
  }`
  }),root)
  sun.raycast=()=>{};sun.visible=false;root.visible=false
- return {root,body,head,jaw,halo,wings,arms,streamers,sun,tint,winged:true,art}
+ return {root,body,head,jaw,neck,wings,arms,legs,eyes,tail,ember,sun,tint,winged:true}
 }
 function sovereignPose(a,t,move,u){
- animateInk(a,t,u,move)
  let pulse=move<0?0:Math.sin(Math.PI*u),ult=move===6,cut=move===0?pulse*Math.cos(u*5):0
- a.body.position.y=116+4*Math.sin(t*2)+(move===5?116*Math.sin(Math.min(1,u/.64)*Math.PI):pulse*(ult?58:7))
- a.body.rotation.set(move===4?.69*pulse:.07*Math.sin(t),cut*1.3+(move===1?Math.PI*2*u:0),cut*.24)
- a.halo.rotation.z=t*.19+pulse*2
- a.halo.scale.setScalar(1+pulse*.27)
- a.head.rotation.x=.11+Math.sin(t)*.07+pulse*(ult?-.39:.26)
- a.jaw.rotation.x=pulse*.6
- for(let {knot,j,s} of a.streamers)knot.rotation.z=s*(.19*Math.sin(t*3-j*.69)+.06*pulse)
- for(let {w,s,i} of a.wings){
- w.rotation.z=s*(.28-i*.62+.082*Math.sin(t*2+i)+pulse*(1-i)*.19)
- w.rotation.y=s*(.47+.12*Math.sin(t*2+i)-pulse*.48)
+ let breath=Math.sin(t*2.1),beat=Math.sin(t*2.65),lift=move===5?115*Math.sin(Math.min(1,u/.64)*Math.PI):pulse*(ult?64:8)
+ a.body.scale.set(1+breath*.024,1+breath*.013,1+breath*.032)
+ a.body.position.y=104+3*beat+lift
+ a.body.rotation.set(move===4?.55*pulse:.045*Math.sin(t),cut*1.3+(move===1?Math.PI*2*u:0),cut*.2)
+ a.neck.rotation.set(.07*breath-.32*pulse,.16*Math.sin(t*.83),.035*Math.cos(t))
+ a.head.rotation.set(.09+.07*Math.sin(t*2-.6)+pulse*(ult?-.41:.24),.11*Math.sin(t*1.3),.04*Math.sin(t*1.8))
+ a.jaw.rotation.x=.13+.07*breath+pulse*(ult||move===2?.79:.42)
+ a.ember.color.setRGB(1,.08+.57*pulse,.014)
+ for(let eye of a.eyes)eye.scale.y=1-.95*Math.pow(Math.max(0,Math.cos(t*1.42)),180)
+ a.tail.forEach((o,j)=>o.rotation.set(-.018+.04*Math.sin(t*1.45-j*.52),.09*Math.sin(t*1.96-j*.47)+.25,0))
+ for(let {hip,s} of a.legs)hip.rotation.x=-.05+s*.08*Math.sin(t*1.42)-pulse*.51
+ for(let {w,s} of a.wings){
+ w.rotation.z=s*(.11*beat+.13*pulse)
+ w.rotation.y=s*(.17+.22*Math.sin(t*2.65-.81)-pulse*.33)
+ w.rotation.x=.14*Math.cos(t*2.65)
  }
  for(let {arm,elbow,s} of a.arms){
- arm.rotation.set(-pulse*(move===0&&s<0?.32:1.32),s*pulse*.27+cut,s*(.12+.07*Math.sin(t*2)+pulse*(ult?1.76:move===1?1.35:.39)))
- elbow.rotation.x=-.36-.15*Math.sin(t*2)-pulse*(move===3?.96:.22)
+ arm.rotation.set(-pulse*(move===0&&s<0?.32:1.32),s*pulse*.27+cut,s*(.17+.07*Math.sin(t*2)+pulse*(ult?1.76:move===1?1.35:.39)))
+ elbow.rotation.x=-.29-.12*Math.sin(t*2)-pulse*(move===3?.96:.22)
  }
  a.sun.visible=ult&&u<.91
  if(a.sun.visible){
@@ -8411,7 +8464,7 @@ function eclipseAttack(a,m,u,point,start){
  let [x,z]=[[(r-.5)*340,189-300*(r-.5)**2],[Math.cos(b)*radius,Math.sin(b)*radius],[0,46+i*51],[Math.sin(b)*radius,186+Math.cos(b)*radius],[i%2?58:-58,81],[Math.cos(b)*133,65+Math.sin(b)*133],[Math.cos(b)*radius,186+Math.sin(b)*radius]][m]
  let q=point(x,z),color=i%2?a.tint:0xff325f,final=ult&&i===count-1
  let size=final?275:ult?96:[67,62,78,75,71,79][m]
- let origin=ult?a.sun.getWorldPosition(V()):m===3?q.clone().add(V(0,312,0)):m===2?a.head.localToWorld(V(0,-5,21)):a.arms[i%2].elbow.localToWorld(V(0,-46,18))
+ let origin=ult?a.sun.getWorldPosition(V()):m===3?q.clone().add(V(0,312,0)):m===2?a.head.localToWorld(V(0,-9,43)):a.arms[i%2].elbow.localToWorld(V(0,-46,18))
  if(m===0||m===1||m===4){
  if(i===0||i===4){
  let arc=effect(slashGeo,color,point(0,m===0?81:0).add(V(0,61,0)),86,.48,V(0,-42,0),128)
@@ -8462,7 +8515,7 @@ stageScene.add(new T.HemisphereLight(0xffffff,0x899ed6,1.44))
 for(let [x,y,z,c,i] of [[-2,4,4,0xffebd5,2.6],[3,2,-4,0x7caaff,4.6],[-3,-1,-2,0xff956b,1.9]]){
  let o=new T.DirectionalLight(c,i);o.position.set(x,y,z);stageScene.add(o)}
 function showEntry(type){
- zoomArt=1;picked=type;spin=type===18?-.13:type===15?-.49:type===17?-.71:type===14?-.33:type===13?-.35:-.44
+ zoomArt=1;picked=type;spin=type===18?-.36:type===15?-.49:type===17?-.71:type===14?-.33:type===13?-.35:-.44
  let rare=type>=12,data=elites[type-12],tint=data?.color||'#'+regularKeys[type][3].toString(16).padStart(6,'0')
  book.style.setProperty('--accent',tint);book.dataset.tier=rare?'rare':'regular'
  $('#standard').classList.toggle('chosen',!rare);$('#elite').classList.toggle('chosen',rare)
@@ -8514,11 +8567,11 @@ function drawPreview(t){
  if(picked===7)for(let p of a.parts)p.chain.forEach((o,i)=>{o.rotation.y=.16*Math.sin(time*2+p.j+i*.6)})
  }
  a.root.rotation.y=spin
- let center=[96,68,64,68,96,146,65,66,54,72,74,53,96,151,85,104,99,76,126][picked]
- let radius=[133,175,127,142,140,174,102,158,117,114,133,132,135,149,132,148,142,134,170][picked]
+ let center=[96,68,64,68,96,146,65,66,54,72,74,53,96,151,85,104,99,76,108][picked]
+ let radius=[133,175,127,142,140,174,102,158,117,114,133,132,135,149,132,148,142,134,187][picked]
  showCam.aspect=w/h;showCam.zoom=zoomArt;showCam.updateProjectionMatrix()
  if(picked>=12)center+=Math.min(1,(zoomArt-1)*1.1)*[42,0,-8,45,8,-20,35][picked-12]
- showCam.position.set(0,center+radius*(picked===18?.06:picked===5?1.68:picked===13?2.37:picked===14?.61:picked===17?1.28:picked===15?.98:.36),radius*3.18/Math.min(1,showCam.aspect))
+ showCam.position.set(0,center+radius*(picked===18?.42:picked===5?1.68:picked===13?2.37:picked===14?.61:picked===17?1.28:picked===15?.98:.36),radius*3.18/Math.min(1,showCam.aspect))
  showCam.lookAt(0,center,0);preview.render(stageScene,showCam)
 }
 $('#portrait').onwheel=e=>{e.preventDefault();zoomArt=T.MathUtils.clamp(zoomArt*Math.exp(-e.deltaY*.0012),.76,2.85)}
@@ -8535,7 +8588,7 @@ $('#closeBook').onclick=()=>book.close()
 book.onclose=()=>{clearInput();turning=null}
 $('#applyEntry').onclick=()=>{
  book.close();menu.value=String(picked)
- if(drive)menu.onchange();else{disembark();select(9)}
+ if(drive)menu.onchange();else{disembark();select(9,true)}
 }
 
 // Player vehicles are independent of the automatic defense roster.
@@ -8569,6 +8622,7 @@ function helmLabels(){
  consoleBar.querySelector('strong').textContent=v.flying?'Carrier fighter':helm.selectedOptions[0].text
 }
 function board(k){
+ if(k)$("#catalogButton").hidden=true
  if(mode>=12)select(0)
  disembark()
  if(!k||erased||nova)return
