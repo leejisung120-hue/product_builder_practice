@@ -22,7 +22,7 @@ const {chromium}=require('playwright-core'),assert=require('node:assert/strict')
  check(defenseLost&&beast.hp===6000,'immunity '+beast.hp)
  let hp=[]
  for(let k=1;k<=4;k++){
- arsenal.value=String(k)
+ select(k+11)
  deploySupport(beast.body.getWorldPosition(V()))
  for(let j=0;j<35;j++)stepSupport(.05)
  check(beast.hp<(hp.at(-1)||6000),'weapon '+k)
