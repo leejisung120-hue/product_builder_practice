@@ -8,7 +8,8 @@ for(const file of ['index.html','en.html']){
  page.on('pageerror',e=>console.log('error',e.message.slice(0,140)))
  page.on('response',r=>{if(r.url().includes('/embed.js')||r.url().includes('disqus.com/embed/comments'))console.log(r.status(),r.url().split('?')[0])})
  const url=process.argv[2]?process.argv[2]+file:require('url').pathToFileURL(require('path').resolve(file)).href
- await page.goto(url,{waitUntil:'domcontentloaded'})
+ await page.goto(url+'#play',{waitUntil:'domcontentloaded'})
+ await page.waitForFunction(()=>window.resumeCity)
  console.log(file,await page.evaluate(()=>[commentsPanel.open,$('#commentsOpen').getBoundingClientRect().left,$('#reset').getBoundingClientRect().right,innerWidth]))
  await page.click('#commentsOpen')
  assert.ok(await page.isVisible('#commentsPanel'))

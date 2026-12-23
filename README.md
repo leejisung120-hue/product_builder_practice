@@ -24,7 +24,7 @@ npm ci
 node build.js
 ```
 
-`build.js`는 화면 구성과 무기 목록을 담은 `ui.html`, 게임 로직인 `game.js`, 경보음 `siren.ogg`, Three.js와 라이선스를 단일 `index.html`에 포함합니다. 소스를 수정한 뒤 다시 빌드하세요.
+웹에서는 먼저 가이드가 열리고 #play 링크를 사용하면 게임부터 시작합니다. 바탕화면 파일은 바로 실행됩니다. node build.js 실행 후 index.html, en.html, city-runtime.js, game.js, game-en.js 및 field-로 시작하는 JPG 4장을 같은 폴더에 두세요. 가이드 본문은 field.js, 스타일은 field.css, 화면 전환은 landing.js에서 관리합니다.
 
 Edge가 설치된 환경에서 `node expiry-test.cjs`로 괴수 퇴장을, `node moon-test.cjs`로 달 충돌과 도시 복구를 확인할 수 있습니다.
 

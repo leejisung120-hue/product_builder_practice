@@ -1,0 +1,45 @@
+// The city simulator is loaded only when a visitor chooses a game view.
+;(()=>{
+ const doc=document.documentElement,byId=id=>document.getElementById(id)
+ const offline=location.protocol==='file:'
+ let running=false,loading=null
+ const load=src=>new Promise((resolve,reject)=>{
+ const script=document.createElement('script')
+ script.src=src;script.onload=resolve;script.onerror=reject;document.head.appendChild(script)
+ })
+ async function start(){
+ const en=doc.lang==='en'
+ const status=byId('loadState')
+ status.hidden=false
+ try{
+ await load('city-runtime.js')
+ await load(en?'game-en.js':'game.js')
+ if(!window.resumeCity)throw Error('WebGL')
+ status.hidden=true
+ running=true
+ if(doc.classList.contains('reading'))window.pauseCity()
+ else showPage()
+ }catch{
+ status.textContent=en?'Game unavailable. Check your connection and graphics acceleration, then reload.':'게임을 열 수 없습니다. 연결과 그래픽 가속 설정을 확인하고 새로고침해 주세요.'
+ }
+ }
+ function showPage(){
+ const hash=location.hash
+ const tour=/^#play-(0|1|11)-1$/.exec(hash)
+ const playing=hash==='#play'||hash==='#comments'||!!tour||(!hash&&offline)
+ doc.classList.toggle('reading',!playing)
+ if(!playing){
+ if(running)window.pauseCity()
+ const dest=byId(hash.slice(1))
+ if(dest&&byId('field').contains(dest)&&hash!=='#home')dest.scrollIntoView()
+ else window.scrollTo(0,0)
+ return
+ }
+ window.scrollTo(0,0)
+ if(!running){loading??=start();return}
+ window.resumeCity?.(tour?Number(tour[1]):null)
+ }
+ byId('fieldContact').onclick=()=>byId('contactOpen').click()
+ window.addEventListener('hashchange',showPage)
+ showPage()
+})()

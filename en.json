@@ -425,5 +425,7 @@
   "유성 군집탄": "Meteor Cluster",
   "플라스마 파동": "Plasma Wave",
   "클릭으로 전체 취소": "click to dismiss all",
-  "소환 취소": "Dismiss summon"
+  "소환 취소": "Dismiss summon",
+  "자동 이동 꺼짐": "Roaming off",
+  "자동 이동 켜짐": "Roaming on"
 }

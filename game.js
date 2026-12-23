@@ -3830,6 +3830,7 @@ function cityAudio(){
 }
 let audio,noise,on=true
 function unlock(){
+ if(document.documentElement.classList.contains("reading"))return
  if(!on)return
  try{
  if(!audio){audio=new AudioContext();master=audio.createGain();master.connect(audio.destination);noise=audio.createBuffer(1,audio.sampleRate*2,audio.sampleRate);let data=noise.getChannelData(0);for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1}
@@ -4764,7 +4765,7 @@ function heavyMove(a,dt,drive){
  if(!a.started){a.started=true;roar();play(68,201,.53,.24,'triangle')}
  if(kind==='rush'){
  run=sm(.05,.32)-sm(1.16,1.52)
- p.addScaledVector(f,dt*run*205);p.clampScalar(-1020,1020)
+ if(!drive&&roaming){p.addScaledVector(f,dt*run*205);p.clampScalar(-1020,1020)}
  if(x>.24&&x<1.44){
  let tip=p.clone().addScaledVector(f,58);tip.y=32
  swingHit(a,'ram',tip,43,true,'hand')
@@ -4778,7 +4779,7 @@ function heavyMove(a,dt,drive){
  let u=T.MathUtils.clamp((x-.26)/.98,0,1)
  air=4*u*(1-u)
  p.y+=air*111
- if(air>0){p.addScaledVector(f,dt*115);p.x=T.MathUtils.clamp(p.x,-1020,1020);p.z=T.MathUtils.clamp(p.z,-1020,1020)}
+ if(!drive&&roaming&&air>0){p.addScaledVector(f,dt*115);p.x=T.MathUtils.clamp(p.x,-1020,1020);p.z=T.MathUtils.clamp(p.z,-1020,1020)}
  }
  if(x>=hit&&!a.landed){
  a.landed=true
@@ -4914,10 +4915,10 @@ function exoticMotion(a,dt,d){
  }
  let delta=a.aim.clone().sub(p).setY(0),r=delta.length(),angle=Math.atan2(delta.x,delta.z)-root.rotation.y
  root.rotation.y+=Math.atan2(Math.sin(angle),Math.cos(angle))*Math.min(1,dt*5)
- if(r>68||k===0)p.addScaledVector(delta.normalize(),dt*(k===0?64:27))
+ if(roaming&&(r>68||k===0))p.addScaledVector(delta.normalize(),dt*(k===0?64:27))
  }
- if(action==='rush'&&clock<1.1)p.addScaledVector(V(Math.sin(root.rotation.y),0,Math.cos(root.rotation.y)),dt*84)
- p.clampScalar(-1015,1015);p.y=elevation(p.x,p.z)-(d?0:155*Math.max(0,1-t/.8)**2)
+ if(!d&&roaming)p.clampScalar(-1015,1015)
+ p.y=elevation(p.x,p.z)-(d?0:155*Math.max(0,1-t/.8)**2)
  let dive=k===0?force*98:force*base*.24
  body.position.set(k===1?Math.sin(t*2)*12:0,base+Math.sin(walk)*(k===0?13:3)-dive+(action==='jump'?Math.sin(Math.min(1,clock/1.21)*Math.PI)*95:0),force*23)
  body.rotation.set(.05*Math.sin(t*4)+force*.38,action==='tail'?force*2.6:0,Math.sin(walk)*.08)
@@ -5285,7 +5286,7 @@ function warStep(dt){
  p.addScaledVector(delta.normalize(),Math.min(distance,dt*(u.air?113:73)))
  p.y=elevation(p.x,p.z)+(u.air?115+u.i*3+Math.sin(t*2+u.i)*7:1)
  g.rotation.y=Math.atan2(aim.x-p.x,aim.z-p.z);u.rotor.rotation.y+=dt*32;u.recoil*=Math.exp(-dt*8);g.rotation.x=-u.recoil*.13
- } 
+ }
  if((u.reload-=dt)<=0){
  if(u.variant==='bomber'&&!u.salvo){
  let phase=t*.48-1.26
@@ -5353,15 +5354,25 @@ function retire(a){cancelMonsterAttacks(a);for(let w of a.wounds)w.removeFromPar
 function roar(){
  play(85,24,1.6,.31,'sawtooth');play(208,39,1.3,.24,'triangle');play(680,85,1.7,.57,'noise')
 }
-function summon(point){
+const roamButton=$('#roam')
+let roaming=false
+function setRoaming(enabled){
+ roaming=enabled
+ roamButton.setAttribute('aria-pressed',String(enabled))
+ roamButton.classList.toggle('active',enabled)
+ roamButton.textContent=enabled?'자동 이동 켜짐':'자동 이동 꺼짐'
+ roamButton.blur()
+}
+roamButton.onclick=()=>setRoaming(!roaming)
+function summon(point,manual=false){
  let type=menu.value==='auto'?breed++%12:menu.value==='elite'?12+rareIndex++%elites.length:+menu.value
  if(pack.length>=8)retire(pack[0])
  let pool=roster[type],model=pool.find(o=>!o.root.visible)
  if(!model){model=createSpecies(type);pool.push(model)}
  let p=point.clone();p.y=0
  let candidates=nearby(p,360).sort((a,b)=>Math.hypot(a.x-p.x,a.z-p.z)-Math.hypot(b.x-p.x,b.z-p.z))
- if(candidates.length&&Math.hypot(candidates[0].x-p.x,candidates[0].z-p.z)>70)p.set(candidates[0].x,0,candidates[0].z)
- if(!drive&&pack.length){
+ if(roaming&&!drive&&!manual&&candidates.length&&Math.hypot(candidates[0].x-p.x,candidates[0].z-p.z)>70)p.set(candidates[0].x,0,candidates[0].z)
+ if(roaming&&!drive&&!manual&&pack.length){
  let best=p,dist=-1
  for(let i=0;i<24;i++){
  let angle=i*2.4,r=i===0?0:115+5*i
@@ -5433,12 +5444,12 @@ function enterBeast(){
  disembark()
  if(erased||nova)return
  if(drive){leaveBeast();return}
- if(!beast)summon(pos)
+ if(!beast)summon(pos,true)
  bindMoves(beast.type)
  drive={fov:cam.fov,savedPitch:pitch,savedYaw:yaw,distance:365,offset:0,clock:0,side:1,action:'',walk:0,move:0,beamAt:0}
  pitch=.4;cam.fov=61;cam.updateProjectionMatrix()
  beast.t=Math.max(beast.t,.85);beast.root.position.y=0;beast.root.rotation.y=yaw+Math.PI
- beast.old.clear();beast.aim=beast.root.position.clone()
+ cancelMonsterAttacks(beast);beast.departing=false;beast.old.clear();beast.aim=beast.root.position.clone()
  drivingUI(true)
 }
 $('#drive').onclick=()=>{enterBeast();$('#drive').blur()}
@@ -5446,7 +5457,7 @@ $('#breed').onchange=()=>{
  if(drive){
  let p=beast.root.position.clone().setY(0);retire(beast)
  summon(p);beast.root.position.copy(p);beast.t=1;beast.root.rotation.y=yaw+Math.PI
- drive.action='';beast.aim=p.clone()
+ clearInput();drive.action='';drive.move=drive.walk=drive.clock=0;beast.aim=p.clone()
  }
  $('#breed').blur()
 }
@@ -5480,7 +5491,8 @@ function pilot(dt){
  d.move=velocity.lengthSq()>0?1:0
  let speed=(keys.ShiftLeft?127:85)*(d.action==='fist'?.34:1)
  if(d.move){p.addScaledVector(velocity.normalize(),speed*dt);d.walk+=dt*speed*.053}
- p.clampScalar(-1020,1020);a.root.rotation.y=yaw+Math.PI
+ if(d.move)p.clampScalar(-1020,1020)
+ a.root.rotation.y=yaw+Math.PI
  if(!d.action){
  if(keys.KeyJ||held)manualAttack('fist')
  else if(keys.KeyK)manualAttack('tail')
@@ -5493,12 +5505,12 @@ function pilot(dt){
  }
  for(let el of document.querySelectorAll('#moves button'))el.classList.toggle('active',el.dataset.action===d.action)
  d.offset=T.MathUtils.lerp(d.offset,d.action==="beam"?1:d.action?.38:0,1-Math.exp(-dt*10))
- let dist=d.distance+(a.type>=12?62:0)+75*d.offset;d.actual=dist
+ let dist=d.distance+(a.type===18?370:a.type>=12?62:0)+75*d.offset;d.actual=dist
  cam.position.copy(p).addScaledVector(forward,-dist*Math.cos(pitch)).addScaledVector(right,dist*(.205+.205*d.offset))
- cam.position.y=(a.type===5||a.type===13||a.type===15?204:105)+dist*Math.sin(pitch)+Math.max(-65,elevation(p.x,p.z))*.6+shake*(rnd()-.5)
+ cam.position.y=(a.type===18?155:a.type===5||a.type===13||a.type===15?204:105)+dist*Math.sin(pitch)+Math.max(-65,elevation(p.x,p.z))*.6+shake*(rnd()-.5)
  cam.rotation.set(-pitch+.095,yaw,0,'YXZ')
  // Hold the aim ray on its original world point while pulling back for an attack.
- if(d.offset>.001){
+ if(d.offset>.001&&a.type!==18){
  let sight=V(0,-.06*Math.tan(cam.fov*Math.PI/360),-1).applyQuaternion(cam.quaternion).normalize()
  let baseline=p.clone().addScaledVector(forward,-d.distance*Math.cos(pitch)).addScaledVector(right,d.distance*.205)
  baseline.y=(a.type===5?204:105)+d.distance*Math.sin(pitch)
@@ -5620,7 +5632,7 @@ function specialPose(a,x){
 
 function rampage(dt){
  for(let a of pack.slice()){
- if(!drive||a!==beast)for(let other of pack){
+ if(roaming&&(!drive||a!==beast))for(let other of pack){
  if(other===a)continue
  let p=a.root.position,delta=p.clone().sub(other.root.position).setY(0),d=delta.length()
  if(d>0&&d<105)p.addScaledVector(delta,(105-d)*dt*2/d)
@@ -5688,7 +5700,7 @@ function animateMonster(a,dt,drive){
  let delta=a.goalYaw-root.rotation.y
  root.rotation.y+=Math.atan2(Math.sin(delta),Math.cos(delta))*Math.min(1,dt*7)
  let dir=a.aim.clone().sub(p);dir.y=0
- let distance=dir.length();if(distance>81)p.addScaledVector(dir.normalize(),Math.min(distance-81,dt*81))
+ let distance=dir.length();if(roaming&&distance>81)p.addScaledVector(dir.normalize(),Math.min(distance-81,dt*81))
  }
  if(u>1.68&&!a.swoosh){a.swoosh=true;play(130,1300,.64,.35,'noise');roar()}
  body.rotation.set(.065+.06*Math.abs(wave)+.29*reach-.14*raise,twist*.54*side,side*(.15*reach-.12*raise)+wave*.035)
@@ -5753,7 +5765,7 @@ function animateMonster(a,dt,drive){
  rayFX(head.localToWorld(V(0,0,33)),q,4,0x55eaff,.1)
  if(!a.beamed||a.beamed!==cycle+1){fracture(q,9,41);a.beamed=cycle+1;play(730,91,.4,.17,'sawtooth')}
  }
- 
+
 }
 
 function clearExpansion(){
@@ -6246,6 +6258,8 @@ cv.onwheel=e=>{if(vehicle){vehicle.zoom=T.MathUtils.clamp(vehicle.zoom+e.deltaY*
 const padKeys=new Map()
 function clearInput(){held=false;keys={};drag=null;padKeys.clear()}
 window.addEventListener('blur',clearInput)
+window.addEventListener('pageshow',clearInput)
+window.addEventListener('keydown',e=>{if(e.metaKey||e.altKey||e.ctrlKey)clearInput()},true)
 window.addEventListener('pagehide',clearInput)
 document.addEventListener('visibilitychange',clearInput)
 document.addEventListener('focusin',clearInput)
@@ -6295,47 +6309,8 @@ $('#commentsOpen').onclick=openComments
 $('#commentsClose').onclick=()=>commentsPanel.close()
 commentsPanel.onclose=()=>{clearInput();$('#commentsOpen').focus()}
 commentsPanel.onclick=e=>{if(e.target===commentsPanel&&e.clientX>commentsPanel.getBoundingClientRect().right)commentsPanel.close()}
-const contact=$('#contact'),contactForm=contact.querySelector('form'),sendContact=$('#contactSend'),contactStatus=$('#contactStatus')
-$('#contactOpen').onclick=()=>{
- clearInput()
- if(!sendContact.disabled)contactStatus.textContent=''
- contact.showModal()
-}
-$('#contactClose').onclick=()=>contact.close()
-contact.onclose=clearInput
-contactForm.oninput=e=>{
- e.target.setCustomValidity('')
- if(!sendContact.disabled)contactStatus.textContent=''
-}
-contactForm.onsubmit=async e=>{
- e.preventDefault()
- if(sendContact.disabled)return
- const fields=[...contactForm.querySelectorAll('input,textarea')]
- for(const field of fields){
- field.value=field.value.trim()
- if(!field.reportValidity())return
- }
- const data=new FormData(contactForm)
- sendContact.disabled=true
- fields.forEach(field=>field.readOnly=true)
- contactStatus.textContent='보내는 중…'
- const controller=new AbortController()
- const timer=setTimeout(()=>controller.abort(),18000)
- try{
- const res=await fetch(contactForm.action,{method:'POST',headers:{Accept:'application/json'},body:data,signal:controller.signal})
- if(!res.ok)throw Error('Submission failed')
- contactForm.reset()
- contactStatus.textContent='문의가 접수되었습니다. 감사합니다!'
- }catch{
- contactStatus.textContent='전송을 확인하지 못했습니다. 잠시 후 다시 시도해 주세요.'
- }finally{
- clearTimeout(timer)
- fields.forEach(field=>field.readOnly=false)
- sendContact.disabled=false
- }
-}
-window.onkeydown=e=>{if(book.open||contact.open||commentsPanel.open)return;unlock();if(e.repeat||e.ctrlKey||e.metaKey||e.altKey)return;keys[e.code]=1;if(vehicle){if(e.code==="Escape")disembark();if(e.code==="Space"){e.preventDefault();auxiliary()}if(e.code==="KeyR")reset();return}if(e.code==="KeyB"&&!e.repeat){enterBeast();return}if(drive){if(e.code==="Escape")leaveBeast();if(e.code==="KeyR")reset();if(e.code==="KeyF"){pitch=.4;drive.distance=365}if(!e.repeat&&["KeyJ","KeyK","KeyL","KeyU","KeyI","KeyO","KeyH"].includes(e.code))manualAttack(({KeyJ:"fist",KeyK:"tail",KeyL:"beam",KeyU:"slam",KeyI:"rush",KeyO:"jump",KeyH:"special"})[e.code]);return}if(e.code==="KeyM")select(11);if(e.code==="KeyX")select(10);if(/^[0-9]$/.test(e.key))select((+e.key+9)%10,true);if(e.code==='KeyR')reset();if(e.code==='KeyF'){home()}}
-window.onkeyup=e=>keys[e.code]=0
+window.onkeydown=e=>{if(document.documentElement.classList.contains("reading")||book.open||contact.open||commentsPanel.open)return;unlock();if(e.repeat||e.ctrlKey||e.metaKey||e.altKey)return;keys[e.code]=1;if(vehicle){if(e.code==="Escape")disembark();if(e.code==="Space"){e.preventDefault();auxiliary()}if(e.code==="KeyR")reset();return}if(e.code==="KeyB"&&!e.repeat){enterBeast();return}if(drive){if(e.code==="Escape")leaveBeast();if(e.code==="KeyR")reset();if(e.code==="KeyF"){pitch=.4;drive.distance=365}if(!e.repeat&&["KeyJ","KeyK","KeyL","KeyU","KeyI","KeyO","KeyH"].includes(e.code))manualAttack(({KeyJ:"fist",KeyK:"tail",KeyL:"beam",KeyU:"slam",KeyI:"rush",KeyO:"jump",KeyH:"special"})[e.code]);return}if(e.code==="KeyM")select(11);if(e.code==="KeyX")select(10);if(/^[0-9]$/.test(e.key))select((+e.key+9)%10,true);if(e.code==='KeyR')reset();if(e.code==='KeyF'){home()}}
+window.addEventListener('keyup',e=>{delete keys[e.code]},true)
 for(let el of document.querySelectorAll('#pad button')){
  el.style.touchAction='none'
  el.onpointerdown=e=>{if(e.button!==0)return;e.preventDefault();el.setPointerCapture(e.pointerId);padKeys.set(e.pointerId,el.dataset.k)}
@@ -6738,7 +6713,7 @@ function combatLens(){
  if(drive&&beast?.type===18&&drive.action==='special'){
  let t=drive.clock,weight=T.MathUtils.smoothstep(t,0,.98)*(1-T.MathUtils.smoothstep(t,4.23,4.9))
  let p=beast.root.position,angle=beast.root.rotation.y,f=V(Math.sin(angle),0,Math.cos(angle)),side=V(f.z,0,-f.x)
- let eye=p.clone().addScaledVector(side,Math.max(515,360/cam.aspect)+45*Math.sin(t)).addScaledVector(f,-272+t*85)
+ let eye=p.clone().addScaledVector(side,Math.max(695,480/cam.aspect)+45*Math.sin(t)).addScaledVector(f,-272+t*85)
  eye.y+=268+77*Math.cos(t*1.3)+shake*(rnd()-.5)
  let focus=p.clone().addScaledVector(f,103).add(V(0,162-85*T.MathUtils.smoothstep(t,3.5,4.3),0))
  let original=cam.quaternion.clone()
@@ -7611,7 +7586,7 @@ function eliteModel(type){
  line(weapon,shine,[0,-8,17,2],[0,-10,45,3],[0,-1,92,2],[0,16,117,.2])
  for(let j=0;j<6;j++)blade(weapon,skin,[0,6,26+j*11],[0,18,31+j*11],3,4)
  }
- 
+
  line(leg,skin,[0,0,0,14],[s*6,-24,7,13],[s*10,-53,1,10])
  ball(leg,coat,s*6,-24,10,15,18,13);ball(leg,skin,s*10,-52,6,14,8,21)
  for(let j=0;j<4;j++)blade(leg,j===0?metal:coat,[s*6,-6*j,11],[s*14,-24-j*6,19],11,5)
@@ -7746,13 +7721,15 @@ function eliteMotion(a,dt,d){
  if(u<.38||u===1){
  let rot=Math.atan2(delta.x,delta.z)-a.root.rotation.y
  a.root.rotation.y+=Math.atan2(Math.sin(rot),Math.cos(rot))*Math.min(1,dt*6)
- if(dist>130)p.addScaledVector(delta.normalize(),dt*66)
+ if(roaming&&dist>130)p.addScaledVector(delta.normalize(),dt*66)
  }
  }
  let f=V(Math.sin(a.root.rotation.y),0,Math.cos(a.root.rotation.y)),side=V(f.z,0,-f.x)
- if(m===4&&u>.18&&u<.79)p.addScaledVector(f,dt*(k===2?255:181))
- if(m===5&&u<.61)p.addScaledVector(f,dt*108)
- p.clampScalar(-1000,1000);p.y=elevation(p.x,p.z)-(d?0:196*Math.max(0,1-t/.92)**2)
+ if(!d&&roaming&&m===4&&u>.18&&u<.79)p.addScaledVector(f,dt*(k===2?255:181))
+ if(!d&&roaming&&m===5&&u<.61)p.addScaledVector(f,dt*108)
+ if(!d&&roaming)p.clampScalar(-1000,1000)
+ p.y=elevation(p.x,p.z)-(d?0:196*Math.max(0,1-t/.92)**2)
+ if(k===6){a.pace=d?d.move:roaming?1:0;a.stride=d?d.walk:t*3}
  elitePose(a,t,d?d.walk:t*3,m,u)
  if(m<0||clock>duration+.08)return
  let point=(x,z)=>{let q=p.clone().addScaledVector(side,x).addScaledVector(f,z);q.y=elevation(q.x,q.z)+9;return q}
@@ -7803,7 +7780,7 @@ function eliteMotion(a,dt,d){
  }
  if(m===4){
  q=point(0,56);r=46
- if(k===1){if(!n)p.addScaledVector(f,132);effect(sphere,color,q,49,.42,V(),-42)}
+ if(k===1){if(!d&&roaming&&!n)p.addScaledVector(f,132);effect(sphere,color,q,49,.42,V(),-42)}
  else rayFX(q.clone().addScaledVector(f,-71),q,6,color,.31)
  }
  if(m===5){
@@ -8047,11 +8024,18 @@ function regularMotion(a,t,force){
  }
 }
 function sovereignModel(){
- const root=joint(scene),body=joint(root,0,101,0),neck=joint(body,0,24,9),head=joint(neck,0,37,26),jaw=joint(head,0,-7,6)
+ const root=joint(scene),body=joint(root,0,83,0),neck=joint(body,0,13,46),head=joint(neck,0,47,78),jaw=joint(head,0,-7,6)
  const tint=0xff8532,wings=[],arms=[],eyes=[],legs=[],tail=[]
- const hide=0x393438,ridge=0x51413a,belly=0x99674c,horn=0xd5b17b,coal=0x201c21,red=0x732922
+ const hide=0x262532,ridge=0x453639,belly=0x875445,horn=0xe0bf89,coal=0x201c21,red=0x732922
  const iris=basic(0xffb82c),ember=basic(0xff5918),pupil=basic(0x170e08)
- const flesh=new T.MeshStandardMaterial({vertexColors:true,bumpMap:skinTexture,bumpScale:1.6,emissive:0x100909,roughness:.64,side:T.DoubleSide})
+ const flesh=new T.MeshStandardMaterial({vertexColors:true,bumpMap:skinTexture,bumpScale:1.1,emissive:0x0c0808,roughness:.51,side:T.DoubleSide})
+ // Preserve the warm translucency of the membrane under night lighting.
+ flesh.onBeforeCompile=shader=>{
+ shader.fragmentShader=shader.fragmentShader.replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
+ totalEmissiveRadiance+=diffuseColor.rgb*vec3(.24,.19,.21);
+ float edgeLight=pow(1.-abs(dot(normal,normalize(vViewPosition))),3.);
+ totalEmissiveRadiance+=edgeLight*(vec3(.022,.038,.063)+diffuseColor.rgb*.19);`)
+ }
  const pigment=new Map()
  function dye(c){if(c.isMaterial)return c;if(!pigment.has(c))pigment.set(c,mat(c));return pigment.get(c)}
  function muscle(g,c,x,y,z,w,h,d,r=0){
@@ -8062,18 +8046,28 @@ function sovereignModel(){
  tendon(g,ridge,[x,y,z,w],[x+dx*.48,y+dy*.6,z+dz*.37,w*.59],[x+dx*.72,y+dy*.82,z+dz*.64,w*.3])
  tendon(g,horn,[x+dx*.59,y+dy*.72,z+dz*.5,w*.45],[x+dx*.83,y+dy*.9,z+dz*.76,w*.2],[x+dx,y+dy,z+dz,.08])
  }
- tendon(body,hide,[0,-37,-19,17],[0,-21,-8,28],[0,1,0,31],[0,23,2,39,31],[0,33,1,30],[0,42,5,16])
- tendon(neck,hide,[0,-5,0,26],[0,14,6,21],[0,29,13,17],[0,36,28,16])
- for(let j=0;j<8;j++){
- let a=j*.47
- muscle(body,belly,0,25-j*7,29-j*.75-j*j*.14,24-j*1.6,6,7)
- spike(body,0,38-j*9,-23-j*2,0,20-j,-21,7-j*.4)
+ // A long rib cage narrows behind the sternum before widening into the hips.
+ tendon(body,hide,[0,-10,-104,17,17],[0,-6,-76,32,29],[0,-7,-40,28,29],[0,-3,0,40,42],[0,6,35,44,45],[0,12,58,28,34],[0,18,66,20,20])
+ tendon(neck,hide,[0,-9,-17,34],[0,7,11,29],[0,31,29,21],[0,49,49,17],[0,48,81,16])
+ for(let j=0;j<13;j++){
+ let z=49-j*12,h=37+14*Math.cos(j*.28),b=30+8*Math.cos(j*.32)
+ muscle(body,belly,0,-30+4*Math.sin(j*.53),z,b*.74,10,9)
+ spike(body,0,h-11,z,0,26+11*Math.sin(j*.58),-27,8-j*.26)
  for(let s of [-1,1]){
- muscle(body,ridge,s*(20+6*Math.sin(a)),23-j*6,21-j,13,5,7,s*.55)
- muscle(body,ember,s*(22+6*Math.sin(a)),21-j*6,24-j,9,.8,2,s*.55)
+ let x=s*b
+ tendon(body,ridge,[x*.47,h-5,z,3],[x*.88,h*.46,z-4,6],[x,1,z-7,5],[x*.81,-17,z-10,2])
+ tendon(body,ember,[x*.71,h*.75,z+3,.4],[x*.97,10,z-2,1.4],[x*.95,-5,z-4,.23])
+ spike(body,x*.75,h*.51,z,s*12,12,-21,4)
  }}
- for(let j=0;j<5;j++)muscle(neck,belly,0,j*6,22+j*1.2,16-j,5,6)
- // Long muzzle, articulated lower jaw and a serrated bite.
+ for(let j=0;j<10;j++){
+ let u=j/9
+ muscle(neck,belly,0,-13+45*u,23+51*u,21-10*u,8,8)
+ spike(neck,0,29+36*u,3+58*u,0,18+9*u,-24,6-u*2)
+ for(let s of [-1,1]){
+ let x=s*(25-u*11)
+ tendon(neck,ridge,[x*.4,27+33*u,5+57*u,1],[x,9+42*u,12+58*u,4],[x*.55,-11+44*u,23+50*u,1])
+ }
+ }
  muscle(head,hide,0,3,0,24,21,23)
  tendon(head,ridge,[0,4,5,19,13],[0,3,21,16,10],[0,1,37,13,8],[0,0,43,9,6])
  muscle(jaw,hide,0,-5,15,15,7,23)
@@ -8092,7 +8086,7 @@ function sovereignModel(){
  tendon(head,horn,[x,-4,z,1.95],[x,-8,z,1.4],[x-s,-11-(j%3===0?4:0),z-1,.08])
  tendon(jaw,horn,[x,-3,z-6,1.5],[x,2,z-6,1],[x-s,4,z-7,.08])
  }
- spike(head,s*14,15,-3,s*22,42,-51,10)
+ spike(head,s*14,15,-3,s*25,39,-65,10)
  for(let i=0;i<7;i++){
  let z=9+i*4
  muscle(head,i%2?hide:ridge,s*(11-i*.9),11-i*.75,z,3.5,2.8,3.6,s*.58)
@@ -8101,61 +8095,66 @@ function sovereignModel(){
  for(let j=0;j<5;j++)spike(head,s*20,10-j*6,-4,s*(21-j),18-j*6,-34+j*3,6)
  for(let j=0;j<4;j++)spike(neck,s*11,8*j,-10+3*j,s*15,11,-25,5)
  // Shoulder muscles connect the wing spar to a scalloped, veined flight membrane.
- let w=joint(body,s*30,24,-12);wings.push({w,s})
- let wrist=[s*76,71,-27]
- tendon(w,hide,[0,0,0,15],[s*43,18,-21,11],[...wrist,7],[s*84,97,-21,.1])
- let tips=[[156,95,-59],[176,33,-74],[149,-22,-91],[109,-55,-93],[64,-61,-81],[4,-45,-35]]
+ let w=joint(body,s*28,29,23);wings.push({w,s})
+ let wrist=[s*140,147,-28]
+ tendon(w,hide,[0,0,0,22],[s*54,29,-46,18],[s*83,54,-55,13],[s*115,114,-42,10],[...wrist,8],[s*152,166,-23,3])
+ tendon(w,ridge,[s*50,28,-39,11],[s*86,61,-42,10],[s*120,110,-32,7],[...wrist,4])
+ spike(w,s*141,147,-26,s*16,33,13,6)
+ let tips=[[299,178,-92],[356,91,-142],[331,18,-175],[267,-36,-192],[186,-67,-207],[92,-80,-166],[0,-47,-97]]
  function rib(j,t){
  let [x,y,z]=tips[j]
- return V(s*(76+(x-76)*t),71+(y-71)*t+Math.sin(t*Math.PI)*13,-27+(z+27)*t)
+ return V(s*(140+(x-140)*t+Math.sin(t*Math.PI)*j*4),147+(y-147)*t+Math.sin(t*Math.PI)*(22-j*4),-28+(z+28)*t)
  }
  for(let j=0;j<tips.length;j++){
- let path=[0,.34,.73,1].map(t=>[...rib(j,t).toArray(),5.2*(1-t)+.35])
+ let path=[0,.34,.73,1].map(t=>[...rib(j,t).toArray(),8*(1-t)+.65])
  tendon(w,hide,...path)
  if(!j)continue
- let v=[],uv=[],ix=[]
- for(let k=0;k<=14;k++)for(let l=0;l<=8;l++){
- let f=l/8,t=k/14,fold=Math.sin(f*Math.PI)
+ let v=[],uv=[],ix=[],dyes=[]
+ for(let k=0;k<=24;k++)for(let l=0;l<=12;l++){
+ let f=l/12,t=k/24,fold=Math.sin(f*Math.PI)
  let h=t*(1-.21*fold*t*t)
- let p=rib(j-1,h).lerp(rib(j,h),f);p.z-=fold*t*11
+ let p=rib(j-1,h).lerp(rib(j,h),f);p.z-=fold*t*23+Math.sin(f*22)*t*1.4
+ let shade=.08+.9*fold**.65*Math.sin(t*2.96)**.63*(.9+.1*Math.cos(f*37+t*5))
+ dyes.push(shade,shade**1.7,shade*.81)
  v.push(...p.toArray());uv.push(f,t)
- let n=k*9+l;if(k&&l)ix.push(n-10,n-9,n,n-10,n,n-1)
+ let n=k*13+l;if(k&&l)ix.push(n-14,n-13,n,n-14,n,n-1)
  }
  let geo=new T.BufferGeometry()
  geo.setAttribute('position',new T.Float32BufferAttribute(v,3));geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));geo.setIndex(ix);geo.computeVertexNormals()
- mesh(geo,dye(j%2?0x932e26:0x7b2827),w)
+ geo.setAttribute("shade",new T.Float32BufferAttribute(dyes,3))
+ mesh(geo,dye(0xc34227),w)
  for(let k=1;k<=3;k++){
  let p=rib(j,k*.16),q=rib(j,k*.16+.25).lerp(rib(j-1,k*.16+.25),.25)
  tendon(w,red,[...p.toArray(),1.3],[...q.toArray(),.1])
  }
  }
- let arm=joint(body,s*33,21,7),elbow=joint(arm,s*13,-35,-7);arms.push({arm,elbow,s})
- muscle(arm,hide,s*5,0,0,22,21,22)
- for(let j=0;j<5;j++)for(let i=0;i<6;i++){
- let a=i*.45+j%2*.2,h=j*5-7,r=22*Math.sqrt(1-h*h/441)
- muscle(arm,(j+i)%3?ridge:hide,s*(5+Math.sin(a)*r),h,Math.cos(a)*r,4,4,4,s*.35)
+ // Forefeet below the shoulder, weight over the toes, rear hocks angled back.
+ let arm=joint(body,s*32,6,43),elbow=joint(arm,s*14,-38,-17);arms.push({arm,elbow,s})
+ tendon(arm,hide,[-s*7,12,-6,21],[s*3,-2,0,22],[s*10,-23,-9,16],[s*14,-38,-17,11])
+ tendon(arm,ridge,[s*7,25,-7,4],[s*17,4,2,10],[s*18,-19,-6,5],[s*17,-36,-18,2])
+ for(let j=0;j<4;j++)spike(arm,s*14,13-j*8,1,s*15,9,-26,5)
+ tendon(elbow,hide,[0,3,0,12],[s*3,-13,5,13],[s*4,-34,23,8],[s*4,-43,29,10])
+ for(let j=0;j<3;j++)spike(elbow,s*8,-j*8,j*5,s*7,6,-20,4)
+ let hip=joint(body,s*24,-6,-70),hock=joint(hip,s*14,-44,-16);legs.push({hip,hock,s})
+ tendon(hip,hide,[-s*5,7,-8,23],[s*10,-10,6,25],[s*18,-27,20,17],[s*15,-37,2,14],[s*14,-45,-16,10])
+ tendon(hip,ridge,[s*15,11,-11,5],[s*26,-9,4,12],[s*22,-26,21,7])
+ tendon(hock,hide,[0,3,-3,11],[s*3,-11,0,8],[s*4,-25,12,10])
+ spike(hock,0,-2,-5,0,5,-20,5)
+ for(let [limb,y,z] of [[elbow,-44,31],[hock,-26,14]]){
+ muscle(limb,hide,s*4,y,z,15,7,14)
+ for(let j=-1.5;j<=1.5;j++){
+ let x=s*4+j*7,f=z+14-Math.abs(j)*3
+ tendon(limb,ridge,[s*4+j*5,y+3,z,5],[x,y+2,f,5],[x+j*2,y-2,f+7,3])
+ tendon(limb,horn,[x,y+2,f,3.9],[x+j*2,y+1,f+8,2.7],[x+j*4,y-6,f+15,.12])
  }
- for(let j=0;j<4;j++)spike(elbow,s*9,-j*7,4,s*(14-j*2),9,-9,4)
- tendon(arm,hide,[0,0,0,17],[s*10,-15,0,16],[s*13,-36,-7,11])
- for(let j=0;j<4;j++)spike(arm,s*13,11-j*7,-1,s*21,14-j*4,-19,6)
- tendon(elbow,ridge,[0,0,0,11],[s*3,-13,4,14],[0,-32,13,9],[0,-40,18,12])
- for(let j=0;j<4;j++){
- let x=(j-1.5)*6
- tendon(elbow,hide,[x,-35,18,5],[x*1.4,-47,24,3.6],[x*1.32,-52,29,2])
- tendon(elbow,horn,[x*1.36,-49,26,3],[x*1.24,-55,31,1.9],[x,-57,39,.1])
- }
- let hip=joint(body,s*19,-19,-8);legs.push({hip,s})
- tendon(hip,hide,[0,0,0,18],[s*9,-21,13,20],[s*13,-32,12,14],[s*11,-51,-10,11],[s*9,-70,-5,8],[s*10,-74,9,10])
- for(let j=-1;j<=1;j++){
- muscle(hip,ridge,s*10+j*8,-75,15,6,6,14)
- tendon(hip,horn,[s*10+j*8,-75,22,5],[s*10+j*9,-75,32,2],[s*10+j*9,-78,38,.1])
  }
  }
  let parent=body
- for(let j=0;j<10;j++){
- let knot=joint(parent,0,j?-4:-24,j?-17:-21),r=16-j*1.5;tail.push(knot)
- tendon(knot,hide,[0,0,2,r],[0,-4,-18,r-1.2])
- spike(knot,0,r*.7,-7,0,r,-11,r*.34)
+ for(let j=0;j<15;j++){
+ let knot=joint(parent,0,j?-3:-10,j?-19:-94),r=20-j*1.28;tail.push(knot)
+ tendon(knot,hide,[0,0,2,r],[0,-3,-20,Math.max(.1,r-1.25)])
+ spike(knot,0,r*.7,-7,0,r,-14,r*.34)
+ if(j<12)for(let s of [-1,1])spike(knot,s*r*.76,0,-4,s*r*.6,r*.36,-13,r*.21)
  parent=knot
  }
  // Batch skin and bone by joint while keeping the moving parts independent.
@@ -8175,7 +8174,7 @@ function sovereignModel(){
  let p=V().fromBufferAttribute(attr.position,i).applyMatrix4(o.matrix)
  let n=V().fromBufferAttribute(attr.normal,i).applyNormalMatrix(normal)
  let grain=.9+.1*Math.sin(p.x*1.6+p.z*2.4+p.y*.7)
- v.push(...p.toArray());norm.push(...n.toArray());rgb.push(c.r*grain,c.g*grain,c.b*grain)
+ v.push(...p.toArray());norm.push(...n.toArray());let shade=attr.shade;rgb.push(c.r*grain*(shade?.getX(i)??1),c.g*grain*(shade?.getY(i)??1),c.b*grain*(shade?.getZ(i)??1))
  uv.push(attr.uv.getX(i),attr.uv.getY(i))
  }
  for(let i of geo.index.array)ix.push(base+i)
@@ -8206,23 +8205,30 @@ function sovereignPose(a,t,move,u){
  let pulse=move<0?0:Math.sin(Math.PI*u),ult=move===6,cut=move===0?pulse*Math.cos(u*5):0
  let breath=Math.sin(t*2.1),beat=Math.sin(t*2.65),lift=move===5?115*Math.sin(Math.min(1,u/.64)*Math.PI):pulse*(ult?64:8)
  a.body.scale.set(1+breath*.024,1+breath*.013,1+breath*.032)
- a.body.position.y=104+3*beat+lift
- a.body.rotation.set(move===4?.55*pulse:.045*Math.sin(t),cut*1.3+(move===1?Math.PI*2*u:0),cut*.2)
- a.neck.rotation.set(.07*breath-.32*pulse,.16*Math.sin(t*.83),.035*Math.cos(t))
- a.head.rotation.set(.09+.07*Math.sin(t*2-.6)+pulse*(ult?-.41:.24),.11*Math.sin(t*1.3),.04*Math.sin(t*1.8))
+ a.body.position.y=83+1.25*breath+lift
+ a.body.rotation.set(move===4?.19*pulse:.012*Math.sin(t)-pulse*(ult?.53:.05),cut*1.3+(move===1?Math.PI*2*u:0),cut*.2)
+ a.neck.rotation.set(.059*breath-.23*pulse,.117*Math.sin(t*.83),.035*Math.cos(t))
+ a.head.rotation.set(.18+.07*Math.sin(t*2-.6)+pulse*(ult?-.41:.24),.11*Math.sin(t*1.3),.04*Math.sin(t*1.8))
  a.jaw.rotation.x=.13+.07*breath+pulse*(ult||move===2?.79:.42)
  a.ember.color.setRGB(1,.08+.57*pulse,.014)
  for(let eye of a.eyes)eye.scale.y=1-.95*Math.pow(Math.max(0,Math.cos(t*1.42)),180)
- a.tail.forEach((o,j)=>o.rotation.set(-.018+.04*Math.sin(t*1.45-j*.52),.09*Math.sin(t*1.96-j*.47)+.25,0))
- for(let {hip,s} of a.legs)hip.rotation.x=-.05+s*.08*Math.sin(t*1.42)-pulse*.51
+ let stride=a.stride||0
+ const pace=a.pace||0
+ a.tail.forEach((o,j)=>o.rotation.set(.008+.012*Math.sin(t*1.12-j*.52),.041*Math.sin(t*1.44-j*.42)+.085,0))
+ for(let {hip,hock,s} of a.legs){
+ let gait=s*Math.sin(stride)*pace
+ hip.rotation.x=gait*.34-pulse*.19
+ hock.rotation.x=Math.max(0,gait)*.42
+ }
  for(let {w,s} of a.wings){
- w.rotation.z=s*(.11*beat+.13*pulse)
- w.rotation.y=s*(.17+.22*Math.sin(t*2.65-.81)-pulse*.33)
- w.rotation.x=.14*Math.cos(t*2.65)
+ w.rotation.z=s*(.07+.085*beat+.16*pulse)
+ w.rotation.y=s*(.04+.084*Math.sin(t*2.65-.81)-pulse*.16)
+ w.rotation.x=.077*Math.cos(t*2.65)
  }
  for(let {arm,elbow,s} of a.arms){
- arm.rotation.set(-pulse*(move===0&&s<0?.32:1.32),s*pulse*.27+cut,s*(.17+.07*Math.sin(t*2)+pulse*(ult?1.76:move===1?1.35:.39)))
- elbow.rotation.x=-.29-.12*Math.sin(t*2)-pulse*(move===3?.96:.22)
+ let gait=-s*Math.sin(stride)*pace
+ arm.rotation.set(gait*.35-pulse*(move===0&&s<0?.28:1.12),s*pulse*.27+cut,s*(.035+pulse*(ult?.64:move===1?1.35:.24)))
+ elbow.rotation.x=-Math.max(0,gait)*.48-pulse*(move===3?.85:.21)
  }
  a.sun.visible=ult&&u<.91
  if(a.sun.visible){
@@ -8245,7 +8251,7 @@ function eclipseAttack(a,m,u,point,start){
  let [x,z]=[[(r-.5)*340,189-300*(r-.5)**2],[Math.cos(b)*radius,Math.sin(b)*radius],[0,46+i*51],[Math.sin(b)*radius,186+Math.cos(b)*radius],[i%2?58:-58,81],[Math.cos(b)*133,65+Math.sin(b)*133],[Math.cos(b)*radius,186+Math.sin(b)*radius]][m]
  let q=point(x,z),color=i%2?a.tint:0xff325f,final=ult&&i===count-1
  let size=final?275:ult?96:[67,62,78,75,71,79][m]
- let origin=ult?a.sun.getWorldPosition(V()):m===3?q.clone().add(V(0,312,0)):m===2?a.head.localToWorld(V(0,-9,43)):a.arms[i%2].elbow.localToWorld(V(0,-46,18))
+ let origin=ult?a.sun.getWorldPosition(V()):m===3?q.clone().add(V(0,312,0)):m===2?a.head.localToWorld(V(0,-9,43)):a.arms[i%2].elbow.localToWorld(V(0,-44,44))
  if(m===0||m===1||m===4){
  if(i===0||i===4){
  let arc=effect(slashGeo,color,point(0,m===0?81:0).add(V(0,61,0)),86,.48,V(0,-42,0),128)
@@ -8296,7 +8302,7 @@ stageScene.add(new T.HemisphereLight(0xffffff,0x899ed6,1.44))
 for(let [x,y,z,c,i] of [[-2,4,4,0xffebd5,2.6],[3,2,-4,0x7caaff,4.6],[-3,-1,-2,0xff956b,1.9]]){
  let o=new T.DirectionalLight(c,i);o.position.set(x,y,z);stageScene.add(o)}
 function showEntry(type){
- zoomArt=1;picked=type;spin=type===18?-.36:type===15?-.49:type===17?-.71:type===14?-.33:type===13?-.35:-.44
+ zoomArt=1;picked=type;spin=type===18?-.63:type===15?-.49:type===17?-.71:type===14?-.33:type===13?-.35:-.44
  let rare=type>=12,data=elites[type-12],tint=data?.color||'#'+regularKeys[type][3].toString(16).padStart(6,'0')
  book.style.setProperty('--accent',tint);book.dataset.tier=rare?'rare':'regular'
  $('#standard').classList.toggle('chosen',!rare);$('#elite').classList.toggle('chosen',rare)
@@ -8348,12 +8354,18 @@ function drawPreview(t){
  if(picked===7)for(let p of a.parts)p.chain.forEach((o,i)=>{o.rotation.y=.16*Math.sin(time*2+p.j+i*.6)})
  }
  a.root.rotation.y=spin
- let center=[96,68,64,68,96,146,65,66,54,72,74,53,96,151,85,104,99,76,108][picked]
- let radius=[133,175,127,142,140,174,102,158,117,114,133,132,135,149,132,148,142,134,187][picked]
+ let center=[96,68,64,68,96,146,65,66,54,72,74,53,96,151,85,104,99,76,119][picked]
+ let radius=[133,175,127,142,140,174,102,158,117,114,133,132,135,149,132,148,142,134,293][picked]
  showCam.aspect=w/h;showCam.zoom=zoomArt;showCam.updateProjectionMatrix()
  if(picked>=12)center+=Math.min(1,(zoomArt-1)*1.1)*[42,0,-8,45,8,-20,35][picked-12]
- showCam.position.set(0,center+radius*(picked===18?.42:picked===5?1.68:picked===13?2.37:picked===14?.61:picked===17?1.28:picked===15?.98:.36),radius*3.18/Math.min(1,showCam.aspect))
- showCam.lookAt(0,center,0);preview.render(stageScene,showCam)
+ showCam.position.set(0,center+radius*(picked===18?.52:picked===5?1.68:picked===13?2.37:picked===14?.61:picked===17?1.28:picked===15?.98:.36),radius*3.18/Math.min(1,showCam.aspect))
+ if(picked===18){
+ let focus=zoomArt>1?Math.min(1,(zoomArt-1)*1.35):0
+ let mid=T.MathUtils.lerp(-133,142,focus)*Math.sin(spin)
+ showCam.position.x=mid
+ showCam.lookAt(mid,center,0)
+ }else showCam.lookAt(0,center,0)
+ preview.render(stageScene,showCam)
 }
 $('#portrait').onwheel=e=>{e.preventDefault();zoomArt=T.MathUtils.clamp(zoomArt*Math.exp(-e.deltaY*.0012),.76,2.85)}
 $('#portrait').ondblclick=()=>zoomArt=1
@@ -8629,6 +8641,7 @@ function deploySupport(q=target()){
  }
 }
 function stepSupport(dt){
+ roamButton.hidden=!!drive||!!vehicle||(!pack.length&&mode!==9)
  cancelSummon.hidden=!pack.length&&(mode!==9||!!vehicle)
  for(let k=1;k<=4;k++)if(readyAt[k]>0){
  readyAt[k]=Math.max(0,readyAt[k]-dt)
@@ -8663,6 +8676,7 @@ function pressed(letter){let code='Key'+letter;return keys[code]||Number([...pad
 const axis=(a,b)=>pressed(a)-pressed(b)
 let prev=performance.now()
 function frame(t){
+ if(document.documentElement.classList.contains("reading")){prev=t;requestAnimationFrame(frame);return}
  if(contact.open||commentsPanel.open){prev=t;requestAnimationFrame(frame);return}
  if(book.open){prev=t;drawPreview(t);requestAnimationFrame(frame);return}
  if(magma)magma.material.uniforms.clock.value=t*.001
@@ -8727,6 +8741,20 @@ function frame(t){
  return true})
  if(nova)novaStep(dt)
  weatherStep(dt);siegeStep(dt);renderWeather();requestAnimationFrame(frame)
+}
+window.pauseCity=()=>{
+ clearInput()
+ if(audio?.state==='running')audio.suspend()
+}
+window.resumeCity=id=>{
+ clearInput()
+ if(id!==null){
+ city.value=String(id);reset()
+ const views=id===11?daeguViews:portViews
+ views.value='1';views.onchange()
+ }
+ if(audio&&on)audio.resume().catch(()=>{})
+ prev=performance.now()
 }
 frame(performance.now())
 
