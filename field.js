@@ -1,12 +1,12 @@
 // Static content is available before WebGL starts and to browsers without scripting.
-module.exports=function field(en){
+module.exports=function field(en,names){
  const t=(ko,english)=>en?english:ko
  const base='https://product-builder-practice-5st.pages.dev/'
  const url=base+(en?'en':'')
  const lang=en?'index.html':'en.html'
  const title=t('도시 파괴 DEMOLITION | 3D 괴수 시뮬레이션과 도시 탐험','DEMOLITION | 3D city destruction and monster sandbox')
  const desc=t('27개 도시를 탐험하고 19종의 괴수와 13종의 병기를 직접 조종하는 3D 웹 게임. 서울, 대구, 뉴욕에서 시작하는 플레이 코스와 조작법을 확인하세요.','Explore 27 cities, control 19 creatures and pilot 13 vehicles in a 3D browser sandbox. Try guided routes in Seoul, Daegu and New York.')
- const play=t('게임 시작','Play now'),guide=t('플레이 가이드','Play guide'),cities=t('도시 탐험','City tours'),help=t('이용 안내','Help'),privacy=t('개인정보 안내','Privacy'),contact=t('문의하기','Contact')
+ const play=t('자유 플레이','Free play'),guide=t('플레이 가이드','Play guide'),cities=t('도시 탐험','City tours'),help=t('이용 안내','Help'),privacy=t('개인정보 안내','Privacy'),contact=t('문의하기','Contact')
  const head=`<title>${title}</title>
 <meta name="description" content="${desc}">
 <meta name="google-adsense-account" content="ca-pub-8256053097457411">
@@ -21,8 +21,10 @@ module.exports=function field(en){
  <div class="hero" id="home"><img src="field-eclipse.jpg" fetchpriority="high" width="1440" height="810" alt="${t('서울 상공에서 검은 태양을 부르는 무극의 실제 플레이 장면','Mugeuk eclipses the sky above Seoul during gameplay')}">
  <div class="intro"><div class="tag">DEMOLITION　 /　 3D SANDBOX</div>
  <h1>${t('도시 파괴','DEMOLITION')}</h1>
- <p>${t('서울의 야경 위로 날개를 펼치고, 뉴욕항에서 군함을 조종하세요. 같은 도시를 괴수와 방어군의 시점으로 오가는 3D 시뮬레이션입니다.','Spread your wings above Seoul or take the helm in New York Harbor. See the same skyline through the eyes of a creature and the crews defending it.')}</p>
- <div class="actions"><a class="go" href="#play">▶　${play}</a><a href="#guide">${guide} ↓</a></div>
+ <p>${t('거대 드래곤 무극으로 검은 태양을 소환하세요. 단 세 번의 공격으로 도시를 얼마나 파괴할 수 있을까요?','Summon a black sun as Mugeuk, the giant dragon. How much of the city can you destroy in just three moves?')}</p>
+ <div class="dailyBox"><div class="today"><span>${t('오늘의 도전','Daily challenge')} · <span id="todayCity" data-names='${JSON.stringify(names)}'></span></span><span id="todayBest"></span></div>
+ <div class="actions"><a id="dailyLink" href="#daily">${t('무극으로 도전','Play as Mugeuk')} ↗</a><a class="go" href="#play">▶ ${play}</a></div>
+ <div class="fine">${t('설치·가입 없이 바로 플레이　·　매일 자정 도시 교체 (한국 시간)','No install or signup · New city at midnight KST')}</div></div>
  <div class="stats">${t('도시 27곳　 /　 괴수 19종　 /　 조종 병기 13종','27 CITIES　 /　 19 CREATURES　 /　 13 VEHICLES')}</div></div></div>
  <div class="wrap">
  <section id="guide"><div class="tag">01　 /　 FIELD MANUAL</div><h2>${t('첫 출격, 어느 쪽에 설까요?','Choose your side')}</h2>
@@ -53,10 +55,12 @@ module.exports=function field(en){
  <p>${t('오류를 제보할 때는 도시 이름, 선택한 무기와 문제가 발생한 순서를 적어 주세요. 댓글 신고나 제휴 문의도 아래 양식에서 받습니다.','For bug reports, include the city, selected weapon and steps to reproduce. Use the same form for comment reports and partnerships.')}</p>
  <button id="fieldContact">${contact} ↗</button></section>
  <section id="privacy"><h2>${privacy}</h2>
- <p>${t('게임 자체는 회원 가입 없이 실행됩니다. 브라우저의 로컬 저장소에 화면 테마를 저장합니다. 사이트 데이터를 지우면 이 설정도 삭제됩니다. 웹 접속 시 호스팅 제공자가 요청 경로, IP 주소와 브라우저 정보 등을 처리할 수 있습니다.','No game account is needed. Your theme is saved in browser local storage. Clearing site data removes it. The web host may process request paths, IP addresses and browser information.')}</p>
+ <p>${t('게임 자체는 회원 가입 없이 실행됩니다. 브라우저의 로컬 저장소에 화면 테마와 일일 도전 날짜, 최고 파괴율, 연속 도전 일수를 저장합니다. 사이트 데이터를 지우면 이 설정도 삭제됩니다. 웹 접속 시 호스팅 제공자가 요청 경로, IP 주소와 브라우저 정보 등을 처리할 수 있습니다.','No game account is needed. Your theme, challenge date, best daily score and streak are saved in browser local storage. Clearing site data removes it. The web host may process request paths, IP addresses and browser information.')}</p>
  <p>${t('문의 양식을 제출하면 이름, 이메일과 문의 내용이 Formspree를 통해 운영자에게 전달됩니다. 답변이 필요한 정보만 입력하고 민감한 정보는 적지 마세요. 문의 내역 삭제 요청도 같은 양식으로 보낼 수 있습니다.','Submitting the form sends your name, email and message to the operator through Formspree. Include only what is necessary for a reply. You can request deletion through the same form.')} <a href="https://formspree.io/legal/privacy-policy/">Formspree ↗</a></p>
  <p>${t('댓글을 열면 Disqus가 로드되며 쿠키와 기기 정보 등을 처리할 수 있습니다. 댓글은 공개되므로 개인정보를 남기지 마세요. 서비스별 데이터 관리 방법은 아래 정책을 확인하세요.','Opening comments loads Disqus, which may use cookies and device data. Comments are public. Avoid including personal details. See provider policies for data controls.')} <a href="https://disqus.com/privacy-policy/">Disqus ↗</a> · <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare ↗</a> · <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub ↗</a></p>
- <p>${t('방문 통계 분석을 위해 Google Analytics 4를 사용합니다. 페이지 조회와 기기 정보 등이 Google에 전송되며 쿠키가 사용될 수 있습니다. Microsoft Clarity를 통해 클릭과 스크롤 등 이용 행동을 분석하며 세션 재생과 히트맵을 위해 정보가 Microsoft에 전송될 수 있습니다. 현재 Google 광고 게재 스크립트는 없습니다. 댓글 등 외부 서비스의 쿠키는 브라우저 설정에서 관리할 수 있습니다.','We use Google Analytics 4 to measure visits. Page views and device information are sent to Google and cookies may be used. We use Microsoft Clarity to analyze interactions such as clicks and scrolling. Data may be sent to Microsoft for session replays and heatmaps. This site currently embeds no Google ad-serving script. You can control third-party cookies in your browser settings.')}</p></section>
+ <p>${t('방문 통계 분석을 위해 Google Analytics 4를 사용합니다. 페이지 조회, 플레이 시작과 도전 결과, 기기 정보 등이 Google에 전송되며 쿠키가 사용될 수 있습니다. Microsoft Clarity를 통해 클릭과 스크롤 등 이용 행동을 분석하며 세션 재생과 히트맵을 위해 정보가 Microsoft에 전송될 수 있습니다. 현재 Google 광고 게재 스크립트는 없습니다. 댓글 등 외부 서비스의 쿠키는 브라우저 설정에서 관리할 수 있습니다.','We use Google Analytics 4 to measure visits. Page views, game starts, challenge results and device information are sent to Google and cookies may be used. We use Microsoft Clarity to analyze interactions such as clicks and scrolling. Data may be sent to Microsoft for session replays and heatmaps. This site currently embeds no Google ad-serving script. You can control third-party cookies in your browser settings.')}</p></section>
  <div class="end">DEMOLITION　 <a href="#home">${t('맨 위로','Back to top')} ↑</a></div></div></div>`
- return {head,html:html+'<div id="loadState" hidden role="status">'+t("도시 불러오는 중…","Loading city…")+'</div>'}
+ const round=`<div id="roundHUD"><div><span id="roundCity"></span><div id="roundTip"></div></div><button id="exitDay">${t('자유 플레이','Free play')}</button></div>
+ <dialog id="recap" aria-labelledby="roundTitle"><div class="roundTag">DEMOLITION　 /　 DAILY</div><h2 id="roundTitle"></h2><div id="roundScore"></div><p id="roundBest"></p><p id="nextCity"></p><button id="retryDay">${t('다시 도전','Retry')}</button><button id="copyDay">${t('기록 공유 링크 복사','Copy score and link')}</button><button id="keepPlaying">${t('자유 플레이 계속하기','Continue in free play')}</button><div id="copyNote" role="status"></div></dialog>`
+ return {head,html:html+round+'<div id="loadState" hidden role="status">'+t("도시 불러오는 중…","Loading city…")+'</div>'}
 }

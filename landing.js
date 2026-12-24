@@ -26,7 +26,7 @@
  function showPage(){
  const hash=location.hash
  const tour=/^#play-(0|1|11)-1$/.exec(hash)
- const playing=hash==='#play'||hash==='#comments'||!!tour||(!hash&&offline)
+ const playing=hash==='#daily'||hash==='#play'||hash==='#comments'||!!tour||(!hash&&offline)
  doc.classList.toggle('reading',!playing)
  if(!playing){
  if(running)window.pauseCity()
@@ -37,7 +37,9 @@
  }
  window.scrollTo(0,0)
  if(!running){loading??=start();return}
+ if(tour)dailyRun.stop()
  window.resumeCity?.(tour?Number(tour[1]):null)
+ dailyRun.enter(hash)
  }
  byId('fieldContact').onclick=()=>byId('contactOpen').click()
  window.addEventListener('hashchange',showPage)

@@ -13,7 +13,9 @@ function translate(source){
  })
 }
 function buildPage(en){
- const {head,html}=require('./field')(en)
+ const cityNames=Array.from(game.split('const cities=[')[1].split('\n]')[0].matchAll(/\['([^']+)'/g),m=>en?translate(m[1]):m[1])
+ if(cityNames.length!==27)throw Error('Check city list')
+ const {head,html}=require('./field')(en,cityNames)
  const shell=en?translate(ui).replace('lang="ko"','lang="en"').replace('href="en.html" hreflang="en" aria-label="English">EN','href="index.html" hreflang="ko" aria-label="Korean">한국어'):ui
  const home=en?'Guide':'가이드'
  const content=shell.replace('<meta name="robots" content="noindex">','').replace(/<title>.*?<\/title>/,head)
@@ -24,7 +26,7 @@ function buildPage(en){
  .replace('id="language" href="'+(en?'index':'en')+'.html"', 'id="language" href="'+(en?'index':'en')+'.html#play"')
  if(en)fs.writeFileSync('game-en.js',translate(game))
  const setup="</script><script>"+(en?translate(read('inquiry.js')):read('inquiry.js'))+"</script>"
- fs.writeFileSync(en?'en.html':'index.html',content+setup+'<script>'+read('landing.js')+'</script></body></html>')
+ fs.writeFileSync(en?'en.html':'index.html',content+setup+'<script>'+read('daily.js')+'\n'+read('landing.js')+'</script></body></html>')
 }
 fs.writeFileSync('city-runtime.js',runtime)
 buildPage(false)

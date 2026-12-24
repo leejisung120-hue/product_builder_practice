@@ -235,14 +235,42 @@ html[lang=en] #field h1{font-size:clamp(42px,5.3vw,90px);font-style:italic}
 @media(max-width:420px){header{gap:3px!important}#guideLink{padding:4px}header>svg{display:none!important}}
 
 #loadState{position:absolute;inset:40% 12% auto;z-index:12;text-align:center;background:#081522e6;color:#e4ffc9;border-radius:12px;padding:24px}
+
+field .dailyBox{max-width:425px;border-top:1px solid #ffffff38;padding-top:16px}
+#field .today{display:flex;justify-content:space-between;gap:6px;color:#dafc98;font-size:15px;font-weight:750}
+#todayBest,#field .fine{font:500 13px/1.65 system-ui;color:#c0cddd}
+#field .dailyBox .actions{gap:10px;margin:12px 0}
+#field #dailyLink,#field .dailyBox .go{padding:13px 9px;flex:1;text-align:center;font-weight:800;border-radius:8px;border:1px solid #ffffff55;color:white;background:#111e32cc}
+#field #dailyLink{background:#c9ff51;color:#101c1f;flex:1.25}
+#field #dailyLink:hover,#field .dailyBox .go:hover{color:#12212d;background:white}
+#field .stats{margin-top:21px}
+#roundHUD,.challenge aside,.challenge #activeCount,.challenge #reticle,.challenge #battle{display:none!important}
+.challenge #roundHUD{display:flex!important;position:absolute;top:73px;left:50%;transform:translateX(-50%);width:max-content;max-width:94vw;align-items:center;gap:18px;background:#091324ec;color:white;z-index:6;border:1px solid #ffffff42;border-radius:12px;padding:10px 15px}
+#roundTip{font-size:12px;margin-top:4px}
+#roundCity,.roundTag{color:#c9ff51}
+#exitDay,#recap button{font-size:14px;border:1px solid #ffffff45;padding:10px;background:#24374e;color:white;border-radius:7px;cursor:pointer}
+.challenge #moves button:disabled{opacity:.43;pointer-events:none}
+.challenge #moves #signature:enabled{color:#152100;background:#c9ff51;box-shadow:0 0 18px #c9ff5177}
+#recap{margin:auto;position:fixed;inset:0;width:min(410px,92vw);height:fit-content;max-height:94dvh;overflow:auto;color:white;background:linear-gradient(145deg,#192d44,#081223);border:1px solid #6894bf;border-radius:20px;padding:25px;text-align:center}
+#recap::backdrop{background:#010a19aa}
+#recap h2{margin:14px 0 4px}
+#roundScore{font:900 60px/1.3 system-ui;color:#c9ff51}
+#nextCity,#copyNote{font-size:13px;color:#c4d9ee}
+#recap button{display:block;width:100%;margin:8px 0}
+#recap #retryDay{background:#c9ff51;color:#081322}
+#copyNote{user-select:text;overflow-wrap:anywhere}
+@media(max-width:640px){#field .today,#todayBest,#field .fine{font-size:12px}#field .actions a{font-size:14px}.challenge #roundHUD{top:53px;width:94vw;justify-content:space-between;gap:6px;font-size:13px;padding:8px}#exitDay{font-size:12px;white-space:nowrap}}
+@media(max-height:500px){.challenge #roundHUD{top:43px;padding:5px 10px}#roundTip{display:inline;margin-left:10px}}
 </style>
 <body><div id="field">
  <div class="bar"><a href="#home" class="brand"><span>///</span> DEMOLITION</a><div class="links"><a href="#guide">Play guide</a><a href="#tours">City tours</a><a href="#help">Help</a><a href="#privacy">Privacy</a></div><a href="index.html#home" class="lang">한국어</a></div>
  <div class="hero" id="home"><img src="field-eclipse.jpg" fetchpriority="high" width="1440" height="810" alt="Mugeuk eclipses the sky above Seoul during gameplay">
  <div class="intro"><div class="tag">DEMOLITION　 /　 3D SANDBOX</div>
  <h1>DEMOLITION</h1>
- <p>Spread your wings above Seoul or take the helm in New York Harbor. See the same skyline through the eyes of a creature and the crews defending it.</p>
- <div class="actions"><a class="go" href="#play">▶　Play now</a><a href="#guide">Play guide ↓</a></div>
+ <p>Summon a black sun as Mugeuk, the giant dragon. How much of the city can you destroy in just three moves?</p>
+ <div class="dailyBox"><div class="today"><span>Daily challenge · <span id="todayCity" data-names='["Seoul","New York","Tokyo","Paris","Dubai","London","Sydney","Toronto","Shanghai","Singapore","Rio de Janeiro","Daegu","Busan","Taipei","San Francisco","Incheon","Osaka","Hong Kong","Beijing","Washington DC","Moscow","Rome","Istanbul","Chicago","Bangkok","Kuala Lumpur","Pyongyang"]'></span></span><span id="todayBest"></span></div>
+ <div class="actions"><a id="dailyLink" href="#daily">Play as Mugeuk ↗</a><a class="go" href="#play">▶ Free play</a></div>
+ <div class="fine">No install or signup · New city at midnight KST</div></div>
  <div class="stats">27 CITIES　 /　 19 CREATURES　 /　 13 VEHICLES</div></div></div>
  <div class="wrap">
  <section id="guide"><div class="tag">01　 /　 FIELD MANUAL</div><h2>Choose your side</h2>
@@ -273,11 +301,12 @@ html[lang=en] #field h1{font-size:clamp(42px,5.3vw,90px);font-style:italic}
  <p>For bug reports, include the city, selected weapon and steps to reproduce. Use the same form for comment reports and partnerships.</p>
  <button id="fieldContact">Contact ↗</button></section>
  <section id="privacy"><h2>Privacy</h2>
- <p>No game account is needed. Your theme is saved in browser local storage. Clearing site data removes it. The web host may process request paths, IP addresses and browser information.</p>
+ <p>No game account is needed. Your theme, challenge date, best daily score and streak are saved in browser local storage. Clearing site data removes it. The web host may process request paths, IP addresses and browser information.</p>
  <p>Submitting the form sends your name, email and message to the operator through Formspree. Include only what is necessary for a reply. You can request deletion through the same form. <a href="https://formspree.io/legal/privacy-policy/">Formspree ↗</a></p>
  <p>Opening comments loads Disqus, which may use cookies and device data. Comments are public. Avoid including personal details. See provider policies for data controls. <a href="https://disqus.com/privacy-policy/">Disqus ↗</a> · <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare ↗</a> · <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub ↗</a></p>
- <p>We use Google Analytics 4 to measure visits. Page views and device information are sent to Google and cookies may be used. We use Microsoft Clarity to analyze interactions such as clicks and scrolling. Data may be sent to Microsoft for session replays and heatmaps. This site currently embeds no Google ad-serving script. You can control third-party cookies in your browser settings.</p></section>
- <div class="end">DEMOLITION　 <a href="#home">Back to top ↑</a></div></div></div><div id="loadState" hidden role="status">Loading city…</div><header><button id="commentsOpen" type="button" aria-label="Comments" title="Comments" aria-haspopup="dialog" aria-controls="commentsPanel"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 3h14a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2h-9l-6 4v-4a2 2 0 0 1-1-2V5a2 2 0 0 1 2-2Z"/><path d="M7 8h10M7 12h7"/></svg><span>Comments</span></button><svg viewBox="0 0 32 32" fill="#cbff45"><path d="M0 27L10 5H16L6 27ZM10 27L20 5H26L16 27ZM20 27L30 5H32V15L26 27Z"/></svg><strong>DEMOL<i>ITION</i></strong><a id="guideLink" aria-label="Guide" href="#guide">Guide</a><div class="meter">Damage <progress max="100" value="0"></progress><b>0%</b></div><button type="button" id="contactOpen" aria-label="Partnerships" title="Partnerships"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m3 6 9 7 9-7"/></svg><span>Partnerships</span></button><a id="language" href="index.html#play" hreflang="ko" aria-label="Korean">한국어</a><button type="button" id="theme"><svg viewBox="0 0 24 24" aria-hidden="true"><g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></g><path class="moon" d="M21 14A9.3 9.3 0 0 1 10 3a9.3 9.3 0 1 0 11 11Z"/></svg><span></span></button><button id="sound">🔊 Sound on</button><button id="reset">↻ Reset</button></header>
+ <p>We use Google Analytics 4 to measure visits. Page views, game starts, challenge results and device information are sent to Google and cookies may be used. We use Microsoft Clarity to analyze interactions such as clicks and scrolling. Data may be sent to Microsoft for session replays and heatmaps. This site currently embeds no Google ad-serving script. You can control third-party cookies in your browser settings.</p></section>
+ <div class="end">DEMOLITION　 <a href="#home">Back to top ↑</a></div></div></div><div id="roundHUD"><div><span id="roundCity"></span><div id="roundTip"></div></div><button id="exitDay">Free play</button></div>
+ <dialog id="recap" aria-labelledby="roundTitle"><div class="roundTag">DEMOLITION　 /　 DAILY</div><h2 id="roundTitle"></h2><div id="roundScore"></div><p id="roundBest"></p><p id="nextCity"></p><button id="retryDay">Retry</button><button id="copyDay">Copy score and link</button><button id="keepPlaying">Continue in free play</button><div id="copyNote" role="status"></div></dialog><div id="loadState" hidden role="status">Loading city…</div><header><button id="commentsOpen" type="button" aria-label="Comments" title="Comments" aria-haspopup="dialog" aria-controls="commentsPanel"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 3h14a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2h-9l-6 4v-4a2 2 0 0 1-1-2V5a2 2 0 0 1 2-2Z"/><path d="M7 8h10M7 12h7"/></svg><span>Comments</span></button><svg viewBox="0 0 32 32" fill="#cbff45"><path d="M0 27L10 5H16L6 27ZM10 27L20 5H26L16 27ZM20 27L30 5H32V15L26 27Z"/></svg><strong>DEMOL<i>ITION</i></strong><a id="guideLink" aria-label="Guide" href="#guide">Guide</a><div class="meter">Damage <progress max="100" value="0"></progress><b>0%</b></div><button type="button" id="contactOpen" aria-label="Partnerships" title="Partnerships"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m3 6 9 7 9-7"/></svg><span>Partnerships</span></button><a id="language" href="index.html#play" hreflang="ko" aria-label="Korean">한국어</a><button type="button" id="theme"><svg viewBox="0 0 24 24" aria-hidden="true"><g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></g><path class="moon" d="M21 14A9.3 9.3 0 0 1 10 3a9.3 9.3 0 1 0 11 11Z"/></svg><span></span></button><button id="sound">🔊 Sound on</button><button id="reset">↻ Reset</button></header>
 <div id="pad"><button data-k="KeyA">◀</button><button data-k="KeyW">▲</button><button data-k="KeyS">▼</button><button data-k="KeyD">▶</button></div><dialog id="commentsPanel" aria-labelledby="commentsTitle">
 <div class="commentBar"><h2 id="commentsTitle">Comments</h2><button id="commentsClose" type="button" aria-label="Close" autofocus>×</button></div>
 <p id="commentState" role="status"></p>
@@ -361,7 +390,108 @@ contactForm.onsubmit=async e=>{
 }
 
 })()
-</script><script>// The city simulator is loaded only when a visitor chooses a game view.
+</script><script>// Use one challenge day for both languages, including players outside Korea.
+const dailyRun=(()=>{
+ const el=id=>document.getElementById(id),en=document.documentElement.lang==='en'
+ const t=(ko,english)=>en?english:ko
+ const day=()=>Math.floor((Date.now()+32400000)/86400000)
+ const storageKey='demolition.daily.v1'
+ let record={},run=null,entry='',first=false,canSave=true
+ try{record=JSON.parse(localStorage.getItem(storageKey))||{}}catch{canSave=false}
+ function track(name,data={}){
+ if(location.protocol!=='file:'&&typeof gtag==='function')gtag('event',name,{game_mode:entry||'home',...data})
+ }
+ function refresh(){
+ const n=day(),best=record.day===n?record.best:null
+ el('todayCity').textContent=names[n%names.length]
+ el('todayBest').textContent=best!=null?t('오늘 최고 ','Best today ')+best.toFixed(2)+'%':t('첫 기록에 도전하세요','Set your first score')
+ el('dailyLink').textContent=best!=null?t('기록 깨기  ↗','Beat my score  ↗'):t('무극으로 도전  ↗','Play as Mugeuk  ↗')
+ }
+ const names=JSON.parse(el('todayCity').dataset.names)
+ const moves=[...document.querySelectorAll('#moves button')]
+ function status(){
+ const left=3-run.used
+ el('roundCity').textContent=names[run.id]+'  ·  '+t('남은 공격 ','Moves left ')+left+'/3'
+ el('roundTip').textContent=!run.used?t('화면 클릭 또는 H로 검은 태양 소환','Tap the city or press H to summon the eclipse'):
+ left?t('방향을 바꾸고 아래 기술을 선택하세요','Turn and choose a move below'):t('잔해가 가라앉는 중…','Waiting for debris to settle…')
+ for(const b of moves)b.disabled=!left||((b.dataset.action==='special')!==(!run.used))
+ }
+ function stop(){
+ run=null;document.body.classList.remove('challenge')
+ for(const b of moves)b.disabled=false
+ if(el('recap').open)el('recap').close()
+ }
+ function start(){
+ stop()
+ const n=day(),id=n%names.length
+ war=false;el('rules').value='free';city.value=String(id);reset();select(0)
+ menu.value='18'
+ pos.set(0,0,110);yaw=0
+ enterBeast()
+ run={id,day:n,used:0,settle:0,seen:false}
+ document.body.classList.add('challenge')
+ status()
+ track('challenge_start',{city_id:id})
+ }
+ function accept(kind){
+ if(!run)return true
+ if(run.used>=3||(run.used===0)!==(kind==='special'))return false
+ run.used++;status()
+ return true
+ }
+ function step(dt){
+ if(!run||run.finished||!drive||drive.action)return
+ if(run.used&&!run.seen){run.seen=true;track('eclipse_complete',{city_id:run.id})}
+ if(run.used!==3||(run.settle+=dt)<1.4)return
+ run.finished=true;const {id,day:n}=run
+ const result=Number(document.querySelector('progress').value)
+ const same=record.day===n,old=same?record.best:0
+ record={day:n,best:Math.max(old,result),streak:same?record.streak:record.day===n-1?record.streak+1:1}
+ try{localStorage.setItem(storageKey,JSON.stringify(record))}catch{canSave=false}
+ refresh()
+ el('roundTitle').textContent=names[id]+' · '+(result>old&&same?t('신기록','New best'):t('도전 완료','Challenge complete'))
+ el('roundScore').textContent=result.toFixed(2)+'%'
+ el('roundBest').textContent=t('오늘 최고 ','Best today ')+record.best.toFixed(2)+'%　·　'+record.streak+t('일 연속',' day streak')
+ el('nextCity').textContent=canSave?t('내일의 도시 · ','Tomorrow · ')+names[(n+1)%names.length]:t('이 브라우저에서 기록을 저장할 수 없어요.','Storage unavailable in this browser.')
+ el('copyNote').textContent=''
+ clearInput();el('recap').showModal()
+ track('challenge_complete',{city_id:id,destruction_pct:result,streak_days:record.streak})
+ }
+ function enter(hash){
+ entry=hash==='#daily'?'daily':hash.startsWith('#play-')?'tour':'free'
+ first=false
+ track('game_ready')
+ if(entry==='daily')start()
+ else if(run){stop();reset();select(0)}
+ }
+ function hit(){
+ if(first||!entry||run&&!run.used)return
+ first=true;track('first_destruction',{city_id:cityId})
+ }
+ el('retryDay').onclick=()=>{track('challenge_retry');start()}
+ function leave(){
+ stop();clearInput();history.replaceState(null,'','#play')
+ entry='free';first=false
+ }
+ el('exitDay').onclick=el('keepPlaying').onclick=leave
+ el('recap').oncancel=e=>{e.preventDefault();leave()}
+ el('copyDay').onclick=async()=>{
+ const url=location.protocol==='file:'?'https://product-builder-practice-5st.pages.dev/'+(en?'en':'')+'#daily':location.origin+location.pathname+'#daily'
+ const msg=names[run.id]+' · '+el('roundScore').textContent+t(' 파괴! 무극으로 세 번 만에 내 기록을 넘을 수 있나요? ',' destroyed! Can you beat my three moves as Mugeuk? ')+url
+ try{await navigator.clipboard.writeText(msg);el('copyNote').textContent=t('기록과 도전 링크를 복사했어요.','Score and challenge link copied.');track('challenge_link_copy')}
+ catch{el('copyNote').textContent=msg}
+ }
+ el('field').addEventListener('click',e=>{
+ const hash=e.target.closest('a')?.hash
+ if(hash==='#daily'||hash?.startsWith('#play'))track('play_click',{game_mode:hash==='#daily'?'daily':hash==='#play'?'free':'tour'})
+ })
+ refresh()
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()})
+ setInterval(refresh,60000)
+ return {enter,accept,step,hit,stop,start,get active(){return !!run},get opening(){return run?.used===0}}
+})()
+
+// The city simulator is loaded only when a visitor chooses a game view.
 ;(()=>{
  const doc=document.documentElement,byId=id=>document.getElementById(id)
  const offline=location.protocol==='file:'
@@ -389,7 +519,7 @@ contactForm.onsubmit=async e=>{
  function showPage(){
  const hash=location.hash
  const tour=/^#play-(0|1|11)-1$/.exec(hash)
- const playing=hash==='#play'||hash==='#comments'||!!tour||(!hash&&offline)
+ const playing=hash==='#daily'||hash==='#play'||hash==='#comments'||!!tour||(!hash&&offline)
  doc.classList.toggle('reading',!playing)
  if(!playing){
  if(running)window.pauseCity()
@@ -400,7 +530,9 @@ contactForm.onsubmit=async e=>{
  }
  window.scrollTo(0,0)
  if(!running){loading??=start();return}
+ if(tour)dailyRun.stop()
  window.resumeCity?.(tour?Number(tour[1]):null)
+ dailyRun.enter(hash)
  }
  byId('fieldContact').onclick=()=>byId('contactOpen').click()
  window.addEventListener('hashchange',showPage)

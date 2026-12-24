@@ -3878,7 +3878,7 @@ function effect(geo,color,p,size,d,v=V(),grow=0){
  if(geo===ring)o.rotation.x=-Math.PI/2
  effects.push({o,v,d,age:0,size,grow});return o
 }
-function score(){cityAudio();let p=Math.min(100,Math.floor((damage+.00001)*10000/buildings.length)/100);$('progress').value=p;$('b').textContent=p+'%';$('output').textContent=p===100?'City destroyed!　R to restart':''}
+function score(){cityAudio();if(damage>0)dailyRun.hit();let p=Math.min(100,Math.floor((damage+.00001)*10000/buildings.length)/100);$('progress').value=p;$('b').textContent=p+'%';$('output').textContent=p===100?'City destroyed!　R to restart':''}
 // Rectangles in a three-bay floor plan double as the fracture mask.
 // Standing seams and weathering on service rooms and mansard roofs.
 roofs.material.map=texture(256,256,c=>{
@@ -5462,7 +5462,7 @@ $('#breed').onchange=()=>{
  $('#breed').blur()
 }
 function manualAttack(kind){
- if(!drive||drive.action)return
+ if(!drive||drive.action||!dailyRun.accept(kind))return
  let d=drive,a=beast
  if(kind==="special"){a.cues.clear();a.pulseAt=0;a.old.delete("tusk1");a.old.delete("tusk-1")}
  if(kind==="fist")a.punches++;if(kind==="tail"){a.sweeps++;a.whipHit=false}
@@ -5493,7 +5493,7 @@ function pilot(dt){
  if(d.move){p.addScaledVector(velocity.normalize(),speed*dt);d.walk+=dt*speed*.053}
  if(d.move)p.clampScalar(-1020,1020)
  a.root.rotation.y=yaw+Math.PI
- if(!d.action){
+ if(!d.action&&!dailyRun.active){
  if(keys.KeyJ||held)manualAttack('fist')
  else if(keys.KeyK)manualAttack('tail')
  else if(keys.KeyH)manualAttack("special")
@@ -5505,8 +5505,9 @@ function pilot(dt){
  }
  for(let el of document.querySelectorAll('#moves button'))el.classList.toggle('active',el.dataset.action===d.action)
  d.offset=T.MathUtils.lerp(d.offset,d.action==="beam"?1:d.action?.38:0,1-Math.exp(-dt*10))
- let dist=d.distance+(a.type===18?370:a.type>=12?62:0)+75*d.offset;d.actual=dist
- cam.position.copy(p).addScaledVector(forward,-dist*Math.cos(pitch)).addScaledVector(right,dist*(.205+.205*d.offset))
+ const portrait=dailyRun.active?T.MathUtils.smoothstep(1-cam.aspect,0,.56):0
+ let dist=d.distance+(a.type===18?370:a.type>=12?62:0)+75*d.offset+810*portrait;d.actual=dist
+ cam.position.copy(p).addScaledVector(forward,-dist*Math.cos(pitch)).addScaledVector(right,dist*(.205+.205*d.offset)*(1-portrait))
  cam.position.y=(a.type===18?155:a.type===5||a.type===13||a.type===15?204:105)+dist*Math.sin(pitch)+Math.max(-65,elevation(p.x,p.z))*.6+shake*(rnd()-.5)
  cam.rotation.set(-pitch+.095,yaw,0,'YXZ')
  // Hold the aim ray on its original world point while pulling back for an attack.
@@ -6251,7 +6252,7 @@ cv.onpointerdown=e=>{
  lockPoint=null
  cv.setPointerCapture(e.pointerId)
  if(e.button!==0||rotateMode||(!drive&&e.shiftKey)){held=false;drag={id:e.pointerId,x:e.clientX,y:e.clientY};return}
- aim(e);if(!drive&&mode>=12){held=false;deploySupport();return}held=true;if(vehicle){vehicleShoot();return}if(drive){manualAttack("fist");return}let t=performance.now();if(t>=next)fire(t)
+ aim(e);if(!drive&&mode>=12){held=false;deploySupport();return}held=true;if(vehicle){vehicleShoot();return}if(drive){manualAttack(dailyRun.opening?"special":"fist");return}let t=performance.now();if(t>=next)fire(t)
 }
 cv.onpointercancel=cv.onpointerup=cv.onlostpointercapture=()=>{held=false;drag=null}
 cv.onwheel=e=>{if(vehicle){vehicle.zoom=T.MathUtils.clamp(vehicle.zoom+e.deltaY*.001,.6,2.8);return}if(drive)drive.distance=T.MathUtils.clamp(drive.distance+e.deltaY*.24,195,540);else alt=T.MathUtils.clamp(alt+e.deltaY*.2,78,magma?690:410)}
@@ -6309,7 +6310,12 @@ $('#commentsOpen').onclick=openComments
 $('#commentsClose').onclick=()=>commentsPanel.close()
 commentsPanel.onclose=()=>{clearInput();$('#commentsOpen').focus()}
 commentsPanel.onclick=e=>{if(e.target===commentsPanel&&e.clientX>commentsPanel.getBoundingClientRect().right)commentsPanel.close()}
-window.onkeydown=e=>{if(document.documentElement.classList.contains("reading")||book.open||contact.open||commentsPanel.open)return;unlock();if(e.repeat||e.ctrlKey||e.metaKey||e.altKey)return;keys[e.code]=1;if(vehicle){if(e.code==="Escape")disembark();if(e.code==="Space"){e.preventDefault();auxiliary()}if(e.code==="KeyR")reset();return}if(e.code==="KeyB"&&!e.repeat){enterBeast();return}if(drive){if(e.code==="Escape")leaveBeast();if(e.code==="KeyR")reset();if(e.code==="KeyF"){pitch=.4;drive.distance=365}if(!e.repeat&&["KeyJ","KeyK","KeyL","KeyU","KeyI","KeyO","KeyH"].includes(e.code))manualAttack(({KeyJ:"fist",KeyK:"tail",KeyL:"beam",KeyU:"slam",KeyI:"rush",KeyO:"jump",KeyH:"special"})[e.code]);return}if(e.code==="KeyM")select(11);if(e.code==="KeyX")select(10);if(/^[0-9]$/.test(e.key))select((+e.key+9)%10,true);if(e.code==='KeyR')reset();if(e.code==='KeyF'){home()}}
+window.onkeydown=e=>{if(document.documentElement.classList.contains("reading")||book.open||contact.open||commentsPanel.open)return;unlock();if(e.repeat||e.ctrlKey||e.metaKey||e.altKey)return;if(dailyRun.active){
+ if(document.getElementById('recap').open)return
+ if(e.code==='KeyR'){dailyRun.start();return}
+ if(e.code==='Escape'||e.code==='KeyB'){document.getElementById('exitDay').click();return}
+ }
+ keys[e.code]=1;if(vehicle){if(e.code==="Escape")disembark();if(e.code==="Space"){e.preventDefault();auxiliary()}if(e.code==="KeyR")reset();return}if(e.code==="KeyB"&&!e.repeat){enterBeast();return}if(drive){if(e.code==="Escape")leaveBeast();if(e.code==="KeyR")reset();if(e.code==="KeyF"){pitch=.4;drive.distance=365}if(!e.repeat&&["KeyJ","KeyK","KeyL","KeyU","KeyI","KeyO","KeyH"].includes(e.code))manualAttack(({KeyJ:"fist",KeyK:"tail",KeyL:"beam",KeyU:"slam",KeyI:"rush",KeyO:"jump",KeyH:"special"})[e.code]);return}if(e.code==="KeyM")select(11);if(e.code==="KeyX")select(10);if(/^[0-9]$/.test(e.key))select((+e.key+9)%10,true);if(e.code==='KeyR')reset();if(e.code==='KeyF'){home()}}
 window.addEventListener('keyup',e=>{delete keys[e.code]},true)
 for(let el of document.querySelectorAll('#pad button')){
  el.style.touchAction='none'
@@ -8671,13 +8677,14 @@ function stepSupport(dt){
  }
 }
 
-$('#reset').onclick=reset;city.onchange=()=>{city.blur();reset()};reset()
+$('#reset').onclick=()=>dailyRun.active?dailyRun.start():reset();city.onchange=()=>{city.blur();reset()};reset()
 function pressed(letter){let code='Key'+letter;return keys[code]||Number([...padKeys.values()].includes(code))}
 const axis=(a,b)=>pressed(a)-pressed(b)
 let prev=performance.now()
 function frame(t){
  if(document.documentElement.classList.contains("reading")){prev=t;requestAnimationFrame(frame);return}
  if(contact.open||commentsPanel.open){prev=t;requestAnimationFrame(frame);return}
+ if(document.getElementById('recap').open){prev=t;requestAnimationFrame(frame);return}
  if(book.open){prev=t;drawPreview(t);requestAnimationFrame(frame);return}
  if(magma)magma.material.uniforms.clock.value=t*.001
  if(portTours[cityId]){
@@ -8689,7 +8696,7 @@ function frame(t){
  tide.material.uniforms.clock.value=t*.001
  $("#activeCount").textContent=pack.length||blasts.length?"Monsters "+pack.length+" / 8　Nuclear blasts "+blasts.length+" / 10":""
  let dt=Math.min(.08,(t-prev)/1000);prev=t
- stepSupport(dt)
+ stepSupport(dt);dailyRun.step(dt)
  if(vehicle){vehicleFrame(dt);shake*=Math.exp(-8*dt)}else if(drive){pilot(dt);shake*=Math.exp(-8*dt)}else{
  let steer=axis('Q','E'),side=axis('D','A')
  yaw+=dt*steer*1.25
