@@ -4411,7 +4411,8 @@ const cityFires=(()=>{
  blast.add(v.x,v.top-w*.45+h*u*.65,v.z,w,w,s,1-u*u,u)
  }
  const x=b.x+.23*h*Math.sin(s*4),z=b.z+.21*h*Math.cos(s*3)
- if(heat)flames.add(x,y-h*.14,z,h*(2.55+.54*Math.cos(s)),h*(1.57+.49*Math.sin(s)+.22*Math.sin(s+8*t)+.12*Math.cos(s+14*t)),s,heat*(.84+.16*Math.sin(s+t*3)),0)
+ const flame=Math.min(1,(v.life*.55-v.age)/7)
+ if(flame>0)flames.add(x,y-h*.08,z,h*.62*(2.55+.54*Math.cos(s)),h*.55*(1.57+.49*Math.sin(s)+.22*Math.sin(s+8*t)+.12*Math.cos(s+14*t)),s,flame*.68*(.84+.16*Math.sin(s+t*3)),0)
  smoke.add(x+h*.51,y+h*.25,z,h*4.4,h*(4.6+1.24*Math.sin(s))*Math.min(1,.18+v.rise*.36),s,Math.min(1,(left+8)/12),heat)
  }
  for(let l of layers)l.flush()
