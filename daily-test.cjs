@@ -8,7 +8,7 @@ const {chromium}=require('playwright-core'),assert=require('node:assert/strict')
  p.on('pageerror',e=>{console.log(e.stack);errors.push(e.message)})
  await p.route('**/*',route=>{
  const u=new URL(route.request().url()),path=u.pathname.slice(1)||'index.html'
- return u.hostname==='site.test'&&/^(city-runtime.js|game.js|game-en.js|index.html|en.html|field-[a-z]+.jpg)$/.test(path)?route.fulfill({path}):route.abort()
+ return u.hostname==='site.test'&&/^(city-runtime.js|game.js|game-en.js|index.html|en.html|media-v1\/[a-z]+-\d+\.webp)$/.test(path)?route.fulfill({path}):route.abort()
  })
  for(let lang of ['','en.html']){
  await p.goto('https://site.test/'+lang)

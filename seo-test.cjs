@@ -25,6 +25,21 @@ const file=path=>require('url').pathToFileURL(require('path').resolve(path)).hre
  assert.deepEqual([...urls],Array.from(fs.readFileSync('sitemap.xml','utf8').matchAll(/<loc>(.*?)<\/loc>/g),m=>m[1]))
  const game=await browser.newPage()
  await game.route(/^https?:/,r=>r.abort())
+ for(const width of [375,850,1440]){
+ await game.setViewportSize({width,height:850})
+ for(const path of ['index.html','en.html','guide/index.html','guide-en/index.html']){
+ await game.goto(file(path)+'#home')
+ const sizes=await game.evaluate(async()=>{
+ const keyword=document.documentElement.lang==='ko'?'도시 파괴':'city destruction'
+ for(const text of [document.title,document.querySelector('meta[name=description]').content,Array.from(document.querySelectorAll('h1,h2'),n=>n.textContent).join(' ')])
+ if(!text.toLowerCase().includes(keyword))throw Error('Missing topic')
+ return Promise.all(Array.from(document.images,async img=>{
+ img.loading='eager';await img.decode()
+ const {width:w,height:h}=img.getBoundingClientRect()
+ if(!img.currentSrc.endsWith('.webp')||!w||Math.abs(w/h-16/9)>.01)throw Error(img.currentSrc+' '+w+'x'+h)
+ return img.currentSrc.split('-').pop()}))})
+ console.log(path,width,sizes.join(' '))
+ }}
  for(const dir of ['guide','guide-en']){
  for(const id of [0,11,1]){
  await game.goto(file(dir+'/index.html'))

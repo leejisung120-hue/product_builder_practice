@@ -12,9 +12,9 @@ html.reading body{display:block;overflow:auto;height:auto;user-select:text;backg
 #field .brand span,#field .tag,#field .routes a,#field section p a{color:var(--lime)}
 #field .brand span{font-size:24px;margin-right:6px;letter-spacing:1px}
 #field .lang{border:1px solid #49535f;border-radius:6px;padding:4px 11px}
-#field .hero{position:relative;isolation:isolate;background:#101b2a;min-height:clamp(455px,40vw,670px);display:flex;align-items:center;border-bottom:1px solid var(--line)}
+#field .hero{position:relative;isolation:isolate;overflow:hidden;background:#101b2a;min-height:clamp(455px,40vw,670px);display:flex;align-items:center;border-bottom:1px solid var(--line)}
 #field img{width:100%;height:auto;display:block}
-#field .hero img{position:absolute;inset:0 0 0 auto;height:100%;width:76%;object-fit:cover;object-position:50% 40%;z-index:-2}
+#field .hero img{position:absolute;inset:0 0 auto auto;width:76%;height:auto;top:50%;transform:translateY(-50%);z-index:-2}
 #field .hero:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#08111f 23%,#08111fbd 38%,#08111f00 61%),linear-gradient(0deg,#07101c77,transparent 48%);z-index:-1}
 #field .intro{padding:60px 0 60px 6%;width:min(49%,680px)}
 #field .tag,#field .stats{font:700 12px/1.6 ui-monospace,monospace;letter-spacing:1.6px}
@@ -43,12 +43,12 @@ html[lang=en] #field h1{font-size:clamp(42px,5.3vw,90px);font-style:italic}
 #field .end{padding:30px 0;justify-content:space-between;font-weight:700}
 #field #privacy p{font-size:15px}
 #guideLink{color:inherit;text-decoration:none;border:1px solid #8295b577;border-radius:7px;padding:6px 10px;font-size:13px;white-space:nowrap}
-@media(max-width:930px){#field .routes{grid-template-columns:1fr}#field article{display:grid;grid-template-columns:42% 58%}#field article img{height:100%;object-fit:cover}#guideLink{font-size:0;padding:5px 8px}#guideLink:before{content:"?";font-size:14px}header strong{display:none}}
+@media(max-width:930px){#field .routes{grid-template-columns:1fr}#field article{display:grid;grid-template-columns:42% 58%}#field article img{align-self:center}#guideLink{font-size:0;padding:5px 8px}#guideLink:before{content:"?";font-size:14px}header strong{display:none}}
 @media(max-width:740px){
 #field .bar{gap:12px;flex-wrap:wrap;padding:12px 5%}
 #field .links{order:3;width:100%;justify-content:space-between;gap:5px;font-size:13px}
 #field .hero{display:block;padding-top:52vw}
-#field .hero img{width:100%;height:60vw}
+#field .hero img{width:100%;height:auto;top:0;transform:none}
 #field .hero:before{background:linear-gradient(0deg,#101b2a calc(100% - 60vw),transparent calc(100% - 32vw))}
 #field .intro{width:100%;padding:0 5% 32px}
 #field .intro p{font-size:16px}

@@ -1,0 +1,14 @@
+/*
+  Strict-Transport-Security: max-age=31536000
+
+/media-v1/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/apple-touch-icon.png
+  Cache-Control: public, max-age=604800
+
+/favicon.ico
+  Cache-Control: public, max-age=604800
+
+/field-*.jpg
+  Cache-Control: public, max-age=2592000

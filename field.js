@@ -1,11 +1,12 @@
 // Static content is available before WebGL starts and to browsers without scripting.
+const {attrs,dir}=require('./web-images.cjs')
 module.exports=function field(en,names){
  const t=(ko,english)=>en?english:ko
  const base='https://product-builder-practice-5st.pages.dev/'
  const url=base+(en?'en':'')
  const lang=en?'index.html':'en.html'
  const title=t('도시 파괴 게임 DEMOLITION | 3D 괴수 소환과 병기 조종','DEMOLITION | 3D City Destruction Game with Monsters and Vehicles')
- const desc=t('27개 도시를 탐험하고 19종의 괴수와 13종의 병기를 직접 조종하는 3D 웹 게임. 서울, 대구, 뉴욕에서 시작하는 플레이 코스와 조작법을 확인하세요.','Explore 27 cities, control 19 creatures and pilot 13 vehicles in a 3D browser sandbox. Try guided routes in Seoul, Daegu and New York.')
+ const desc=t('3D 도시 파괴 게임 DEMOLITION에서 27개 도시를 탐험하고 괴수 19종과 병기 13종을 직접 조종하세요. 서울, 대구, 뉴욕에서 시작하는 플레이 코스와 조작법을 확인하세요.','Play DEMOLITION, a 3D city destruction game with 27 cities, 19 monsters and 13 vehicles. Try guided routes in Seoul, Daegu and New York.')
  const play=t('자유 플레이','Free play'),guide=t('플레이 가이드','Play guide'),cities=t('도시 탐험','City tours'),help=t('이용 안내','Help'),privacy=t('개인정보 안내','Privacy'),contact=t('문의하기','Contact')
  const head=`<title>${title}</title>
 <meta name="description" content="${desc}">
@@ -17,14 +18,14 @@ module.exports=function field(en,names){
 <meta name="twitter:card" content="summary_large_image">
 <meta name="google-adsense-account" content="ca-pub-8256053097457411">
 <link rel="canonical" href="${url}"><link rel="alternate" hreflang="ko" href="${base}"><link rel="alternate" hreflang="en" href="${base}en">
-<meta property="og:title" content="${title}"><meta property="og:description" content="${desc}"><meta property="og:image" content="${base}field-eclipse.jpg"><meta property="og:url" content="${url}">
-<script type="application/ld+json">${JSON.stringify({'@context':'https://schema.org','@type':'VideoGame',name:'DEMOLITION',description:desc,url,image:base+'field-eclipse.jpg',inLanguage:en?'en':'ko',gamePlatform:'Web browser',playMode:'https://schema.org/SinglePlayer'})}</script>`
+<meta property="og:title" content="${title}"><meta property="og:description" content="${desc}"><meta property="og:image" content="${base}${dir}/eclipse-1440.webp"><meta property="og:url" content="${url}">
+<script type="application/ld+json">${JSON.stringify({'@context':'https://schema.org','@type':'VideoGame',name:'DEMOLITION',description:desc,url,image:base+dir+'/eclipse-1440.webp',inLanguage:en?'en':'ko',gamePlatform:'Web browser',playMode:'https://schema.org/SinglePlayer'})}</script>`
  const key=(a,b)=>`<div><kbd>${a}</kbd><span>${b}</span></div>`
- const card=(id,view,img,name,caption,route)=>`<article><img width="1440" height="810" loading="lazy" src="field-${img}.jpg" alt="${caption}"><div><h3>${name}</h3><p>${route}</p><a href="#play-${id}-${view}">${t(''+name+'에서 시작','Play in '+name+'')} ↗</a></div></article>`
+ const card=(id,view,img,name,caption,route)=>`<article><img width="1440" height="810" loading="lazy" ${attrs(img,'card')} alt="${caption}"><div><h3>${name}</h3><p>${route}</p><a href="#play-${id}-${view}">${t(''+name+'에서 시작','Play in '+name+'')} ↗</a></div></article>`
  const qa=(q,a)=>`<details><summary>${q}</summary><p>${a}</p></details>`
  const html=`<div id="field">
  <div class="bar"><a href="#home" class="brand"><span>///</span> DEMOLITION</a><div class="links"><a href="#guide">${guide}</a><a href="#tours">${cities}</a><a href="#help">${help}</a><a href="#privacy">${privacy}</a></div><a href="${lang}#home" class="lang">${t('EN','한국어')}</a></div>
- <div class="hero" id="home"><img src="field-eclipse.jpg" fetchpriority="high" width="1440" height="810" alt="${t('서울 상공에서 검은 태양을 부르는 무극의 실제 플레이 장면','Mugeuk eclipses the sky above Seoul during gameplay')}">
+ <div class="hero" id="home"><img ${attrs('eclipse','hero')} fetchpriority="high" width="1440" height="810" alt="${t('서울 상공에서 검은 태양을 부르는 무극의 실제 플레이 장면','Mugeuk eclipses the sky above Seoul during gameplay')}">
  <div class="intro"><div class="tag">DEMOLITION　 /　 3D SANDBOX</div>
  <h1>${t('도시 파괴','DEMOLITION')}</h1>
  <p>${t('거대 드래곤 무극으로 검은 태양을 소환하세요. 단 세 번의 공격으로 도시를 얼마나 파괴할 수 있을까요?','Summon a black sun as Mugeuk, the giant dragon. How much of the city can you destroy in just three moves?')}</p>
@@ -33,7 +34,7 @@ module.exports=function field(en,names){
  <div class="fine">${t('설치·가입 없이 바로 플레이　·　매일 자정 도시 교체 (한국 시간)','No install or signup · New city at midnight KST')}</div></div>
  <div class="stats">${t('도시 27곳　 /　 괴수 19종　 /　 조종 병기 13종','27 CITIES　 /　 19 CREATURES　 /　 13 VEHICLES')}</div></div></div>
  <div class="wrap">
- <section id="guide"><div class="tag">01　 /　 FIELD MANUAL</div><h2>${t('첫 출격, 어느 쪽에 설까요?','Choose your side')}</h2>
+ <section id="guide"><div class="tag">01　 /　 FIELD MANUAL</div><h2>${t('도시 파괴 게임 조작법과 모드 선택','City destruction game controls and modes')}</h2>
  <p><a href="${en?'guide-en':'guide'}/index.html">${t('도시 파괴 조작법과 서울·대구·뉴욕 플레이 공략','Game controls and walkthroughs for Seoul, Daegu and New York')} ↗</a></p>
  <div class="columns"><div><h3>${t('자유 파괴에서 균열 관찰하기','Trace a fracture in Free mode')}</h3>
  <p>${t('처음에는 서울에서 우클릭으로 시점을 옆으로 돌려 고층 건물 두 동을 나란히 놓아 보세요. 한쪽은 꼭대기, 다른 쪽은 아래층을 폭탄으로 맞혀 보세요. 파편이 떨어지는 위치와 남은 층이 기울어지는 방향을 비교하면 충돌 지점에 따른 차이가 드러납니다.','In Seoul, drag with the right mouse button until two towers sit side by side. Drop a bomb near the top of one and near the base of the other. Watch where debris lands and which way the remaining floors tilt.')}</p>
