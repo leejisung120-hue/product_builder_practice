@@ -6238,6 +6238,7 @@ let lockPoint=null;let pitch=.43,drag=null,rotateMode=false
 $('#orbit').onclick=()=>{rotateMode=!rotateMode;$('#orbit').classList.toggle('active',rotateMode);$('#orbit').textContent=rotateMode?'공격으로 전환':'시점 회전';cv.style.cursor=rotateMode?'grab':'crosshair'}
 cv.oncontextmenu=e=>e.preventDefault()
 cv.onpointermove=e=>{
+ if(!vehicle&&!drive&&!e.buttons&&e.pointerType==='mouse'&&drag?.id===e.pointerId)drag=null
  if(vehicle&&drag&&drag.id===e.pointerId){
  vehicle.orbit-=(e.clientX-drag.x)*.006
  vehicle.tilt=T.MathUtils.clamp(vehicle.tilt+(e.clientY-drag.y)*.005,.14,1.4)
@@ -8701,12 +8702,17 @@ function frame(t){
  let steer=axis('Q','E'),side=axis('D','A')
  yaw+=dt*steer*1.25
  let back=V(Math.sin(yaw),0,Math.cos(yaw))
- if(!nova)pos.addScaledVector(back,axis('S','W')*dt*155);if(!nova)pos.addScaledVector(V(back.z,0,-back.x),side*dt*155)
+ const travel=axis('S','W')
+ if(!nova&&(travel||side)){
+ pos.addScaledVector(back,travel*dt*155)
+ pos.addScaledVector(V(back.z,0,-back.x),side*dt*155)
  pos.clampScalar(-1035,1035)
+ }
  cam.position.copy(pos).addScaledVector(back,alt*2.24*Math.cos(pitch));cam.position.y=18+alt*2.24*Math.sin(pitch)+shake*(rnd()-.5)
  cam.rotation.set(-pitch,yaw,0,'YXZ');sky.position.copy(cam.position)
  shake*=Math.exp(-8*dt)
- jet.position.set(0,-6.1+Math.sin(t*.002)*.14,-29);jet.rotation.set(.32,-pointer.x*.12,(steer-side)*.23-pointer.x*.09);jet.scale.setScalar(Math.min(1,cam.aspect*.85))
+ // The cursor aims the weapon independently of the default aircraft.
+ jet.position.set(0,-6.1,-29);jet.rotation.set(.32,0,(steer-side)*.23);jet.scale.setScalar(Math.min(1,cam.aspect*.85))
  if(cityId===0){cam.position.y+=37*alt/310;hanSky.position.copy(cam.position);jet.scale.multiplyScalar(.36);jet.position.y=-3.17
  if(+portViews.value){cam.position.y+=portLift;jet.position.x=-Math.min(10.6,cam.aspect*6.25);jet.position.y=-4.6;jet.scale.multiplyScalar(.73)}
  }
