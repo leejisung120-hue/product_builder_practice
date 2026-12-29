@@ -4220,6 +4220,7 @@ function toss(p,v,size,flat=false){
 }
 function detach(b,a,p,collapse){
  removeCell(b,a,true)
+ cityFires.hit(b,a.p,collapse)
  let v=a.p.clone().sub(p).normalize().multiplyScalar(collapse?3:12+rnd()*32)
  if(collapse){v.x+=b.lean.x*(2+a.l*1.2);v.z+=b.lean.z*(2+a.l*1.2);v.y=-5}
  else v.y+=10
@@ -4307,6 +4308,116 @@ const smokeMap=texture(128,128,c=>{
  let g=c.createRadialGradient(x,y,0,x,y,8+rnd()*14)
  g.addColorStop(0,'rgba(255,255,255,.39)');g.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=g;c.fillRect(x-23,y-23,46,46)
  }})
+// One shared batch per layer, independent of the debris and weapon particle budgets.
+const cityFires=(()=>{
+ const sites=new Map(),limit=220,clock={value:0}
+ let seed=43
+ const random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
+ const bytes=Uint8Array.from({length:128*128*4},()=>random()*256)
+ const grain=new T.DataTexture(bytes,128,128)
+ grain.wrapS=grain.wrapT=T.RepeatWrapping
+ grain.minFilter=grain.magFilter=T.LinearFilter;grain.needsUpdate=true
+ function layer(order,body){
+ const g=new T.InstancedBufferGeometry(),quad=new T.PlaneGeometry(1,1)
+ g.setIndex(quad.index);g.setAttribute('position',quad.attributes.position);g.setAttribute('uv',quad.attributes.uv)
+ const attr=name=>{
+ const a=new T.InstancedBufferAttribute(new Float32Array(limit*4),4).setUsage(T.DynamicDrawUsage)
+ g.setAttribute(name,a);return a}
+ const anchor=attr('anchor'),data=attr('fireParams')
+ const m=new T.ShaderMaterial({transparent:true,depthWrite:false,blending:order===1?T.NormalBlending:T.AdditiveBlending,
+ uniforms:{grain:{value:grain},t:clock},
+ vertexShader:`
+ attribute vec4 anchor,fireParams;
+ varying vec2 st; varying vec3 f;
+ void main(){
+ st=uv;f=fireParams.yzw;
+ vec4 p=modelViewMatrix*vec4(anchor.xyz,1.);
+ p.xy+=vec2(position.x*anchor.w,uv.y*fireParams.x);
+ gl_Position=projectionMatrix*p;
+ }`,
+ fragmentShader:`
+ uniform sampler2D grain;
+ uniform float t;
+ varying vec2 st; varying vec3 f;
+ float noiseAt(vec2 p){return texture2D(grain,p/128.).r;}
+ float cloud(vec2 p){return .52*noiseAt(p)+.28*noiseAt(2.1*p+3.)+.14*noiseAt(4.3*p)+.06*noiseAt(9.*p);}
+ void main(){
+ float x=st.x*2.-1.,y=st.y,s=f.x,a=f.y,u=f.z;
+ `+body+'}'})
+ const o=new T.Mesh(g,m);o.frustumCulled=false;o.renderOrder=order;scene.add(o);g.instanceCount=0
+ return {g,add(x,y,z,w,h,s,a,u){
+ let i=g.instanceCount++;anchor.setXYZW(i,x,y,z,w);data.setXYZW(i,h,s,a,u)
+ },flush(){o.visible=g.instanceCount>0;if(o.visible)anchor.needsUpdate=data.needsUpdate=true}}
+ }
+ const smoke=layer(1,`
+ x+=.23-.63*y*y+.09*sin(t*1.4+s+6.*y)*y;
+ float n=cloud(vec2(x*5.+s,8.*y-t*1.65));
+ float d=1.-abs(x)/(.12+.56*y)+1.7*(n-.52);
+ float opacity=smoothstep(.01,.65,d)*smoothstep(0.,.14,y)*(1.-smoothstep(.37,1.,y));
+ vec3 c=mix(vec3(.055,.048,.055),vec3(.42,.39,.39),n*n+.25*y);
+ c+=vec3(.66,.16,.025)*exp(-10.*y)*u;
+ gl_FragColor=vec4(c,a*opacity*.86);
+ `)
+ const flames=layer(2,`
+ x+=.095*sin(y*6.-t*5.+s)*y-.16*y*y;
+ float n=cloud(vec2(x*6.+s,y*3.4-t*6.));
+ float d=.88-abs(x)*1.26-y+1.34*(n-.5);
+ float burn=smoothstep(.0,.19,d);
+ vec3 c=mix(vec3(1.,.105,.006),vec3(1.,.86,.24),smoothstep(.13,.64,d))*burn;
+ c+=vec3(.78,.13,.014)*max(0.,1.-length(vec2(x,y)))*.59;
+ vec2 q=vec2(x*19.+s,y*15.-t*8.);
+ c+=vec3(1.,.49,.08)*step(.944,noiseAt(floor(q)+.5))*(1.-smoothstep(.02,.23,length(fract(q)-.5)));
+ gl_FragColor=vec4(c,a*smoothstep(0.,.055+.18*abs(x)+.08*n,y)*(1.-smoothstep(.73,1.,y))*(1.-smoothstep(.68,1.,abs(x))));
+ `)
+ const blast=layer(3,`
+ vec2 p=vec2(x,y*2.-1.);
+ float r=length(p),n=cloud(p*4.+s-u*2.);
+ float fire=1.-smoothstep(.42,.72,r+.63*(.5-n)+u*.26);
+ float ring=1.-smoothstep(.0,.033,abs(r-.86));
+ float sparks=step(.77,noiseAt(vec2(floor(atan(p.y,p.x)*18.)+.5,s)))*smoothstep(.35,.58,r);
+ vec3 c=vec3(1.,.37,.06)*(fire*(1.+n)+.42*ring+.85*sparks+.56*(1.-r));
+ c+=vec3(1.,.89,.55)*fire*(1.-smoothstep(.05,.64,u))*2.;
+ gl_FragColor=vec4(c,a*(1.-smoothstep(.89,1.,r)));
+ `)
+ const layers=[smoke,flames,blast]
+ function hit(b,p,collapse){
+ if(erased)return
+ let v=sites.get(b)
+ if(!v){
+ if(sites.size>=limit)sites.delete(sites.keys().next().value)
+ v={age:0,rise:0,life:31+random()*21,s:random()*110,count:0,burst:2,top:0,
+ size:Math.min(35,8+Math.sqrt(b.w*b.d)*.62+b.h*.05),collapsed:false}
+ sites.set(b,v)
+ }
+ v.age=0;v.count++
+ if(v.count===1||collapse&&!v.collapsed||v.burst>4){
+ v.burst=0;v.top=p.y;v.x=p.x;v.z=p.z
+ }
+ if(collapse)v.collapsed=true
+ }
+ function step(dt){
+ clock.value=(clock.value+dt)%4096
+ for(let l of layers)l.g.instanceCount=0
+ if(erased)sites.clear()
+ for(let [b,v] of sites){
+ v.age+=dt;v.burst+=dt;v.rise+=dt
+ const left=v.life-v.age
+ if(left<=-8){sites.delete(b);continue}
+ const y=elevation(b.x,b.z),s=v.s,u=v.burst/.98
+ const h=v.size*(.56+.44*Math.min(1,v.count/9)),heat=Math.min(1,Math.max(0,left/9))
+ const t=clock.value
+ if(u<1){
+ let w=h*(.55+2.45*Math.sqrt(u))
+ blast.add(v.x,v.top-w*.45+h*u*.65,v.z,w,w,s,1-u*u,u)
+ }
+ const x=b.x+.23*h*Math.sin(s*4),z=b.z+.21*h*Math.cos(s*3)
+ if(heat)flames.add(x,y-h*.14,z,h*(2.55+.54*Math.cos(s)),h*(1.57+.49*Math.sin(s)+.22*Math.sin(s+8*t)+.12*Math.cos(s+14*t)),s,heat*(.84+.16*Math.sin(s+t*3)),0)
+ smoke.add(x+h*.51,y+h*.25,z,h*4.4,h*(4.6+1.24*Math.sin(s))*Math.min(1,.18+v.rise*.36),s,Math.min(1,(left+8)/12),heat)
+ }
+ for(let l of layers)l.flush()
+ }
+ return {hit,step,clear(){sites.clear();step(0)},get count(){return sites.size}}
+})()
 let fumes=[]
 function puff(p,size,d,fire){
  if(fumes.length>260){let old=fumes.shift();dispose(old.o)}
@@ -4315,6 +4426,7 @@ function puff(p,size,d,fire){
  fumes.push({o,size,d,fire,age:0,v:V(rnd()*10-1,fire?13:6+rnd()*12,rnd()*8-4)})
 }
 function atmosphere(dt){
+ cityFires.step(dt)
  fumes=fumes.filter(a=>{
  let {o,size,d,fire}=a,u=(a.age+=dt)/d
  if(u>=1){dispose(o);return false}
@@ -6327,6 +6439,7 @@ function home(){
  if(cityId===11){daeguViews.value=0;daeguViews.onchange()}else portView(0)
 }
 function reset(){
+ cityFires.clear()
  disembark();clearInput()
  stopNova()
  clearMoon();if(mode>=10)select(0)
@@ -6408,6 +6521,7 @@ function affectArea(a,q,r,k,ult=false){
 }
 function finishVolume(v,at){
  let {b,members,k,cut,origin}=v
+ if(k!==2&&members.length)cityFires.hit(b,at,true)
  for(let {c} of members)if(c.live)removeCell(b,c)
  b.casting=false
  if(k===0){
