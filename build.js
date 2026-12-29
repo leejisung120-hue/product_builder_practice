@@ -31,3 +31,4 @@ function buildPage(en){
 fs.writeFileSync('city-runtime.js',runtime)
 buildPage(false)
 buildPage(true)
+require('./guide-build')(ui)

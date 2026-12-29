@@ -1,0 +1,36 @@
+const {chromium}=require('playwright-core'),assert=require('node:assert/strict'),fs=require('fs')
+const file=path=>require('url').pathToFileURL(require('path').resolve(path)).href
+;(async()=>{
+ const browser=await chromium.launch({channel:'msedge',headless:true,args:['--enable-unsafe-swiftshader']})
+ try{
+ const p=await browser.newPage({javaScriptEnabled:false,viewport:{width:360,height:800}})
+ const urls=new Set(),titles=new Set(),descriptions=new Set(),alts=[]
+ for(const path of ['index.html','en.html','guide/index.html','guide-en/index.html']){
+ await p.goto(file(path))
+ const data=await p.evaluate(()=>{
+ const one=s=>document.querySelector(s)
+ return [one('link[rel=canonical]').href,document.title,one('meta[name=description]').content,
+ JSON.parse(one('script[type="application/ld+json"]').textContent).url,
+ [...document.querySelectorAll('link[hreflang]')].map(a=>a.href),document.documentElement.scrollWidth<=innerWidth,
+ [...document.images].every(i=>i.alt),one('meta[name=robots]').content]})
+ const [url,title,desc,schema,refs,fits,images,robots]=data
+ console.log(path,data.slice(5))
+ assert.equal(schema,url);assert.equal(refs.length,3);alts.push(...refs)
+ assert(fits&&images&&!robots.includes('noindex'));assert(await p.isVisible('h1'))
+ assert.equal(await p.locator('h1').count(),1)
+ urls.add(url);titles.add(title);descriptions.add(desc)
+ }
+ assert(alts.every(u=>urls.has(u)))
+ assert.equal(titles.size,4);assert.equal(descriptions.size,4)
+ assert.deepEqual([...urls],Array.from(fs.readFileSync('sitemap.xml','utf8').matchAll(/<loc>(.*?)<\/loc>/g),m=>m[1]))
+ const game=await browser.newPage()
+ await game.route(/^https?:/,r=>r.abort())
+ for(const dir of ['guide','guide-en']){
+ for(const id of [0,11,1]){
+ await game.goto(file(dir+'/index.html'))
+ await game.click('a[href$="#play-'+id+'-1"]')
+ await game.waitForFunction(n=>window.resumeCity&&cityId===n,id,{timeout:12000})
+ console.log(dir,id)
+ }}
+ }finally{await browser.close()}
+})()
