@@ -6,7 +6,7 @@ module.exports=function field(en,names){
  const url=base+(en?'en':'')
  const lang=en?'index.html':'en.html'
  const title=t('도시 파괴 게임 DEMOLITION | 3D 괴수 소환과 병기 조종','DEMOLITION | 3D City Destruction Game with Monsters and Vehicles')
- const desc=t('3D 도시 파괴 게임 DEMOLITION에서 28개 도시를 탐험하고 괴수 19종과 병기 13종을 직접 조종하세요. 서울, 대구, 뉴욕에서 시작하는 플레이 코스와 조작법을 확인하세요.','Play DEMOLITION, a 3D city destruction game with 28 cities, 19 monsters and 13 vehicles. Try guided routes in Seoul, Daegu and New York.')
+ const desc=t('3D 도시 파괴 게임 DEMOLITION에서 28개 도시를 탐험하고 괴수 19종과 병기 14종을 직접 조종하세요. 서울, 대구, 뉴욕에서 시작하는 플레이 코스와 조작법을 확인하세요.','Play DEMOLITION, a 3D city destruction game with 28 cities, 19 monsters and 14 vehicles. Try guided routes in Seoul, Daegu and New York.')
  const play=t('자유 플레이','Free play'),guide=t('플레이 가이드','Play guide'),cities=t('도시 탐험','City tours'),help=t('이용 안내','Help'),privacy=t('개인정보 안내','Privacy'),contact=t('문의하기','Contact')
  const head=`<title>${title}</title>
 <meta name="description" content="${desc}">
@@ -36,7 +36,7 @@ module.exports=function field(en,names){
  <div class="dailyBox"><div class="today"><span>${t('오늘의 도전','Daily challenge')} · <span id="todayCity" data-names='${JSON.stringify(names)}'></span></span><span id="todayBest"></span></div>
  <div class="actions"><a id="dailyLink" href="#daily">${t('무극으로 도전','Play as Mugeuk')} ↗</a><a class="go" href="#play">▶ ${play}</a></div>
  <div class="fine">${t('설치·가입 없이 바로 플레이　·　매일 자정 도시 교체 (한국 시간)','No install or signup · New city at midnight KST')}</div></div>
- <div class="stats">${t('도시 28곳　 /　 괴수 19종　 /　 조종 병기 13종','28 CITIES　 /　 19 CREATURES　 /　 13 VEHICLES')}</div></div></div>
+ <div class="stats">${t('도시 28곳　 /　 괴수 19종　 /　 조종 병기 14종','28 CITIES　 /　 19 CREATURES　 /　 14 VEHICLES')}</div></div></div>
  <div class="wrap">
  <section id="guide"><div class="tag">01　 /　 FIELD MANUAL</div><h2>${t('도시 파괴 게임 조작법과 모드 선택','City destruction game controls and modes')}</h2>
  <p>${t('DEMOLITION은 설치나 회원가입 없이 브라우저에서 혼자 즐기는 3D 도시 파괴 게임입니다. 건물이 무너지는 과정을 관찰하거나, 괴수와 방어군 중 한쪽을 직접 조종할 수 있습니다.','DEMOLITION is a single-player 3D city destruction game that runs in a browser without a download or account. Watch structures collapse or take control of a monster or a defending vehicle.')}</p>

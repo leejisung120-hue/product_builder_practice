@@ -3679,6 +3679,29 @@ function equipment(kind){
  for(let x of [-1,1])pipe(x,15,0,.35,7,metal,1)
  for(let z=10;z<28;z+=4)pipe(0,5,z,1.45,.85,gray,1)
  }
+ if(kind==='b2'){
+ // Folded wing panels share a shallow central ridge and a sawtooth trailing edge.
+ const sections=[[0,17,-9,3.3],[4,14,-13,2.9],[9,10,-8,2],[15,5,-14,1.45],[21,0,-9,1],[39,-14,-18,.24]]
+ for(let s of [-1,1]){
+ const section=([x,front,rear,h])=>[[s*x,0,front],[s*x,h,front*.58+rear*.42],[s*x,0,rear],[s*x,-h*.6,front*.58+rear*.42]]
+ for(let i=1;i<sections.length;i++){
+ const a=section(sections[i-1]),b=section(sections[i])
+ for(let j=0;j<4;j++){
+ let k=(j+1)%4,geo=new T.BufferGeometry()
+ geo.setAttribute('position',new T.Float32BufferAttribute([...a[j],...a[k],...b[k],...b[j]],3))
+ geo.setIndex(s>0?[0,2,1,0,3,2]:[0,1,2,0,2,3]);geo.computeVertexNormals()
+ add(geo,j>1?0x222835:[0x485262,0x37404e,0x414a58][(i+j)%3],0,0,0)
+ }}
+ round(s*6.6,1.8,1,2.7,1.38,8.5,0x394352)
+ round(s*6.6,2.55,6,2,.65,2.7,0x101824)
+ slab(s*6.6,1.58,-7.1,4.8,.44,4,0x171b21)
+ for(let n=-2;n<=2;n++)slab(s*6.6+n*.74,1.85,-7,.14,.12,3.5,0x68727e)
+ round(s*38.5,.18,-15.5,.5,.24,.58,s>0?0xf94733:0x56ffa5)
+ round(s*1.05,3.02,10,1.12,.72,2.1,0x203e56).rotation.y=-s*.24
+ }
+ round(0,2.35,7.1,3.15,1.28,6.7,0x424b57)
+ slab(0,3.61,9,.16,.1,3.5,0x76818f)
+ }
  if(kind==='bomber'||kind==='strike'){
  let heavy=kind==='bomber',n=heavy?30:16
  round(0,0,0,heavy?3:2,heavy?3:2,n,gray)
@@ -4882,15 +4905,15 @@ const haloMap=texture(256,256,c=>{
  c.fillStyle=g;c.fillRect(0,0,256,256)})
 let halo=new T.Sprite(new T.SpriteMaterial({map:haloMap,blending:T.AdditiveBlending,depthWrite:false}))
 scene.add(halo);halo.visible=false;halo.renderOrder=4
-function inferno(p,t,plasma,halo){
+function inferno(p,t,plasma,halo,scale=1){
  plasma.visible=halo.visible=t<3
  if(t>3)return
- let r=104*(1-Math.exp(-t*3.7)),lift=20+42*t
+ let r=104*(1-Math.exp(-t*3.7))*scale,lift=(20+42*t)*scale
  plasma.position.set(p.x,p.y+lift,p.z)
  plasma.scale.set(r,r*(.96-.12*t),r)
  plasma.material.uniforms.age.value=t
  halo.position.copy(plasma.position);halo.scale.setScalar(r*4.2);halo.material.opacity=.53*Math.max(0,1-t/2.6)
- flash.position.copy(plasma.position);flash.intensity=720000*Math.exp(-1.64*t)
+ flash.position.copy(plasma.position);flash.intensity=720000*Math.exp(-1.64*t)*scale*scale
 }
 let storm=null,orbital=null
 function rayFX(a,b,width,color,duration){
@@ -6199,7 +6222,7 @@ function endBlast(b){
  for(let a of b.cloud)dispose(a.o)
  dispose(b.plasma);dispose(b.halo)
 }
-function detonate(point){
+function detonate(point,scale=1){
  if(blasts.length>=10)endBlast(blasts.shift())
  let p=point.clone();p.y=Math.max(elevation(p.x,p.z),Math.min(35,p.y))
  let cloud=[]
@@ -6208,22 +6231,23 @@ function detonate(point){
  let y=cap?165+rnd()*36-r*.31:base?rnd()*12:rnd()*159
  let o=new T.Sprite(new T.SpriteMaterial({map:smokeMap,transparent:true,depthWrite:false,rotation:rnd()*6}))
  scene.add(o);o.position.copy(p)
- cloud.push({o,a,r,y,cap,base,size:(cap?51:base?60:33)*(rnd()*.65+.74),tone:rnd()})
+ cloud.push({o,a,r:r*scale,y:y*scale,cap,base,size:(cap?51:base?60:33)*(rnd()*.65+.74)*scale,tone:rnd()})
  }
  let fireball=mesh(plasma.geometry,plasma.material.clone()),glow=new T.Sprite(halo.material.clone())
  scene.add(glow);fireball.renderOrder=3;glow.renderOrder=4
- blasts.push({p,cloud,age:0,plasma:fireball,halo:glow})
- for(let i=0;i<22;i++)puff(p.clone().add(V(rnd()*60-30,rnd()*60,rnd()*60-30)),46,.8+rnd()*.56,true);shake=7;flash.position.copy(p);flash.position.y+=32;flash.intensity=460000
+ blasts.push({p,cloud,scale,age:0,plasma:fireball,halo:glow})
+ for(let i=0;i<22;i++)puff(p.clone().addScaledVector(V(rnd()*60-30,rnd()*60,rnd()*60-30),scale),46*scale,.8+rnd()*.56,true)
+ shake=7*scale;flash.position.copy(p);flash.position.y+=32*scale;flash.intensity=460000*scale*scale
  play(190,29,2.8,.68,'triangle');play(3200,70,2,.86,'noise')
- hurtMonsters(p,6,225);fracture(p,6,225)
- effect(ring,0xffe8bb,V(p.x,p.y+4,p.z),1,2,V(),236)
- effect(ring,0xffbd67,V(p.x,p.y+6,p.z),1,2.25,V(),244)
+ hurtMonsters(p,6,225*scale);fracture(p,6,225*scale)
+ effect(ring,0xffe8bb,V(p.x,p.y+4,p.z),1,2,V(),236*scale)
+ effect(ring,0xffbd67,V(p.x,p.y+6,p.z),1,2.25,V(),244*scale)
 }
 function mushroom(dt){
  flare.style.opacity=0
  for(let i=0;i<blasts.length;i++){let blast=blasts[i]
  let {p,cloud}=blast,t=blast.age+=dt,rise=1-Math.exp(-t*.88)
- inferno(p,t,blast.plasma,blast.halo);flare.style.opacity=Math.max(+flare.style.opacity,.55*Math.exp(-6*t))
+ inferno(p,t,blast.plasma,blast.halo,blast.scale);flare.style.opacity=Math.max(+flare.style.opacity,.55*blast.scale*Math.exp(-6*t))
  for(let a of cloud){
  let {o,cap,base,tone}=a
  let r=a.r*(base?Math.min(1,t*.55):rise),angle=a.a+t*(base?.01:.044)
@@ -8809,7 +8833,7 @@ $('#applyEntry').onclick=()=>{
 let vehicle=null
 const helm=document.createElement('select'),consoleBar=document.createElement('div')
 helm.id='helm';helm.setAttribute('aria-label','병기 직접 조종')
-for(let [value,label] of Object.entries({'':'병기 직접 조종',carrier:'항공모함',battleship:'전함',sub:'잠수함',bomber:'대형 폭격기',strike:'지상공격기',flak:'자주대공포',tank:'전차',howitzer:'자주포',rocket:'다연장 로켓포',heli:'공격헬기',jet:'전투기',drone:'무인 공격기',ship:'군함'}))helm.add(new Option(label,value))
+for(let [value,label] of Object.entries({'':'병기 직접 조종',carrier:'항공모함',battleship:'전함',sub:'잠수함',bomber:'대형 폭격기',b2:'B-2 스피릿',strike:'지상공격기',flak:'자주대공포',tank:'전차',howitzer:'자주포',rocket:'다연장 로켓포',heli:'공격헬기',jet:'전투기',drone:'무인 공격기',ship:'군함'}))helm.add(new Option(label,value))
 $('#orbit').before(helm)
 consoleBar.id='cockpit'
 consoleBar.innerHTML='<div><strong></strong><span></span></div><button id="aux"></button><button id="salvo"></button><button id="disembark">Esc · 조종 종료</button>'
@@ -8831,7 +8855,7 @@ function helmLabels(){
  let v=vehicle,k=v.key
  aux.hidden=!['carrier','sub','ship','heli','jet'].includes(k)
  aux.textContent='Space · '+(['ship','heli','jet'].includes(k)?(v.altFire?'미사일 전환':k==='ship'?'함포 전환':'기관포 전환'):k==='sub'?(v.dive?'부상':'잠수'):v.flying?'모함 복귀':'함재기 출격')
- v.label=v.altFire?(k==='ship'?'함포 사격':'기관포 연사'):v.flying?'미사일 발사':({tank:'주포 발사',howitzer:'곡사 포격',rocket:'로켓 일제 사격',jet:'미사일 발사',heli:'미사일 발사',drone:'유도탄 발사',ship:'미사일 발사',carrier:'함재기 출격',sub:'미사일 발사',battleship:'함포 일제 사격',flak:'대공포 연사',strike:'로켓 발사',bomber:'폭탄 투하'})[k]
+ v.label=v.altFire?(k==='ship'?'함포 사격':'기관포 연사'):v.flying?'미사일 발사':({tank:'주포 발사',howitzer:'곡사 포격',rocket:'로켓 일제 사격',jet:'미사일 발사',heli:'미사일 발사',drone:'유도탄 발사',ship:'미사일 발사',carrier:'함재기 출격',sub:'미사일 발사',battleship:'함포 일제 사격',flak:'대공포 연사',strike:'로켓 발사',bomber:'폭탄 투하',b2:'전술핵 투하'})[k]
  salvoButton.textContent=v.label
  consoleBar.querySelector('strong').textContent=v.flying?'함재기':helm.selectedOptions[0].text
 }
@@ -8843,7 +8867,7 @@ function board(k){
  leaveBeast();clearInput()
  if(rotateMode)$('#orbit').click()
  helm.value=k
- let unit=equipment(k),sea=['carrier','battleship','sub','ship'].includes(k),air=['strike','bomber','heli','jet','drone'].includes(k)
+ let unit=equipment(k),sea=['carrier','battleship','sub','ship'].includes(k),air=['strike','bomber','b2','heli','jet','drone'].includes(k)
  scene.add(unit)
  let v=vehicle={key:k,unit,sea,air,fov:cam.fov,angle:Math.PI,orbit:0,tilt:.48,zoom:1,speed:0,cd:0,fire:[],elapsed:0,depth:0}
  if(sea){
@@ -8859,7 +8883,7 @@ function board(k){
  for(let j=-50;j<=190;j+=10){let w=waterDistance(cityId,p.x+j*Math.sin(a),p.z+j*Math.cos(a));if(w<3)break;run+=Math.min(45,w)}
  if(run>bestRun){v.angle=a;bestRun=run}
  }
- }else if(air)unit.position.set(pos.x,k==='bomber'?350:245,Math.min(900,pos.z+335))
+ }else if(air)unit.position.set(pos.x,k==='bomber'||k==='b2'?350:245,Math.min(900,pos.z+335))
  else{
  let lanes=new Map()
  for(let l of traffic){
@@ -8895,6 +8919,7 @@ function board(k){
  }
  v.zoom=.66
  }
+ if(k==='b2'){v.tilt=.96;v.zoom=.93}
  if(k==='ship')v.zoom=.73
  if(k==='jet'||k==='strike')v.zoom=.63
  if(k==='carrier'||k==='battleship')v.tilt=.59
@@ -8932,13 +8957,15 @@ function vehicleShoot(){
  let k=v.flying?'jet':v.key,obj=v.flying?v.fighter:v.unit
  let end=target()||obj.position.clone().addScaledVector(obj.getWorldDirection(V()),330).setY(0)
  if(v.altFire)k=k==='ship'?'navalGun':'cannon'
- let [count,delay,cool]=({tank:[1,0,1.04],howitzer:[1,0,1.78],rocket:[10,.09,3.2],heli:[4,.16,1.7],ship:[2,.24,2.1],drone:[1,0,.87],navalGun:[2,.21,1.06],cannon:[7,.065,.48],battleship:[3,.14,1.85],sub:[1,0,1.6],jet:[2,.13,.91],strike:[4,.11,1.26],flak:[5,.075,.47],bomber:[6,.14,2.65]})[k]
- let missile=['jet','sub','strike','heli','ship','drone','rocket'].includes(k),bomb=k==='bomber',gun=k==='flak'||k==='cannon'
+ let [count,delay,cool]=({tank:[1,0,1.04],howitzer:[1,0,1.78],rocket:[10,.09,3.2],heli:[4,.16,1.7],ship:[2,.24,2.1],drone:[1,0,.87],navalGun:[2,.21,1.06],cannon:[7,.065,.48],battleship:[3,.14,1.85],sub:[1,0,1.6],jet:[2,.13,.91],strike:[4,.11,1.26],flak:[5,.075,.47],bomber:[6,.14,2.65],b2:[1,0,9]})[k]
+ let missile=['jet','sub','strike','heli','ship','drone','rocket'].includes(k),bomb=k==='bomber'||k==='b2',gun=k==='flak'||k==='cannon'
  v.cd=cool
  for(let i=0;i<count;i++){
  let q=end.clone(),s=i%2?1:-1
- let muzzle={tank:V(0,5.2,18),howitzer:V(0,13,15),rocket:V((i%5-2)*1.62,10,2),heli:V(9*s,-1,3),ship:V(s*4,14,-10),drone:V(4*s,-1,3),navalGun:V(0,9,37),cannon:V(s*2,-1,9)}[k]
- if(bomb){
+ let muzzle={b2:V(0,-3,0),tank:V(0,5.2,18),howitzer:V(0,13,15),rocket:V((i%5-2)*1.62,10,2),heli:V(9*s,-1,3),ship:V(s*4,14,-10),drone:V(4*s,-1,3),navalGun:V(0,9,37),cannon:V(s*2,-1,9)}[k]
+ if(k==='b2'){
+ q.x=T.MathUtils.clamp(q.x,-1020,1020);q.z=T.MathUtils.clamp(q.z,-1020,1020)
+ }else if(bomb){
  let d=obj.getWorldDirection(V()).setY(0).normalize(),delta=end.clone().sub(obj.position).setY(0)
  q.copy(obj.position).addScaledVector(d,T.MathUtils.clamp(delta.dot(d),40,255)+i*26)
  q.y=Math.max(0,elevation(q.x,q.z))
@@ -8969,7 +8996,9 @@ function vehicleRounds(v,dt){
  if(r.k==='sub'&&!r.surfaced&&p.y>0){r.surfaced=true;effect(ring,0xa3ebff,p,3,.65,V(),18);puff(p,8,.45,false)}
  if(r.missile&&p.y>0)puff(p,2,.46,false)
  if(t<1)return true
- r.g.visible=false;impact(r.q,r.gun?2:r.k==='rocket'?4:r.missile||r.k==='howitzer'?1:0,r.victim)
+ r.g.visible=false
+ if(r.k==='b2'){detonate(r.q,.58);return false}
+ impact(r.q,r.gun?2:r.k==='rocket'?4:r.missile||r.k==='howitzer'?1:0,r.victim)
  return false
  })
 }
@@ -8978,8 +9007,9 @@ function vehicleFrame(dt){
  let turn=axis('A','D'),thrust=axis('W','S')
  v.velocity.copy(p)
  v.elapsed+=dt;v.cd=Math.max(0,v.cd-dt)
+ if(v.key==='b2'&&!thrust)v.speed=0
  v.angle+=turn*dt*(v.sea&&!air?.78:1.46)
- if(air&&Math.max(Math.abs(p.x),Math.abs(p.z))>900){
+ if(air&&v.key!=='b2'&&Math.max(Math.abs(p.x),Math.abs(p.z))>900){
  let toCenter=Math.atan2(-p.x,-p.z)-v.angle
  v.angle+=T.MathUtils.clamp(Math.atan2(Math.sin(toCenter),Math.cos(toCenter)),-dt*2.9,dt*2.9)
  }
@@ -8987,8 +9017,8 @@ function vehicleFrame(dt){
  if(v.key==='heli')v.rotor.rotation.y+=dt*33
  else v.rotor.rotation.z+=dt*46
  }
- let top=air?({heli:92,drone:118,bomber:139,jet:215}[v.key]||183):v.sea?53:v.key==='howitzer'?45:68
- v.speed=T.MathUtils.damp(v.speed,top*(air&&v.key!=='heli'?.67+.33*thrust:thrust),3,dt)
+ let top=air?({heli:92,drone:118,b2:130,bomber:139,jet:215}[v.key]||183):v.sea?53:v.key==='howitzer'?45:68
+ v.speed=T.MathUtils.damp(v.speed,top*(air&&v.key!=='heli'&&v.key!=='b2'?.67+.33*thrust:thrust),3,dt)
  let d=V(Math.sin(v.angle),0,Math.cos(v.angle)),q=p.clone().addScaledVector(d,v.speed*dt)
  if(air){
  if(Math.max(Math.abs(q.x),Math.abs(q.z))>1050){
