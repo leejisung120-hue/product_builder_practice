@@ -16,7 +16,15 @@ const {chromium}=require('playwright-core'),assert=require('node:assert/strict')
  const initial=await pos()
  await page.screenshot({path:'b2-'+f+'.jpg'})
  assert.deepEqual(await pos(),initial)
- await page.click('#salvo')
+ await page.keyboard.press('v')
+ assert(await page.evaluate(()=>vehicle.down))
+ await page.mouse.move(100,240)
+ assert(await page.evaluate(()=>{
+ vehicleShoot();vehicleRounds(vehicle,.02)
+ const r=vehicle.fire[0]
+ return r.q.x===vehicle.unit.position.x&&r.q.z===vehicle.unit.position.z
+ }))
+ await page.keyboard.press('v')
  await page.waitForFunction(()=>blasts.length===1&&blasts[0].age>.55,null,{timeout:30000})
  assert.deepEqual(await page.evaluate(()=>[blasts[0].scale,vehicle.cd>0,vehicle.fire.length]),[.58,true,0])
  await page.screenshot({path:'b2-drop-'+f+'.jpg'})
@@ -35,7 +43,12 @@ const {chromium}=require('playwright-core'),assert=require('node:assert/strict')
  assert.deepEqual(result,[true,true,0,2,1])
  assert.deepEqual(await page.evaluate(()=>{
  vehicle.cd=0;vehicleShoot()
- const n=new Set(vehicle.fire.map(r=>[r.q.x,r.q.z].join(','))).size
+ const rounds=[...vehicle.fire]
+ for(let j=0;j<12;j++){
+ vehicle.unit.position.z-=8
+ vehicleRounds(vehicle,.095)
+ }
+ const n=new Set(rounds.map(r=>[r.q.x,r.q.z].join(','))).size
  auxiliary()
  return [vehicle.fire.length,n,vehicle.mode]
  }),[12,12,0])

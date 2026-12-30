@@ -1,4 +1,9 @@
 {
+  "후방 시점": "Rear view",
+  "하향 시점": "Look down",
+  "가속": "Accelerate",
+  "감속": "Brake",
+  "좌클릭 투하": "Click to drop",
   "스피릿": "Spirit",
   "전술핵 투하": "Drop tactical nuke",
   "무장 전환": "Switch weapon",

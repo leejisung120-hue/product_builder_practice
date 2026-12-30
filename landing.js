@@ -2,6 +2,25 @@
 ;(()=>{
  const doc=document.documentElement,byId=id=>document.getElementById(id)
  const offline=location.protocol==='file:'
+ const more=byId('moreShare'),copy=byId('copyGame')
+ if(more){
+ const panel=byId('shareMore'),url=document.querySelector('link[rel=canonical]').href
+ more.hidden=copy.hidden=false;panel.hidden=true
+ more.onclick=()=>{
+ panel.hidden=!panel.hidden
+ more.setAttribute('aria-expanded',String(!panel.hidden))
+ more.firstChild.nodeValue=panel.hidden?'더보기':'접기'
+ }
+ let timer
+ copy.onclick=async()=>{
+ try{
+ await navigator.clipboard.writeText(url)
+ const label=copy.querySelector('span')
+ label.textContent='복사 완료';clearTimeout(timer)
+ timer=setTimeout(()=>label.textContent='링크 복사',1800)
+ }catch{window.prompt('게임 링크를 복사하세요',url)}
+ }
+ }
  let running=false,loading=null
  const load=src=>new Promise((resolve,reject)=>{
  const script=document.createElement('script')

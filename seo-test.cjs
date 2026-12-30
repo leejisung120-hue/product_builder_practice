@@ -41,6 +41,11 @@ const file=path=>require('url').pathToFileURL(require('path').resolve(path)).hre
  await game.setViewportSize({width,height:850})
  for(const path of ['index.html','en.html','guide/index.html','guide-en/index.html']){
  await game.goto(file(path)+'#home')
+ if(path==='index.html'){
+ assert.equal(await game.locator('#shareLinks a:visible').count(),5)
+ await game.click('#moreShare')
+ assert.equal(await game.locator('#shareLinks a:visible').count(),21)
+ }
  const sizes=await game.evaluate(async()=>{
  const keyword=document.documentElement.lang==='ko'?'도시 파괴':'city destruction'
  for(const text of [document.title,document.querySelector('meta[name=description]').content,Array.from(document.querySelectorAll('h1,h2'),n=>n.textContent).join(' ')])

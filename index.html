@@ -152,6 +152,7 @@ header{padding-left:10px}
 @media(max-width:365px){header #sound,header #reset{font-size:0;padding:6px}header #sound::first-letter,header #reset::first-letter{font-size:14px}}
 #helm{border-color:#52d9cd}
 #cockpit{display:none}
+.downView main::after{content:"";position:absolute;pointer-events:none;left:50%;top:50%;transform:translate(-50%,-50%);width:42px;height:42px;border-radius:50%;border:2px solid #aefceb;background:radial-gradient(circle,#fff 2px,transparent 3px);box-shadow:0 0 4px #001821,inset 0 0 4px #001821}
 .atHelm #cockpit{display:flex;position:absolute;bottom:3%;left:50%;transform:translateX(-50%);background:#081729ed;color:white;border:1px solid #67dacc77;border-radius:14px;padding:12px;align-items:center;justify-content:center;gap:9px;z-index:5;width:max-content;max-width:94vw;flex-wrap:wrap}
 #cockpit strong{color:#6bf3d9}#cockpit span{font-size:12px}#cockpit button{font-size:13px;border-radius:8px;padding:10px;color:#fff;background:#243b50;border:1px solid #587187}#cockpit #salvo{background:#76f3d5;color:#062a25}#cockpit #salvo:disabled{opacity:.6}
 .atHelm footer,.atHelm #drive,.atHelm #breed,.atHelm #catalogButton,.atHelm #portViews,.atHelm #daeguViews{display:none!important}
@@ -274,6 +275,35 @@ field .dailyBox{max-width:425px;border-top:1px solid #ffffff38;padding-top:16px}
 #field .modeList{display:grid;grid-template-columns:auto 1fr;gap:14px 26px;padding:22px;border-left:3px solid var(--lime);background:#101b29}
 #field .modeList dt{font-weight:750;color:var(--lime)}#field .modeList dd{margin:0;color:#c4d2e1}
 @media(max-width:650px){#field .modeList{grid-template-columns:1fr;gap:6px}#field .modeList dd{margin-bottom:10px}}
+#shareLinks{margin-top:24px;padding:16px 22px;background:linear-gradient(105deg,#192c36,#101b29 56%);border:1px solid #304254;border-radius:16px}
+#shareLinks .shareTop,#shareLinks strong,#shareLinks .shareQuick,#shareLinks button:not([hidden]),#shareLinks a{display:flex;align-items:center;gap:10px}
+#shareLinks strong{margin-right:auto;font-size:18px;letter-spacing:-.04em}
+#shareLinks svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#shareLinks strong svg{color:var(--lime)}
+#shareLinks .shareQuick span{display:none}
+#shareLinks a{padding:4px;border-radius:24px;background:#ffffff09;transition:transform .18s,background .18s}
+#shareLinks a:hover{transform:translateY(-2px);background:#ffffff20}
+#field #shareLinks img{box-sizing:border-box;width:32px;height:32px;padding:4px;border-radius:50%;flex:none}
+#field #shareLinks button{height:40px;font-size:14px;justify-content:center;padding:0 14px;border-radius:22px;white-space:nowrap;gap:6px}
+#field #moreShare{background:transparent;color:#d6e3ef;border:1px solid #41556a}
+#field #moreShare:hover{border-color:var(--lime)}
+#moreShare[aria-expanded=true] svg{transform:rotate(180deg)}
+#shareMore:not([hidden]){display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:9px;margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}
+#shareMore a{font-size:14px;padding:7px 10px;border-radius:10px}
+@media(max-width:800px){
+#shareLinks{padding:14px}
+#shareLinks .shareTop{flex-wrap:wrap}
+#shareLinks .shareQuick{order:3;justify-content:space-between;flex:1}
+#shareLinks #moreShare{order:4}
+#shareLinks .shareQuick a{padding:0}
+#field #moreShare{padding:0 9px;gap:3px;font-size:13px;height:34px}
+#shareLinks .shareTop:after{content:"";flex-basis:100%;order:2;height:0;margin-top:-10px}
+#shareLinks .shareQuick{gap:2px}
+#shareLinks strong{font-size:16px}
+#shareMore:not([hidden]){grid-template-columns:1fr 1fr}
+#shareMore a{font-size:12px;padding:5px;gap:5px}
+}
+@media(max-width:335px){#shareLinks .shareQuick{flex-basis:100%}#field #moreShare{width:100%}}
 </style>
 <body><div id="field">
  <div class="bar"><a href="#home" class="brand"><span>///</span> DEMOLITION</a><div class="links"><a href="#guide">플레이 가이드</a><a href="#tours">도시 탐험</a><a href="#help">이용 안내</a><a href="#privacy">개인정보 안내</a></div><a href="en.html#home" class="lang">EN</a></div>
@@ -287,31 +317,15 @@ field .dailyBox{max-width:425px;border-top:1px solid #ffffff38;padding-top:16px}
  <div class="stats">도시 28곳　 /　 괴수 19종　 /　 조종 병기 14종</div></div></div>
  <div class="wrap">
 <!-- AddToAny BEGIN -->
-<div id="shareLinks" role="group" aria-label="게임 공유" style="padding-top:22px">
-<strong>게임 공유</strong>
-<div style="display:grid;grid-template-columns:repeat(auto-fit,32px);gap:10px;margin-top:10px">
-<a href="https://www.addtoany.com/share#url=https%3A%2F%2Fproduct-builder-practice-5st.pages.dev%2F&amp;title=" title="공유 옵션 더보기" target="_blank" rel="noopener noreferrer"><img src="https://static.addtoany.com/buttons/a2a.svg" alt="공유 옵션 더보기" width="32" height="32" style="width:32px;height:32px;background-color:royalblue;border-radius:6px"></a>
-<a href="https://www.addtoany.com/add_to/facebook?linkurl=https%3A%2F%2Fproduct-builder-practice-5st.pages.dev%2F&amp;linkname=" title="Facebook" target="_blank" rel="noopener noreferrer"><img src="https://static.addtoany.com/buttons/facebook.svg" alt="Facebook" width="32" height="32" style="width:32px;height:32px;background-color:royalblue;border-radius:6px"></a>
-<a href="https://www.addtoany.com/add_to/mastodon?linkurl=https%3A%2F%2Fproduct-builder-practice-5st.pages.dev%2F&amp;linkname=" title="Mastodon" target="_blank" rel="noopener noreferrer"><img src="https://static.addtoany.com/buttons/mastodon.svg" alt="Mastodon" width="32" height="32" style="width:32px;height:32px;background-color:royalblue;border-radius:6px"></a>
-<a href="https://www.addtoany.com/add_to/email?linkurl=https%3A%2F%2Fproduct-builder-practice-5st.pages.dev%2F&amp;linkname=" title="이메일" target="_blank" rel="noopener noreferrer"><img src="https://static.addtoany.com/buttons/email.svg" alt="이메일" width="32" height="32" style="width:32px;height:32px;background-color:royalblue;border-radius:6px"></a>
-<a href="https://www.addtoany.com/add_to/whatsapp?linkurl=https%3A%2F%2Fproduct-builder-practice-5st.pages.dev%2F&amp;linkname=" title="WhatsApp" target="_blank" rel="noopener noreferrer"><img src="https://static.addtoany.com/buttons/whatsapp.svg" alt="WhatsApp" width="32" height="32" style="width:32px;height:32px;background-color:royalblue;border-radius:6px"></a>
-<a href="https://www.addtoany.com/add_to/bluesky?linkurl=https%3A%2F%2Fproduct-builder-practice-5st.pages.dev%2F&amp;linkname=" title="Bluesky" target="_blank" rel="noopener noreferrer"><img src="https://static.addtoany.com/buttons/bluesky.svg" alt="Bluesky" width="32" height="32" style="width:32px;height:32px;background-color:royalblue;border-radius:6px"></a>
-<a href="https://www.addtoany.com/add_to/reddit?linkurl=https%3A%2F%2Fproduct-builder-practice-5st.pages.dev%2F&amp;linkname=" title="Reddit" target="_blank" rel="noopener noreferrer"><img src="https://static.addtoany.com/buttons/reddit.svg" alt="Reddit" width="32" height="32" style="width:32px;height:32px;background-color:royalblue;border-radius:6px"></a>
-<a href="https://www.addtoany.com/add_to/telegram?linkurl=https%3A%2F%2Fproduct-builder-practice-5st.pages.dev%2F&amp;linkname=" title="Telegram" target="_blank" rel="noopener noreferrer"><img src="https://static.addtoany.com/buttons/telegram.svg" alt="Telegram" width="32" height="32" style="width:32px;height:32px;background-color:royalblue;border-radius:6px"></a>
-<a href="https://www.addtoany.com/add_to/sms?linkurl=https%3A%2F%2Fproduct-builder-practice-5st.pages.dev%2F&amp;linkname=" title="SMS" target="_blank" rel="noopener noreferrer"><img src="https://static.addtoany.com/buttons/sms.svg" alt="SMS" width="32" height="32" style="width:32px;height:32px;background-color:royalblue;border-radius:6px"></a>
-<a href="https://www.addtoany.com/add_to/google_gmail?linkurl=https%3A%2F%2Fproduct-builder-practice-5st.pages.dev%2F&amp;linkname=" title="Gmail" target="_blank" rel="noopener noreferrer"><img src="https://static.addtoany.com/buttons/gmail.svg" alt="Gmail" width="32" height="32" style="width:32px;height:32px;background-color:royalblue;border-radius:6px"></a>
-<a href="https://www.addtoany.com/add_to/pocket?linkurl=https%3A%2F%2Fproduct-builder-practice-5st.pages.dev%2F&amp;linkname=" title="Pocket" target="_blank" rel="noopener noreferrer"><img src="https://static.addtoany.com/buttons/pocket.svg" alt="Pocket" width="32" height="32" style="width:32px;height:32px;background-color:royalblue;border-radius:6px"></a>
-<a href="https://www.addtoany.com/add_to/facebook_messenger?linkurl=https%3A%2F%2Fproduct-builder-practice-5st.pages.dev%2F&amp;linkname=" title="Messenger" target="_blank" rel="noopener noreferrer"><img src="https://static.addtoany.com/buttons/facebook_messenger.svg" alt="Messenger" width="32" height="32" style="width:32px;height:32px;background-color:royalblue;border-radius:6px"></a>
-<a href="https://www.addtoany.com/add_to/pinterest?linkurl=https%3A%2F%2Fproduct-builder-practice-5st.pages.dev%2F&amp;linkname=" title="Pinterest" target="_blank" rel="noopener noreferrer"><img src="https://static.addtoany.com/buttons/pinterest.svg" alt="Pinterest" width="32" height="32" style="width:32px;height:32px;background-color:royalblue;border-radius:6px"></a>
-<a href="https://www.addtoany.com/add_to/threads?linkurl=https%3A%2F%2Fproduct-builder-practice-5st.pages.dev%2F&amp;linkname=" title="Threads" target="_blank" rel="noopener noreferrer"><img src="https://static.addtoany.com/buttons/threads.svg" alt="Threads" width="32" height="32" style="width:32px;height:32px;background-color:royalblue;border-radius:6px"></a>
-<a href="https://www.addtoany.com/add_to/linkedin?linkurl=https%3A%2F%2Fproduct-builder-practice-5st.pages.dev%2F&amp;linkname=" title="LinkedIn" target="_blank" rel="noopener noreferrer"><img src="https://static.addtoany.com/buttons/linkedin.svg" alt="LinkedIn" width="32" height="32" style="width:32px;height:32px;background-color:royalblue;border-radius:6px"></a>
-<a href="https://www.addtoany.com/add_to/microsoft_teams?linkurl=https%3A%2F%2Fproduct-builder-practice-5st.pages.dev%2F&amp;linkname=" title="Microsoft Teams" target="_blank" rel="noopener noreferrer"><img src="https://static.addtoany.com/buttons/microsoft_teams.svg" alt="Microsoft Teams" width="32" height="32" style="width:32px;height:32px;background-color:royalblue;border-radius:6px"></a>
-<a href="https://www.addtoany.com/add_to/mix?linkurl=https%3A%2F%2Fproduct-builder-practice-5st.pages.dev%2F&amp;linkname=" title="Mix" target="_blank" rel="noopener noreferrer"><img src="https://static.addtoany.com/buttons/mix.svg" alt="Mix" width="32" height="32" style="width:32px;height:32px;background-color:royalblue;border-radius:6px"></a>
-<a href="https://www.addtoany.com/add_to/google_translate?linkurl=https%3A%2F%2Fproduct-builder-practice-5st.pages.dev%2F&amp;linkname=" title="Google 번역" target="_blank" rel="noopener noreferrer"><img src="https://static.addtoany.com/buttons/google_translate.svg" alt="Google 번역" width="32" height="32" style="width:32px;height:32px;background-color:royalblue;border-radius:6px"></a>
-<a href="https://www.addtoany.com/add_to/amazon_wish_list?linkurl=https%3A%2F%2Fproduct-builder-practice-5st.pages.dev%2F&amp;linkname=" title="Amazon 위시리스트" target="_blank" rel="noopener noreferrer"><img src="https://static.addtoany.com/buttons/amazon.svg" alt="Amazon 위시리스트" width="32" height="32" style="width:32px;height:32px;background-color:royalblue;border-radius:6px"></a>
-<a href="https://www.addtoany.com/add_to/aol_mail?linkurl=https%3A%2F%2Fproduct-builder-practice-5st.pages.dev%2F&amp;linkname=" title="AOL Mail" target="_blank" rel="noopener noreferrer"><img src="https://static.addtoany.com/buttons/aol.svg" alt="AOL Mail" width="32" height="32" style="width:32px;height:32px;background-color:royalblue;border-radius:6px"></a>
-<a href="https://www.addtoany.com/add_to/balatarin?linkurl=https%3A%2F%2Fproduct-builder-practice-5st.pages.dev%2F&amp;linkname=" title="Balatarin" target="_blank" rel="noopener noreferrer"><img src="https://static.addtoany.com/buttons/balatarin.svg" alt="Balatarin" width="32" height="32" style="width:32px;height:32px;background-color:royalblue;border-radius:6px"></a>
-</div></div>
+<div id="shareLinks" role="group" aria-label="게임 공유">
+<div class="shareTop">
+<strong><svg width="23" height="23" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="5" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8 10.5 15 6.5M8 13.5 15 17.5"/></svg>게임 공유</strong>
+<div class="shareQuick"><a href="https://www.addtoany.com/add_to/threads?linkurl=https%3A%2F%2Fproduct-builder-practice-5st.pages.dev%2F&amp;linkname=" aria-label="Threads" title="Threads" target="_blank" rel="noopener noreferrer"><img src="https://static.addtoany.com/buttons/threads.svg" alt="Threads" width="32" height="32" style="background:#101114"><span>Threads</span></a><a href="https://www.addtoany.com/add_to/facebook?linkurl=https%3A%2F%2Fproduct-builder-practice-5st.pages.dev%2F&amp;linkname=" aria-label="Facebook" title="Facebook" target="_blank" rel="noopener noreferrer"><img src="https://static.addtoany.com/buttons/facebook.svg" alt="Facebook" width="32" height="32" style="background:#1877f2"><span>Facebook</span></a><a href="https://www.addtoany.com/add_to/whatsapp?linkurl=https%3A%2F%2Fproduct-builder-practice-5st.pages.dev%2F&amp;linkname=" aria-label="WhatsApp" title="WhatsApp" target="_blank" rel="noopener noreferrer"><img src="https://static.addtoany.com/buttons/whatsapp.svg" alt="WhatsApp" width="32" height="32" style="background:#109b60"><span>WhatsApp</span></a><a href="https://www.addtoany.com/add_to/telegram?linkurl=https%3A%2F%2Fproduct-builder-practice-5st.pages.dev%2F&amp;linkname=" aria-label="Telegram" title="Telegram" target="_blank" rel="noopener noreferrer"><img src="https://static.addtoany.com/buttons/telegram.svg" alt="Telegram" width="32" height="32" style="background:#168cc3"><span>Telegram</span></a><a href="https://www.addtoany.com/add_to/reddit?linkurl=https%3A%2F%2Fproduct-builder-practice-5st.pages.dev%2F&amp;linkname=" aria-label="Reddit" title="Reddit" target="_blank" rel="noopener noreferrer"><img src="https://static.addtoany.com/buttons/reddit.svg" alt="Reddit" width="32" height="32" style="background:#ef490c"><span>Reddit</span></a></div>
+<button id="moreShare" hidden aria-controls="shareMore" aria-expanded="false">더보기<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+<button id="copyGame" hidden><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 0l4-4a5 5 0 0 0-7-7l-2 2M14 11a5 5 0 0 0-7 0l-4 4a5 5 0 0 0 7 7l2-2"/></svg><span aria-live="polite">링크 복사</span></button>
+</div>
+<div id="shareMore"><a href="https://www.addtoany.com/share#url=https%3A%2F%2Fproduct-builder-practice-5st.pages.dev%2F&amp;title=" aria-label="공유 옵션 더보기" title="공유 옵션 더보기" target="_blank" rel="noopener noreferrer"><img src="https://static.addtoany.com/buttons/a2a.svg" alt="공유 옵션 더보기" width="32" height="32" style="background:#136ade"><span>공유 옵션 더보기</span></a><a href="https://www.addtoany.com/add_to/mastodon?linkurl=https%3A%2F%2Fproduct-builder-practice-5st.pages.dev%2F&amp;linkname=" aria-label="Mastodon" title="Mastodon" target="_blank" rel="noopener noreferrer"><img src="https://static.addtoany.com/buttons/mastodon.svg" alt="Mastodon" width="32" height="32" style="background:#5954df"><span>Mastodon</span></a><a href="https://www.addtoany.com/add_to/email?linkurl=https%3A%2F%2Fproduct-builder-practice-5st.pages.dev%2F&amp;linkname=" aria-label="이메일" title="이메일" target="_blank" rel="noopener noreferrer"><img src="https://static.addtoany.com/buttons/email.svg" alt="이메일" width="32" height="32" style="background:#52657a"><span>이메일</span></a><a href="https://www.addtoany.com/add_to/bluesky?linkurl=https%3A%2F%2Fproduct-builder-practice-5st.pages.dev%2F&amp;linkname=" aria-label="Bluesky" title="Bluesky" target="_blank" rel="noopener noreferrer"><img src="https://static.addtoany.com/buttons/bluesky.svg" alt="Bluesky" width="32" height="32" style="background:#1685fa"><span>Bluesky</span></a><a href="https://www.addtoany.com/add_to/sms?linkurl=https%3A%2F%2Fproduct-builder-practice-5st.pages.dev%2F&amp;linkname=" aria-label="SMS" title="SMS" target="_blank" rel="noopener noreferrer"><img src="https://static.addtoany.com/buttons/sms.svg" alt="SMS" width="32" height="32" style="background:#398452"><span>SMS</span></a><a href="https://www.addtoany.com/add_to/google_gmail?linkurl=https%3A%2F%2Fproduct-builder-practice-5st.pages.dev%2F&amp;linkname=" aria-label="Gmail" title="Gmail" target="_blank" rel="noopener noreferrer"><img src="https://static.addtoany.com/buttons/gmail.svg" alt="Gmail" width="32" height="32" style="background:#cf443c"><span>Gmail</span></a><a href="https://www.addtoany.com/add_to/pocket?linkurl=https%3A%2F%2Fproduct-builder-practice-5st.pages.dev%2F&amp;linkname=" aria-label="Pocket" title="Pocket" target="_blank" rel="noopener noreferrer"><img src="https://static.addtoany.com/buttons/pocket.svg" alt="Pocket" width="32" height="32" style="background:#d83855"><span>Pocket</span></a><a href="https://www.addtoany.com/add_to/facebook_messenger?linkurl=https%3A%2F%2Fproduct-builder-practice-5st.pages.dev%2F&amp;linkname=" aria-label="Messenger" title="Messenger" target="_blank" rel="noopener noreferrer"><img src="https://static.addtoany.com/buttons/facebook_messenger.svg" alt="Messenger" width="32" height="32" style="background:#7554ea"><span>Messenger</span></a><a href="https://www.addtoany.com/add_to/pinterest?linkurl=https%3A%2F%2Fproduct-builder-practice-5st.pages.dev%2F&amp;linkname=" aria-label="Pinterest" title="Pinterest" target="_blank" rel="noopener noreferrer"><img src="https://static.addtoany.com/buttons/pinterest.svg" alt="Pinterest" width="32" height="32" style="background:#cc1630"><span>Pinterest</span></a><a href="https://www.addtoany.com/add_to/linkedin?linkurl=https%3A%2F%2Fproduct-builder-practice-5st.pages.dev%2F&amp;linkname=" aria-label="LinkedIn" title="LinkedIn" target="_blank" rel="noopener noreferrer"><img src="https://static.addtoany.com/buttons/linkedin.svg" alt="LinkedIn" width="32" height="32" style="background:#0a66c2"><span>LinkedIn</span></a><a href="https://www.addtoany.com/add_to/microsoft_teams?linkurl=https%3A%2F%2Fproduct-builder-practice-5st.pages.dev%2F&amp;linkname=" aria-label="Microsoft Teams" title="Microsoft Teams" target="_blank" rel="noopener noreferrer"><img src="https://static.addtoany.com/buttons/microsoft_teams.svg" alt="Microsoft Teams" width="32" height="32" style="background:#575bb9"><span>Microsoft Teams</span></a><a href="https://www.addtoany.com/add_to/mix?linkurl=https%3A%2F%2Fproduct-builder-practice-5st.pages.dev%2F&amp;linkname=" aria-label="Mix" title="Mix" target="_blank" rel="noopener noreferrer"><img src="https://static.addtoany.com/buttons/mix.svg" alt="Mix" width="32" height="32" style="background:#ec6123"><span>Mix</span></a><a href="https://www.addtoany.com/add_to/google_translate?linkurl=https%3A%2F%2Fproduct-builder-practice-5st.pages.dev%2F&amp;linkname=" aria-label="Google 번역" title="Google 번역" target="_blank" rel="noopener noreferrer"><img src="https://static.addtoany.com/buttons/google_translate.svg" alt="Google 번역" width="32" height="32" style="background:#3479ce"><span>Google 번역</span></a><a href="https://www.addtoany.com/add_to/amazon_wish_list?linkurl=https%3A%2F%2Fproduct-builder-practice-5st.pages.dev%2F&amp;linkname=" aria-label="Amazon 위시리스트" title="Amazon 위시리스트" target="_blank" rel="noopener noreferrer"><img src="https://static.addtoany.com/buttons/amazon.svg" alt="Amazon 위시리스트" width="32" height="32" style="background:#293950"><span>Amazon 위시리스트</span></a><a href="https://www.addtoany.com/add_to/aol_mail?linkurl=https%3A%2F%2Fproduct-builder-practice-5st.pages.dev%2F&amp;linkname=" aria-label="AOL Mail" title="AOL Mail" target="_blank" rel="noopener noreferrer"><img src="https://static.addtoany.com/buttons/aol.svg" alt="AOL Mail" width="32" height="32" style="background:#344059"><span>AOL Mail</span></a><a href="https://www.addtoany.com/add_to/balatarin?linkurl=https%3A%2F%2Fproduct-builder-practice-5st.pages.dev%2F&amp;linkname=" aria-label="Balatarin" title="Balatarin" target="_blank" rel="noopener noreferrer"><img src="https://static.addtoany.com/buttons/balatarin.svg" alt="Balatarin" width="32" height="32" style="background:#337c68"><span>Balatarin</span></a></div>
+</div>
 <!-- AddToAny END -->
  <section id="guide"><div class="tag">01　 /　 FIELD MANUAL</div><h2>도시 파괴 게임 조작법과 모드 선택</h2>
  <p>DEMOLITION은 설치나 회원가입 없이 브라우저에서 혼자 즐기는 3D 도시 파괴 게임입니다. 건물이 무너지는 과정을 관찰하거나, 괴수와 방어군 중 한쪽을 직접 조종할 수 있습니다.</p>
@@ -546,6 +560,25 @@ const dailyRun=(()=>{
 ;(()=>{
  const doc=document.documentElement,byId=id=>document.getElementById(id)
  const offline=location.protocol==='file:'
+ const more=byId('moreShare'),copy=byId('copyGame')
+ if(more){
+ const panel=byId('shareMore'),url=document.querySelector('link[rel=canonical]').href
+ more.hidden=copy.hidden=false;panel.hidden=true
+ more.onclick=()=>{
+ panel.hidden=!panel.hidden
+ more.setAttribute('aria-expanded',String(!panel.hidden))
+ more.firstChild.nodeValue=panel.hidden?'더보기':'접기'
+ }
+ let timer
+ copy.onclick=async()=>{
+ try{
+ await navigator.clipboard.writeText(url)
+ const label=copy.querySelector('span')
+ label.textContent='복사 완료';clearTimeout(timer)
+ timer=setTimeout(()=>label.textContent='링크 복사',1800)
+ }catch{window.prompt('게임 링크를 복사하세요',url)}
+ }
+ }
  let running=false,loading=null
  const load=src=>new Promise((resolve,reject)=>{
  const script=document.createElement('script')

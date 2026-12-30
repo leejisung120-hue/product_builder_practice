@@ -27,6 +27,21 @@ module.exports=function field(en,names){
  answers.push({'@type':'Question',name:q,acceptedAnswer:{'@type':'Answer',text:a}})
  return `<details><summary>${q}</summary><p>${a}</p></details>`
  }
+ const featured=[13,1,4,7,6]
+ const colors=["#136ade","#1877f2","#5954df","#52657a","#109b60","#1685fa","#ef490c","#168cc3","#398452","#cf443c","#d83855","#7554ea","#cc1630","#101114","#0a66c2","#575bb9","#ec6123","#3479ce","#293950","#344059","#337c68"]
+ const services=[
+ ['share','공유 옵션 더보기','a2a'],['facebook','Facebook'],['mastodon','Mastodon'],['email','이메일'],
+ ['whatsapp','WhatsApp'],['bluesky','Bluesky'],['reddit','Reddit'],['telegram','Telegram'],['sms','SMS'],
+ ['google_gmail','Gmail','gmail'],['pocket','Pocket'],['facebook_messenger','Messenger'],['pinterest','Pinterest'],
+ ['threads','Threads'],['linkedin','LinkedIn'],['microsoft_teams','Microsoft Teams'],['mix','Mix'],
+ ['google_translate','Google 번역'],['amazon_wish_list','Amazon 위시리스트','amazon'],['aol_mail','AOL Mail','aol'],['balatarin','Balatarin']
+]
+ function shareButton(i){
+ const [service,label,icon=service]=services[i]
+ const target=encodeURIComponent(base)
+ const route=service==='share'?'share#url='+target+'&amp;title=':'add_to/'+service+'?linkurl='+target+'&amp;linkname='
+ return '<a href="https://www.addtoany.com/'+route+'" aria-label="'+label+'" title="'+label+'" target="_blank" rel="noopener noreferrer"><img src="https://static.addtoany.com/buttons/'+icon+'.svg" alt="'+label+'" width="32" height="32" style="background:'+colors[i]+'"><span>'+label+'</span></a>'
+ }
  const html=`<div id="field">
  <div class="bar"><a href="#home" class="brand"><span>///</span> DEMOLITION</a><div class="links"><a href="#guide">${guide}</a><a href="#tours">${cities}</a><a href="#help">${help}</a><a href="#privacy">${privacy}</a></div><a href="${lang}#home" class="lang">${t('EN','한국어')}</a></div>
  <div class="hero" id="home"><img ${attrs('eclipse','hero')} fetchpriority="high" width="1440" height="810" alt="${t('서울 상공에서 검은 태양을 부르는 무극의 실제 플레이 장면','Mugeuk eclipses the sky above Seoul during gameplay')}">
@@ -39,21 +54,15 @@ module.exports=function field(en,names){
  <div class="stats">${t('도시 28곳　 /　 괴수 19종　 /　 조종 병기 14종','28 CITIES　 /　 19 CREATURES　 /　 14 VEHICLES')}</div></div></div>
  <div class="wrap">${en?'':`
 <!-- AddToAny BEGIN -->
-<div id="shareLinks" role="group" aria-label="게임 공유" style="padding-top:22px">
-<strong>게임 공유</strong>
-<div style="display:grid;grid-template-columns:repeat(auto-fit,32px);gap:10px;margin-top:10px">
-${[
- ['share','공유 옵션 더보기','a2a'],['facebook','Facebook'],['mastodon','Mastodon'],['email','이메일'],
- ['whatsapp','WhatsApp'],['bluesky','Bluesky'],['reddit','Reddit'],['telegram','Telegram'],['sms','SMS'],
- ['google_gmail','Gmail','gmail'],['pocket','Pocket'],['facebook_messenger','Messenger'],['pinterest','Pinterest'],
- ['threads','Threads'],['linkedin','LinkedIn'],['microsoft_teams','Microsoft Teams'],['mix','Mix'],
- ['google_translate','Google 번역'],['amazon_wish_list','Amazon 위시리스트','amazon'],['aol_mail','AOL Mail','aol'],['balatarin','Balatarin']
-].map(([service,label,icon=service])=>{
- const target=encodeURIComponent(base)
- const route=service==='share'?'share#url='+target+'&amp;title=':'add_to/'+service+'?linkurl='+target+'&amp;linkname='
- return '<a href="https://www.addtoany.com/'+route+'" title="'+label+'" target="_blank" rel="noopener noreferrer"><img src="https://static.addtoany.com/buttons/'+icon+'.svg" alt="'+label+'" width="32" height="32" style="width:32px;height:32px;background-color:royalblue;border-radius:6px"></a>'
-}).join('\n')}
-</div></div>
+<div id="shareLinks" role="group" aria-label="게임 공유">
+<div class="shareTop">
+<strong><svg width="23" height="23" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="5" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8 10.5 15 6.5M8 13.5 15 17.5"/></svg>게임 공유</strong>
+<div class="shareQuick">${featured.map(shareButton).join('')}</div>
+<button id="moreShare" hidden aria-controls="shareMore" aria-expanded="false">더보기<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+<button id="copyGame" hidden><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 0l4-4a5 5 0 0 0-7-7l-2 2M14 11a5 5 0 0 0-7 0l-4 4a5 5 0 0 0 7 7l2-2"/></svg><span aria-live="polite">링크 복사</span></button>
+</div>
+<div id="shareMore">${services.map((_,i)=>featured.includes(i)?'':shareButton(i)).join('')}</div>
+</div>
 <!-- AddToAny END -->`}
  <section id="guide"><div class="tag">01　 /　 FIELD MANUAL</div><h2>${t('도시 파괴 게임 조작법과 모드 선택','City destruction game controls and modes')}</h2>
  <p>${t('DEMOLITION은 설치나 회원가입 없이 브라우저에서 혼자 즐기는 3D 도시 파괴 게임입니다. 건물이 무너지는 과정을 관찰하거나, 괴수와 방어군 중 한쪽을 직접 조종할 수 있습니다.','DEMOLITION is a single-player 3D city destruction game that runs in a browser without a download or account. Watch structures collapse or take control of a monster or a defending vehicle.')}</p>

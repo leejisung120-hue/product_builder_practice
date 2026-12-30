@@ -6752,7 +6752,7 @@ window.onkeydown=e=>{if(document.documentElement.classList.contains("reading")||
  if(e.code==='KeyR'){dailyRun.start();return}
  if(e.code==='Escape'||e.code==='KeyB'){document.getElementById('exitDay').click();return}
  }
- keys[e.code]=1;if(vehicle){if(e.code==="Escape")disembark();if(e.code==="Space"){e.preventDefault();if(!e.repeat)auxiliary()}if(e.code==="KeyR")reset();return}if(e.code==="KeyB"&&!e.repeat){enterBeast();return}if(drive){if(e.code==="Escape")leaveBeast();if(e.code==="KeyR")reset();if(e.code==="KeyF"){pitch=.4;drive.distance=365}if(!e.repeat&&["KeyJ","KeyK","KeyL","KeyU","KeyI","KeyO","KeyH"].includes(e.code))manualAttack(({KeyJ:"fist",KeyK:"tail",KeyL:"beam",KeyU:"slam",KeyI:"rush",KeyO:"jump",KeyH:"special"})[e.code]);return}if(e.code==="KeyM")select(11);if(e.code==="KeyX")select(10);if(/^[0-9]$/.test(e.key))select((+e.key+9)%10,true);if(e.code==='KeyR')reset();if(e.code==='KeyF'){home()}}
+ keys[e.code]=1;if(vehicle){if(e.code==="KeyV"&&vehicle.key==="b2")downView.click();if(e.code==="Escape")disembark();if(e.code==="Space"){e.preventDefault();if(!e.repeat)auxiliary()}if(e.code==="KeyR")reset();return}if(e.code==="KeyB"&&!e.repeat){enterBeast();return}if(drive){if(e.code==="Escape")leaveBeast();if(e.code==="KeyR")reset();if(e.code==="KeyF"){pitch=.4;drive.distance=365}if(!e.repeat&&["KeyJ","KeyK","KeyL","KeyU","KeyI","KeyO","KeyH"].includes(e.code))manualAttack(({KeyJ:"fist",KeyK:"tail",KeyL:"beam",KeyU:"slam",KeyI:"rush",KeyO:"jump",KeyH:"special"})[e.code]);return}if(e.code==="KeyM")select(11);if(e.code==="KeyX")select(10);if(/^[0-9]$/.test(e.key))select((+e.key+9)%10,true);if(e.code==='KeyR')reset();if(e.code==='KeyF'){home()}}
 window.addEventListener('keyup',e=>{delete keys[e.code]},true)
 for(let el of document.querySelectorAll('#pad button')){
  el.style.touchAction='none'
@@ -8839,6 +8839,15 @@ consoleBar.id='cockpit'
 consoleBar.innerHTML='<div><strong></strong><span></span></div><button id="aux"></button><button id="salvo"></button><button id="disembark">Esc · 조종 종료</button>'
 $('main').append(consoleBar)
 const aux=$('#aux'),salvoButton=$('#salvo')
+const downView=document.createElement('button')
+aux.before(downView)
+downView.onclick=()=>{
+ downView.blur()
+ if(vehicle?.key!=='b2')return
+ vehicle.down=!vehicle.down
+ document.body.classList.toggle('downView',vehicle.down)
+ helmLabels()
+}
 function disembark(){
  helm.value=''
  if(!vehicle)return
@@ -8850,6 +8859,7 @@ function disembark(){
  cam.fov=v.fov;cam.updateProjectionMatrix()
  vehicle=null;jet.visible=true;clearInput();next=0
  document.body.classList.remove('atHelm')
+ document.body.classList.remove('downView')
 }
 const b2Modes=[
  {id:'nuclear',label:'전술핵 투하',volley:[1,0,9]},
@@ -8859,6 +8869,8 @@ const b2Modes=[
 function helmLabels(){
  let v=vehicle,k=v.key
  aux.hidden=!['b2','carrier','sub','ship','heli','jet'].includes(k)
+ downView.hidden=k!=='b2'
+ downView.textContent=v.down?'V · 후방 시점':'V · 하향 시점'
  aux.textContent='Space · '+(['ship','heli','jet'].includes(k)?(v.altFire?'미사일 전환':k==='ship'?'함포 전환':'기관포 전환'):k==='sub'?(v.dive?'부상':'잠수'):v.flying?'모함 복귀':'함재기 출격')
  v.label=v.altFire?(k==='ship'?'함포 사격':'기관포 연사'):v.flying?'미사일 발사':({tank:'주포 발사',howitzer:'곡사 포격',rocket:'로켓 일제 사격',jet:'미사일 발사',heli:'미사일 발사',drone:'유도탄 발사',ship:'미사일 발사',carrier:'함재기 출격',sub:'미사일 발사',battleship:'함포 일제 사격',flak:'대공포 연사',strike:'로켓 발사',bomber:'폭탄 투하'})[k]
  if(k==='b2'){
@@ -8928,7 +8940,7 @@ function board(k){
  }
  v.zoom=.66
  }
- if(k==='b2'){v.mode=0;v.tilt=.96;v.zoom=.93}
+ if(k==='b2'){v.mode=0;v.tilt=1.15;v.zoom=.93;v.bank=0;v.climb=0;v.down=false}
  if(k==='ship')v.zoom=.73
  if(k==='jet'||k==='strike')v.zoom=.63
  if(k==='carrier'||k==='battleship')v.tilt=.59
@@ -8968,7 +8980,7 @@ function vehicleShoot(){
  if(!v||v.cd>0)return
  if(v.key==='carrier'&&!v.flying){auxiliary();return}
  let k=v.flying?'jet':v.key,obj=v.flying?v.fighter:v.unit
- let end=target()||obj.position.clone().addScaledVector(obj.getWorldDirection(V()),330).setY(0)
+ let end=k==='b2'?obj.position.clone():target()||obj.position.clone().addScaledVector(obj.getWorldDirection(V()),330).setY(0)
  if(v.altFire)k=k==='ship'?'navalGun':'cannon'
  let loadout=k==='b2'?b2Modes[v.mode]:null
  let [count,delay,cool]=loadout?loadout.volley:({tank:[1,0,1.04],howitzer:[1,0,1.78],rocket:[10,.09,3.2],heli:[4,.16,1.7],ship:[2,.24,2.1],drone:[1,0,.87],navalGun:[2,.21,1.06],cannon:[7,.065,.48],battleship:[3,.14,1.85],sub:[1,0,1.6],jet:[2,.13,.91],strike:[4,.11,1.26],flak:[5,.075,.47],bomber:[6,.14,2.65]})[k]
@@ -8978,14 +8990,7 @@ function vehicleShoot(){
  let q=end.clone(),s=i%2?1:-1
  let muzzle={b2:V(0,-3,0),tank:V(0,5.2,18),howitzer:V(0,13,15),rocket:V((i%5-2)*1.62,10,2),heli:V(9*s,-1,3),ship:V(s*4,14,-10),drone:V(4*s,-1,3),navalGun:V(0,9,37),cannon:V(s*2,-1,9)}[k]
  if(k==='b2'){
- if(loadout.id==='carpet'){
- const across=(i%3-1)*48,along=(Math.floor(i/3)-1.5)*54
- q.x+=across*Math.cos(v.angle)+along*Math.sin(v.angle)
- q.z+=along*Math.cos(v.angle)-across*Math.sin(v.angle)
- muzzle.x=(i%3-1)*4
- }
- q.x=T.MathUtils.clamp(q.x,-1020,1020);q.z=T.MathUtils.clamp(q.z,-1020,1020)
- if(loadout.id==='carpet')q.y=Math.max(0,elevation(q.x,q.z))
+ if(loadout.id==='carpet')muzzle.x=(i%3-1)*4
  }else if(bomb){
  let d=obj.getWorldDirection(V()).setY(0).normalize(),delta=end.clone().sub(obj.position).setY(0)
  q.copy(obj.position).addScaledVector(d,T.MathUtils.clamp(delta.dot(d),40,255)+i*26)
@@ -9021,6 +9026,12 @@ function vehicleRounds(v,dt){
  }
  if(!r.start){
  r.start=r.obj.localToWorld(r.offset)
+ if(r.loadout){
+ // Sample each release independently, then keep the horizontal coordinates fixed.
+ if(r.loadout.id!=='carpet')r.start.set(r.obj.position.x,r.start.y,r.obj.position.z)
+ r.q.copy(r.start)
+ r.q.y=Math.max(0,elevation(r.start.x,r.start.z))
+ }
  r.g.position.copy(r.start);r.g.scale.setScalar(r.gun?.57:r.bomb?1.4:1.2)
  r.duration=r.bomb?1.2:T.MathUtils.clamp(r.start.distanceTo(r.q)/(r.gun?740:470),r.k==='sub'?1:.28,3)
  play(r.gun?560:r.missile?1200:160,42,r.gun?.12:.5,r.loadout?.id==='carpet'?.07:.18,'noise')
@@ -9054,8 +9065,13 @@ function vehicleFrame(dt){
  let turn=axis('A','D'),thrust=axis('W','S')
  v.velocity.copy(p)
  v.elapsed+=dt;v.cd=Math.max(0,v.cd-dt)
- if(v.key==='b2'&&!thrust)v.speed=0
- v.angle+=turn*dt*(v.sea&&!air?.78:1.46)
+ const spirit=v.key==='b2'
+ if(spirit){
+ v.bank=T.MathUtils.damp(v.bank,turn*.52,4,dt)
+ v.angle+=dt*v.bank*(1.15+.38*v.speed/130)
+ v.climb=T.MathUtils.damp(v.climb,axis('Z','X')*75,4,dt)
+ p.y=T.MathUtils.clamp(p.y+v.climb*dt,240,500)
+ }else v.angle+=turn*dt*(v.sea&&!air?.78:1.46)
  if(air&&v.key!=='b2'&&Math.max(Math.abs(p.x),Math.abs(p.z))>900){
  let toCenter=Math.atan2(-p.x,-p.z)-v.angle
  v.angle+=T.MathUtils.clamp(Math.atan2(Math.sin(toCenter),Math.cos(toCenter)),-dt*2.9,dt*2.9)
@@ -9065,16 +9081,22 @@ function vehicleFrame(dt){
  else v.rotor.rotation.z+=dt*46
  }
  let top=air?({heli:92,drone:118,b2:130,bomber:139,jet:215}[v.key]||183):v.sea?53:v.key==='howitzer'?45:68
- v.speed=T.MathUtils.damp(v.speed,top*(air&&v.key!=='heli'&&v.key!=='b2'?.67+.33*thrust:thrust),3,dt)
+ if(spirit){
+ v.speed=T.MathUtils.damp(v.speed,top*Math.max(0,thrust),thrust<0?6:thrust?1.6:3.5,dt)
+ if(v.speed<.1)v.speed=0
+ }else v.speed=T.MathUtils.damp(v.speed,top*(air&&v.key!=='heli'?.67+.33*thrust:thrust),3,dt)
  let d=V(Math.sin(v.angle),0,Math.cos(v.angle)),q=p.clone().addScaledVector(d,v.speed*dt)
  if(air){
- if(Math.max(Math.abs(q.x),Math.abs(q.z))>1050){
+ if(spirit){
+ q.x=T.MathUtils.clamp(q.x,-1035,1035);q.z=T.MathUtils.clamp(q.z,-1035,1035)
+ }else if(Math.max(Math.abs(q.x),Math.abs(q.z))>1050){
  v.angle=Math.atan2(-p.x,-p.z);q.copy(p)
  }
  p.copy(q)
  if(v.key==='heli'||v.key==='drone')p.y=T.MathUtils.clamp(p.y+axis('Z','X')*dt*105,55,410)
  if(v.flying){v.takeoff+=dt;p.y=11+238*T.MathUtils.smoothstep(v.takeoff,.42,2.65)}
  obj.rotation.set(v.flying&&v.takeoff<2.6?-.19:0,v.angle,turn*.35,'YXZ')
+ if(spirit)obj.rotation.set(-v.climb*.002,v.angle,v.bank,'YXZ')
  }else{
  let valid=v.sea?waterDistance(cityId,q.x,q.z)>2:waterDistance(cityId,q.x,q.z)<0
  if(valid&&Math.max(Math.abs(q.x),Math.abs(q.z))<1040)p.copy(q)
@@ -9090,7 +9112,11 @@ function vehicleFrame(dt){
  let focus=p.clone().setY(Math.max(0,p.y)).addScaledVector(V(Math.sin(a),0,Math.cos(a)),range*(v.sea&&!air?.14:.19))
  cam.position.copy(focus).addScaledVector(V(Math.sin(a),0,Math.cos(a)),-range*Math.cos(v.tilt))
  cam.position.y+=range*Math.sin(v.tilt)
- cam.lookAt(focus);cam.updateMatrixWorld()
+ if(spirit&&v.down){
+ cam.position.copy(p);cam.position.y-=7
+ cam.rotation.set(-Math.PI/2,a+Math.PI,0,'YXZ')
+ }else cam.lookAt(focus)
+ cam.updateMatrixWorld()
  for(let skybox of [sky,hanSky,nySky])skybox?.position.copy(cam.position)
  if(cityId===1)harbor.material.uniforms.time.value=performance.now()*.001
  if(held)vehicleShoot()
@@ -9100,7 +9126,7 @@ function vehicleFrame(dt){
  let state=' · HP '+v.hp+'/'+v.maxHp+(v.key==='sub'?' · '+Math.round(v.depth)+' m':'')+(danger?' · 괴수 공격 접근':v.flash?' · 피격':'')
  consoleBar.style.borderColor=v.flash?'#ff423a':danger?'#ffb949':'#67dacc77'
  consoleBar.querySelector('span').style.color=v.flash?'#ff827e':danger?'#ffda82':'white'
- consoleBar.querySelector('span').textContent=state+(v.rotor?' · Z/X 고도':'')+'　W/S 이동 · A/D 선회 · 우클릭 드래그 시점 · 좌클릭 공격'
+ consoleBar.querySelector('span').textContent=spirit?state+' · '+Math.round(p.y)+' m · W 가속 / S 감속 · A/D 선회 · Z/X 고도 · 좌클릭 투하':state+(v.rotor?' · Z/X 고도':'')+'　W/S 이동 · A/D 선회 · 우클릭 드래그 시점 · 좌클릭 공격'
  salvoButton.disabled=v.cd>0
  salvoButton.textContent=v.cd>0?v.label+' '+v.cd.toFixed(1)+'s':v.label
 }
