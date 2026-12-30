@@ -20,6 +20,29 @@ const {chromium}=require('playwright-core'),assert=require('node:assert/strict')
  await page.waitForFunction(()=>blasts.length===1&&blasts[0].age>.55,null,{timeout:30000})
  assert.deepEqual(await page.evaluate(()=>[blasts[0].scale,vehicle.cd>0,vehicle.fire.length]),[.58,true,0])
  await page.screenshot({path:'b2-drop-'+f+'.jpg'})
+ await page.keyboard.press('Space')
+ assert.deepEqual(await page.evaluate(()=>[vehicle.mode,vehicle.cd>0]),[1,true])
+ const result=await page.evaluate(()=>{
+ const v=vehicle
+ v.cd=0;pointer.set(0,0);vehicleShoot()
+ const r=v.fire[0]
+ auxiliary()
+ vehicleRounds(v,1.21)
+ const before=elevation(r.q.x,r.q.z)
+ vehicleRounds(v,.4)
+ return [r.buried,elevation(r.q.x,r.q.z)<before,v.fire.length,v.mode,blasts.length]
+ })
+ assert.deepEqual(result,[true,true,0,2,1])
+ assert.deepEqual(await page.evaluate(()=>{
+ vehicle.cd=0;vehicleShoot()
+ const n=new Set(vehicle.fire.map(r=>[r.q.x,r.q.z].join(','))).size
+ auxiliary()
+ return [vehicle.fire.length,n,vehicle.mode]
+ }),[12,12,0])
+ await page.waitForFunction(()=>vehicle.fire.length===0)
+ assert.equal(await page.evaluate(()=>blasts.length<=1),true)
+ await page.click('#aux')
+ assert.equal(await page.evaluate(()=>vehicle.mode),1)
  await page.selectOption('#helm','bomber')
  assert.equal(await page.evaluate(()=>{vehicleShoot();return vehicle.fire.length}),6)
  assert.deepEqual(await page.evaluate(()=>{reset();detonate(V());const a=blasts[0].scale;reset();return [a,blasts.length,!!vehicle]}),[1,0,false])

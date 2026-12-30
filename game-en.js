@@ -6752,7 +6752,7 @@ window.onkeydown=e=>{if(document.documentElement.classList.contains("reading")||
  if(e.code==='KeyR'){dailyRun.start();return}
  if(e.code==='Escape'||e.code==='KeyB'){document.getElementById('exitDay').click();return}
  }
- keys[e.code]=1;if(vehicle){if(e.code==="Escape")disembark();if(e.code==="Space"){e.preventDefault();auxiliary()}if(e.code==="KeyR")reset();return}if(e.code==="KeyB"&&!e.repeat){enterBeast();return}if(drive){if(e.code==="Escape")leaveBeast();if(e.code==="KeyR")reset();if(e.code==="KeyF"){pitch=.4;drive.distance=365}if(!e.repeat&&["KeyJ","KeyK","KeyL","KeyU","KeyI","KeyO","KeyH"].includes(e.code))manualAttack(({KeyJ:"fist",KeyK:"tail",KeyL:"beam",KeyU:"slam",KeyI:"rush",KeyO:"jump",KeyH:"special"})[e.code]);return}if(e.code==="KeyM")select(11);if(e.code==="KeyX")select(10);if(/^[0-9]$/.test(e.key))select((+e.key+9)%10,true);if(e.code==='KeyR')reset();if(e.code==='KeyF'){home()}}
+ keys[e.code]=1;if(vehicle){if(e.code==="Escape")disembark();if(e.code==="Space"){e.preventDefault();if(!e.repeat)auxiliary()}if(e.code==="KeyR")reset();return}if(e.code==="KeyB"&&!e.repeat){enterBeast();return}if(drive){if(e.code==="Escape")leaveBeast();if(e.code==="KeyR")reset();if(e.code==="KeyF"){pitch=.4;drive.distance=365}if(!e.repeat&&["KeyJ","KeyK","KeyL","KeyU","KeyI","KeyO","KeyH"].includes(e.code))manualAttack(({KeyJ:"fist",KeyK:"tail",KeyL:"beam",KeyU:"slam",KeyI:"rush",KeyO:"jump",KeyH:"special"})[e.code]);return}if(e.code==="KeyM")select(11);if(e.code==="KeyX")select(10);if(/^[0-9]$/.test(e.key))select((+e.key+9)%10,true);if(e.code==='KeyR')reset();if(e.code==='KeyF'){home()}}
 window.addEventListener('keyup',e=>{delete keys[e.code]},true)
 for(let el of document.querySelectorAll('#pad button')){
  el.style.touchAction='none'
@@ -8851,11 +8851,20 @@ function disembark(){
  vehicle=null;jet.visible=true;clearInput();next=0
  document.body.classList.remove('atHelm')
 }
+const b2Modes=[
+ {id:'nuclear',label:'Drop tactical nuke',volley:[1,0,9]},
+ {id:'buster',label:'Bunker buster',volley:[1,0,4]},
+ {id:'carpet',label:'Carpet bombing',volley:[12,.095,5.5]}
+]
 function helmLabels(){
  let v=vehicle,k=v.key
- aux.hidden=!['carrier','sub','ship','heli','jet'].includes(k)
+ aux.hidden=!['b2','carrier','sub','ship','heli','jet'].includes(k)
  aux.textContent='Space · '+(['ship','heli','jet'].includes(k)?(v.altFire?'Switch to missiles':k==='ship'?'Switch to gun':'Switch to cannon'):k==='sub'?(v.dive?'Surface':'Dive'):v.flying?'Return to carrier':'Launch fighter')
- v.label=v.altFire?(k==='ship'?'Naval gun':'Cannon burst'):v.flying?'Launch missile':({tank:'Fire main gun',howitzer:'Artillery fire',rocket:'Rocket barrage',jet:'Launch missile',heli:'Launch missile',drone:'Guided missile',ship:'Launch missile',carrier:'Launch fighter',sub:'Launch missile',battleship:'Fire broadside',flak:'Fire AA guns',strike:'Fire rockets',bomber:'Drop bombs',b2:'Drop tactical nuke'})[k]
+ v.label=v.altFire?(k==='ship'?'Naval gun':'Cannon burst'):v.flying?'Launch missile':({tank:'Fire main gun',howitzer:'Artillery fire',rocket:'Rocket barrage',jet:'Launch missile',heli:'Launch missile',drone:'Guided missile',ship:'Launch missile',carrier:'Launch fighter',sub:'Launch missile',battleship:'Fire broadside',flak:'Fire AA guns',strike:'Fire rockets',bomber:'Drop bombs'})[k]
+ if(k==='b2'){
+ v.label=b2Modes[v.mode].label
+ aux.textContent='Space · Switch weapon '+(v.mode+1)+'/3'
+ }
  salvoButton.textContent=v.label
  consoleBar.querySelector('strong').textContent=v.flying?'Carrier fighter':helm.selectedOptions[0].text
 }
@@ -8919,7 +8928,7 @@ function board(k){
  }
  v.zoom=.66
  }
- if(k==='b2'){v.tilt=.96;v.zoom=.93}
+ if(k==='b2'){v.mode=0;v.tilt=.96;v.zoom=.93}
  if(k==='ship')v.zoom=.73
  if(k==='jet'||k==='strike')v.zoom=.63
  if(k==='carrier'||k==='battleship')v.tilt=.59
@@ -8932,6 +8941,10 @@ function board(k){
 function auxiliary(){
  let v=vehicle
  if(!v)return
+ if(v.key==='b2'){
+ v.mode=(v.mode+1)%b2Modes.length
+ play(450,740,.12,.09)
+ }
  if(['heli','jet','ship'].includes(v.key))v.altFire=!v.altFire
  if(v.key==='sub'){v.dive=!v.dive;play(500,148,.62,.14)}
  if(v.key==='carrier'){
@@ -8957,14 +8970,22 @@ function vehicleShoot(){
  let k=v.flying?'jet':v.key,obj=v.flying?v.fighter:v.unit
  let end=target()||obj.position.clone().addScaledVector(obj.getWorldDirection(V()),330).setY(0)
  if(v.altFire)k=k==='ship'?'navalGun':'cannon'
- let [count,delay,cool]=({tank:[1,0,1.04],howitzer:[1,0,1.78],rocket:[10,.09,3.2],heli:[4,.16,1.7],ship:[2,.24,2.1],drone:[1,0,.87],navalGun:[2,.21,1.06],cannon:[7,.065,.48],battleship:[3,.14,1.85],sub:[1,0,1.6],jet:[2,.13,.91],strike:[4,.11,1.26],flak:[5,.075,.47],bomber:[6,.14,2.65],b2:[1,0,9]})[k]
+ let loadout=k==='b2'?b2Modes[v.mode]:null
+ let [count,delay,cool]=loadout?loadout.volley:({tank:[1,0,1.04],howitzer:[1,0,1.78],rocket:[10,.09,3.2],heli:[4,.16,1.7],ship:[2,.24,2.1],drone:[1,0,.87],navalGun:[2,.21,1.06],cannon:[7,.065,.48],battleship:[3,.14,1.85],sub:[1,0,1.6],jet:[2,.13,.91],strike:[4,.11,1.26],flak:[5,.075,.47],bomber:[6,.14,2.65]})[k]
  let missile=['jet','sub','strike','heli','ship','drone','rocket'].includes(k),bomb=k==='bomber'||k==='b2',gun=k==='flak'||k==='cannon'
  v.cd=cool
  for(let i=0;i<count;i++){
  let q=end.clone(),s=i%2?1:-1
  let muzzle={b2:V(0,-3,0),tank:V(0,5.2,18),howitzer:V(0,13,15),rocket:V((i%5-2)*1.62,10,2),heli:V(9*s,-1,3),ship:V(s*4,14,-10),drone:V(4*s,-1,3),navalGun:V(0,9,37),cannon:V(s*2,-1,9)}[k]
  if(k==='b2'){
+ if(loadout.id==='carpet'){
+ const across=(i%3-1)*48,along=(Math.floor(i/3)-1.5)*54
+ q.x+=across*Math.cos(v.angle)+along*Math.sin(v.angle)
+ q.z+=along*Math.cos(v.angle)-across*Math.sin(v.angle)
+ muzzle.x=(i%3-1)*4
+ }
  q.x=T.MathUtils.clamp(q.x,-1020,1020);q.z=T.MathUtils.clamp(q.z,-1020,1020)
+ if(loadout.id==='carpet')q.y=Math.max(0,elevation(q.x,q.z))
  }else if(bomb){
  let d=obj.getWorldDirection(V()).setY(0).normalize(),delta=end.clone().sub(obj.position).setY(0)
  q.copy(obj.position).addScaledVector(d,T.MathUtils.clamp(delta.dot(d),40,255)+i*26)
@@ -8973,18 +8994,36 @@ function vehicleShoot(){
  else if(i){q.x+=s*(gun?2:10);q.z+=i*(gun?1:6)}
  let g=acquireRound(missile,bomb)
  g.visible=true;g.position.copy(obj.position);g.scale.setScalar(.001)
- v.fire.push({g,obj,k,i,q,missile,bomb,gun,age:-delay*i,victim:bomb?null:end.victim,offset:muzzle||(k==='sub'?V(0,5,17):k==='battleship'?V((i-1)*3,14,54):gun?V(s*3,10,10):V(s*3,-3,1))})
+ v.fire.push({g,obj,k,i,q,loadout,missile,bomb,gun,age:-delay*i,victim:bomb?null:end.victim,offset:muzzle||(k==='sub'?V(0,5,17):k==='battleship'?V((i-1)*3,14,54):gun?V(s*3,10,10):V(s*3,-3,1))})
  }
+}
+function busterImpact(p){
+ const base=V(p.x,elevation(p.x,p.z),p.z)
+ const surface=base.clone().setY(Math.max(0,base.y))
+ impact(base,1)
+ dig(base,0,46)
+ effect(ring,0xffdf91,surface,3,.86,V(),92)
+ effect(sphere,0xffad48,surface,6,.52,V(0,45,0),32)
+ for(let j=0;j<16;j++){
+ const a=j*Math.PI/8
+ toss(surface,V(Math.cos(a)*34,72+24*Math.sin(3*a),Math.sin(a)*34),3)
+ }
+ play(104,27,1.65,.52,'triangle')
 }
 function vehicleRounds(v,dt){
  v.fire=v.fire.filter(r=>{
  r.age+=dt
  if(r.age<0)return true
+ if(r.buried){
+ if(r.age<r.duration+.36)return true
+ busterImpact(r.q)
+ return false
+ }
  if(!r.start){
  r.start=r.obj.localToWorld(r.offset)
  r.g.position.copy(r.start);r.g.scale.setScalar(r.gun?.57:r.bomb?1.4:1.2)
  r.duration=r.bomb?1.2:T.MathUtils.clamp(r.start.distanceTo(r.q)/(r.gun?740:470),r.k==='sub'?1:.28,3)
- play(r.gun?560:r.missile?1200:160,42,r.gun?.12:.5,.18,'noise')
+ play(r.gun?560:r.missile?1200:160,42,r.gun?.12:.5,r.loadout?.id==='carpet'?.07:.18,'noise')
  if(!r.bomb&&r.start.y>0)effect(sphere,0xffcc75,r.start,3,.16,V(),6)
  }
  let t=Math.min(1,r.age/r.duration)
@@ -8997,7 +9036,15 @@ function vehicleRounds(v,dt){
  if(r.missile&&p.y>0)puff(p,2,.46,false)
  if(t<1)return true
  r.g.visible=false
- if(r.k==='b2'){detonate(r.q,.58);return false}
+ if(r.loadout?.id==='nuclear'){detonate(r.q,.58);return false}
+ if(r.loadout?.id==='buster'){
+ r.buried=true
+ effect(ring,0xffcc70,r.q,2,.33,V(),25)
+ puff(r.q,9,.44,false)
+ fracture(r.q,0,18)
+ play(850,62,.35,.3,'noise')
+ return true
+ }
  impact(r.q,r.gun?2:r.k==='rocket'?4:r.missile||r.k==='howitzer'?1:0,r.victim)
  return false
  })
