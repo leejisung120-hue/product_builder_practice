@@ -37,7 +37,16 @@ module.exports=function field(en,names){
  <div class="actions"><a id="dailyLink" href="#daily">${t('무극으로 도전','Play as Mugeuk')} ↗</a><a class="go" href="#play">▶ ${play}</a></div>
  <div class="fine">${t('설치·가입 없이 바로 플레이　·　매일 자정 도시 교체 (한국 시간)','No install or signup · New city at midnight KST')}</div></div>
  <div class="stats">${t('도시 28곳　 /　 괴수 19종　 /　 조종 병기 14종','28 CITIES　 /　 19 CREATURES　 /　 14 VEHICLES')}</div></div></div>
- <div class="wrap">
+ <div class="wrap">${en?'':`
+<!-- AddToAny BEGIN -->
+<div id="shareLinks" role="group" aria-label="게임 공유" style="display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:10px;padding-top:22px">
+<span>게임 공유</span>
+<a href="https://www.addtoany.com/share#url=https%3A%2F%2Fproduct-builder-practice-5st.pages.dev%2F&amp;title=" target="_blank" rel="noopener noreferrer"><img src="https://static.addtoany.com/buttons/a2a.svg" alt="공유 옵션 더보기" width="32" height="32" style="width:32px;height:32px;background-color:royalblue;border-radius:6px"></a>
+<a href="https://www.addtoany.com/add_to/facebook?linkurl=https%3A%2F%2Fproduct-builder-practice-5st.pages.dev%2F&amp;linkname=" target="_blank" rel="noopener noreferrer"><img src="https://static.addtoany.com/buttons/facebook.svg" alt="페이스북 공유" width="32" height="32" style="width:32px;height:32px;background-color:royalblue;border-radius:6px"></a>
+<a href="https://www.addtoany.com/add_to/mastodon?linkurl=https%3A%2F%2Fproduct-builder-practice-5st.pages.dev%2F&amp;linkname=" target="_blank" rel="noopener noreferrer"><img src="https://static.addtoany.com/buttons/mastodon.svg" alt="마스토돈 공유" width="32" height="32" style="width:32px;height:32px;background-color:royalblue;border-radius:6px"></a>
+<a href="https://www.addtoany.com/add_to/email?linkurl=https%3A%2F%2Fproduct-builder-practice-5st.pages.dev%2F&amp;linkname=" target="_blank" rel="noopener noreferrer"><img src="https://static.addtoany.com/buttons/email.svg" alt="이메일 공유" width="32" height="32" style="width:32px;height:32px;background-color:royalblue;border-radius:6px"></a>
+</div>
+<!-- AddToAny END -->`}
  <section id="guide"><div class="tag">01　 /　 FIELD MANUAL</div><h2>${t('도시 파괴 게임 조작법과 모드 선택','City destruction game controls and modes')}</h2>
  <p>${t('DEMOLITION은 설치나 회원가입 없이 브라우저에서 혼자 즐기는 3D 도시 파괴 게임입니다. 건물이 무너지는 과정을 관찰하거나, 괴수와 방어군 중 한쪽을 직접 조종할 수 있습니다.','DEMOLITION is a single-player 3D city destruction game that runs in a browser without a download or account. Watch structures collapse or take control of a monster or a defending vehicle.')}</p>
  <h3>${t('처음에는 어떤 모드를 선택하면 좋을까요?','Which mode should I try first?')}</h3>

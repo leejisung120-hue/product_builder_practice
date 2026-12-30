@@ -7,6 +7,7 @@ const file=path=>require('url').pathToFileURL(require('path').resolve(path)).hre
  const urls=new Set(),titles=new Set(),descriptions=new Set(),alts=[]
  for(const path of ['index.html','en.html','guide/index.html','guide-en/index.html']){
  await p.goto(file(path))
+ assert.equal(await p.locator('#shareLinks a[target="_blank"] img[alt]').count(),path==='index.html'?4:0)
  assert(await p.evaluate(()=>{
  const records=[...document.querySelectorAll('script[type="application/ld+json"]')].map(n=>JSON.parse(n.textContent))
  if(document.querySelector('#cities')){
@@ -45,6 +46,11 @@ const file=path=>require('url').pathToFileURL(require('path').resolve(path)).hre
  for(const text of [document.title,document.querySelector('meta[name=description]').content,Array.from(document.querySelectorAll('h1,h2'),n=>n.textContent).join(' ')])
  if(!text.toLowerCase().includes(keyword))throw Error('Missing topic')
  return Promise.all(Array.from(document.images,async img=>{
+ if(img.closest('#shareLinks')){
+ const {width,height}=img.getBoundingClientRect()
+ if(width!==32||height!==32||!img.src.endsWith('.svg'))throw Error(img.src)
+ return 'share'
+ }
  img.loading='eager';await img.decode()
  const {width:w,height:h}=img.getBoundingClientRect()
  if(!img.currentSrc.endsWith('.webp')||!w||Math.abs(w/h-16/9)>.01)throw Error(img.currentSrc+' '+w+'x'+h)
