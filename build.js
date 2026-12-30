@@ -12,8 +12,12 @@ function translate(source){
  return dict[key]
  })
 }
+function cityData(en){
+ const rows=game.split('const cities=[')[1].split('\n]')[0]
+ return Array.from(rows.matchAll(/\['([^']+)','([^']+)'/g),m=>m.slice(1).map(s=>en?translate(s):s))
+}
 function buildPage(en){
- const cityNames=Array.from(game.split('const cities=[')[1].split('\n]')[0].matchAll(/\['([^']+)'/g),m=>en?translate(m[1]):m[1])
+ const cityNames=cityData(en).map(row=>row[0])
  if(cityNames.length!==28)throw Error('Check city list')
  const {head,html}=require('./field')(en,cityNames)
  const shell=en?translate(ui).replace('lang="ko"','lang="en"').replace('href="en.html" hreflang="en" aria-label="English">EN','href="index.html" hreflang="ko" aria-label="Korean">한국어'):ui
@@ -31,4 +35,4 @@ function buildPage(en){
 fs.writeFileSync('city-runtime.js',runtime)
 buildPage(false)
 buildPage(true)
-require('./guide-build')(ui)
+require('./guide-build')(ui,cityData)

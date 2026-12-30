@@ -1,7 +1,7 @@
 const fs=require('fs')
 const {attrs,dir:assets}=require('./web-images.cjs')
 const base='https://product-builder-practice-5st.pages.dev/'
-module.exports=function buildGuides(ui){
+module.exports=function buildGuides(ui,cityData){
  const tracking=ui.slice(ui.indexOf('<script async'),ui.indexOf('<style>'))
  for(const en of [false,true]){
  const t=(ko,english)=>en?english:ko,lang=t('ko','en'),dir=t('guide','guide-en')
@@ -19,7 +19,11 @@ module.exports=function buildGuides(ui){
  t('괴수 VS 인간 모드에서 강변에 괴수 한 마리를 소환하세요. 건물이 시야를 가리면 위에서 강의 방향을 확인하고 병기 직접 조종 메뉴에서 군함을 선택합니다.','In Monsters vs Humans, summon one creature on the waterfront. If towers obstruct your view, locate the river from above and select a warship in the vehicle menu.'),
  t('강을 따라 이동하며 마우스로 해안 쪽을 바라보세요. 전용 무기를 선택한 상태라면 같은 버튼을 다시 눌러 군함의 기본 사격으로 돌아갑니다. 방어군이 전멸해도 직접 조종은 계속할 수 있습니다.','Move along the river while looking toward the shore with the mouse. If a special weapon is active, press its button again to return to ship fire. You can keep piloting even after the defense force falls.')]]
  const keys=[['W A S D',t('이동','Move')],[t('우클릭 드래그 / 휠','Right drag / wheel'),t('시점 회전 / 거리 조절','Orbit / zoom')],['0 / B',t('괴수 소환 선택 / 직접 조종 전환','Select summon / toggle control')],['J K L U I O / H',t('괴수 기술 6종 / 궁극기','Six creature moves / ultimate')]]
- const schema={'@context':'https://schema.org','@type':'WebPage',name:title,url,description:desc,inLanguage:lang,about:{'@type':'VideoGame',name:'DEMOLITION',url:base+t('','en')},image:routes.map(r=>base+assets+'/'+r[1]+'-1440.webp')}
+ const cities=cityData(en)
+ const heading=t('어떤 도시와 명소를 선택할 수 있나요?','Which cities and landmarks can I explore?')
+ const catalog={'@type':'ItemList','@id':url+'#cities',name:heading,numberOfItems:cities.length,
+ itemListElement:cities.map(([name,description],i)=>({'@type':'ListItem',position:i+1,name,description,url:url+'#map-'+i}))}
+ const schema={'@context':'https://schema.org','@type':'WebPage',name:title,url,description:desc,inLanguage:lang,mainEntity:catalog,about:{'@type':'VideoGame',name:'DEMOLITION',url:base+t('','en')},image:routes.map(r=>base+assets+'/'+r[1]+'-1440.webp')}
  fs.mkdirSync(dir,{recursive:true})
  fs.writeFileSync(dir+'/index.html',`<!doctype html>
 <html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -35,11 +39,21 @@ ${tracking}
 body{margin:auto;padding:0 6vw 4rem;max-width:800px;background:#08111e;color:#e7eef7;font:17px/1.75 system-ui,sans-serif;word-break:keep-all;overflow-wrap:anywhere}
 nav,section,header{border-bottom:1px solid #314156;padding:2rem 0}nav,dl div{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap}
 a,dt,small{color:#c2ff68;font-weight:700;text-underline-offset:5px}h1,h2{line-height:1.25;text-wrap:balance}h1{font-size:clamp(2rem,5vw,3.3rem)}img{width:100%;height:auto;border-radius:12px}dd{margin:0}dl div{border-top:1px solid #293544;padding:.55rem 0}p,dd{color:#c4d2e1}.play{display:inline-block;padding:.65rem 1rem;background:#bafa5f;color:#08111e;border-radius:8px;text-decoration:none}
+#cities ul{padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:10px;list-style:none}
+#cities a{display:block;padding:14px 18px;border:1px solid #34485e;border-radius:8px;text-decoration:none;background:#101f30}
+#cities a:hover,#cities a:focus-visible,#cities li:target a{border-color:#bafa5f}
+#cities span{display:block;color:#c4d2e1;font-weight:400;font-size:.92rem}
 </style></head><body><nav><a href="${home}#home">/// DEMOLITION</a><a href="../${t('guide-en','guide')}/index.html" hreflang="${t('en','ko')}">${t('English','한국어')}</a></nav>
 <main><header><small>DEMOLITION　/　FIELD MANUAL</small><h1>${title}</h1><p>${desc}</p>
+<a href="#cities">${t('28개 도시별 명소와 시작 링크','Landmarks and launch links for all 28 maps')} ↓</a>
 <h2>${t('키보드와 마우스 조작법','Keyboard and mouse controls')}</h2><dl>${keys.map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
 <p>${t('소환 취소를 누르면 마지막으로 소환한 한 마리가 사라집니다. 전부 돌려보내려면 Shift를 누른 채 소환 취소를 클릭하세요.','Cancel Summon removes the newest creature. Hold Shift while clicking it to dismiss them all.')}</p></header>
-${routes.map(([id,img,h,alt,p,q],i)=>`<section><small>0${i+1}　/　03</small><h2>${h}</h2><img width="1440" height="810" ${i?'loading="lazy"':''} ${attrs(img,'guide')} alt="${alt}"><p>${p}</p><p>${q}</p><a class="play" href="${home}#play-${id}-1">${t(['서울 경복궁','대구 83타워','뉴욕 맨해튼'][i]+'에서 시작','Play in '+['Seoul','Daegu','New York'][i])} ↗</a></section>`).join('')}</main>
+${routes.map(([id,img,h,alt,p,q],i)=>`<section><small>0${i+1}　/　03</small><h2>${h}</h2><img width="1440" height="810" ${i?'loading="lazy"':''} ${attrs(img,'guide')} alt="${alt}"><p>${p}</p><p>${q}</p><a class="play" href="${home}#play-${id}-1">${t(['서울 경복궁','대구 83타워','뉴욕 맨해튼'][i]+'에서 시작','Play in '+['Seoul','Daegu','New York'][i])} ↗</a></section>`).join('')}
+<section id="cities"><small>DEMOLITION　/　MAPS</small><h2>${heading}</h2>
+<p>${t('DEMOLITION에는 실제 도시에서 영감을 받은 28개 가상 맵이 있습니다. 도시 이름을 누르면 해당 맵의 기본 시점에서 새 게임이 열립니다. 지형과 명소 사이 거리는 플레이에 맞게 조정했습니다.','DEMOLITION includes 28 fictional maps inspired by real cities. Select a city to start a new game at its default viewpoint. Terrain and distances between landmarks are adapted for gameplay.')}</p>
+<h3>${t('경기장과 바다를 한 맵에서 보려면 어디가 좋나요?','Which map combines a stadium and a coastal route?')}</h3>
+<p>${t('안산에서 시작해 상단 명소 메뉴에서 와스타디움을 선택하세요. 관중석과 트랙을 위에서 본 뒤 시화나래 달전망대, 탄도항과 누에섬 순으로 이동하면 방조제와 풍력발전기 세 기를 볼 수 있습니다.','Start in Ansan and choose Wa Stadium from the viewpoint menu. Look down into the stands, switch to Sihwa Narae Moon Observatory and finish at Tando Port and Nue Island to see the sea wall and three wind turbines.')}</p>
+<ul>${cities.map(([name,landmarks],i)=>`<li id="map-${i}"><a href="${home}#play-${i}-0">${name} ↗<span>${landmarks}</span></a></li>`).join('')}</ul></section></main>
 <nav><a href="${home}#help">${t('게임 이용 안내','Game help')}</a><a href="${home}#privacy">${t('개인정보 안내','Privacy')}</a></nav></body></html>\n`)
  }
  const pages=['','en','guide/','guide-en/']

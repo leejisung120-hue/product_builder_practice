@@ -10,6 +10,7 @@
 <link rel="canonical" href="https://product-builder-practice-5st.pages.dev/en"><link rel="alternate" hreflang="ko" href="https://product-builder-practice-5st.pages.dev/"><link rel="alternate" hreflang="en" href="https://product-builder-practice-5st.pages.dev/en">
 <meta property="og:title" content="DEMOLITION | 3D City Destruction Game with Monsters and Vehicles"><meta property="og:description" content="Play DEMOLITION, a 3D city destruction game with 28 cities, 19 monsters and 13 vehicles. Try guided routes in Seoul, Daegu and New York."><meta property="og:image" content="https://product-builder-practice-5st.pages.dev/media-v1/eclipse-1440.webp"><meta property="og:url" content="https://product-builder-practice-5st.pages.dev/en">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"DEMOLITION","description":"Play DEMOLITION, a 3D city destruction game with 28 cities, 19 monsters and 13 vehicles. Try guided routes in Seoul, Daegu and New York.","url":"https://product-builder-practice-5st.pages.dev/en","image":"https://product-builder-practice-5st.pages.dev/media-v1/eclipse-1440.webp","inLanguage":"en","gamePlatform":"Web browser","playMode":"https://schema.org/SinglePlayer"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","@id":"https://product-builder-practice-5st.pages.dev/en#help","inLanguage":"en","mainEntity":[{"@type":"Question","name":"Which South Korean cities can I play in DEMOLITION?","acceptedAnswer":{"@type":"Answer","text":"Choose Seoul for Gyeongbokgung, Daegu for 83 Tower, Busan for Gwangan Bridge, Incheon for Songdo or Ansan for Wa Stadium and Nue Island."}},{"@type":"Question","name":"Where is my daily score saved?","acceptedAnswer":{"@type":"Answer","text":"Your daily best and streak stay in this browser. They do not sync across devices and are removed when you clear site data. The daily city follows the calendar day in Korea."}},{"@type":"Question","name":"Why is the game screen blank?","acceptedAnswer":{"@type":"Answer","text":"Use a WebGL-capable browser. Enable graphics acceleration in Edge or Chrome and restart it. If performance drops, rebuild and start with a single creature. Reloading discards the battle."}},{"@type":"Question","name":"Why does my creature stay put?","acceptedAnswer":{"@type":"Answer","text":"Creatures attack in place by default. Turn on roaming to let autonomous creatures move around. During direct control, only movement input changes your ground position."}},{"@type":"Question","name":"How do I change the sound or time of day?","acceptedAnswer":{"@type":"Answer","text":"Check the sound switch and click inside the game. Light mode brings daylight and dark mode brings night. Look for headlights and street lamps after dark."}}]}</script>
 <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48 64x64 128x128 256x256">
 <link rel="apple-touch-icon" href="apple-touch-icon.png" sizes="180x180">
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-11YZMED5BZ"></script>
@@ -269,6 +270,10 @@ field .dailyBox{max-width:425px;border-top:1px solid #ffffff38;padding-top:16px}
 #copyNote{user-select:text;overflow-wrap:anywhere}
 @media(max-width:640px){#field .today,#todayBest,#field .fine{font-size:12px}#field .actions a{font-size:14px}.challenge #roundHUD{top:53px;width:94vw;justify-content:space-between;gap:6px;font-size:13px;padding:8px}#exitDay{font-size:12px;white-space:nowrap}}
 @media(max-height:500px){.challenge #roundHUD{top:43px;padding:5px 10px}#roundTip{display:inline;margin-left:10px}}
+
+#field .modeList{display:grid;grid-template-columns:auto 1fr;gap:14px 26px;padding:22px;border-left:3px solid var(--lime);background:#101b29}
+#field .modeList dt{font-weight:750;color:var(--lime)}#field .modeList dd{margin:0;color:#c4d2e1}
+@media(max-width:650px){#field .modeList{grid-template-columns:1fr;gap:6px}#field .modeList dd{margin-bottom:10px}}
 </style>
 <body><div id="field">
  <div class="bar"><a href="#home" class="brand"><span>///</span> DEMOLITION</a><div class="links"><a href="#guide">Play guide</a><a href="#tours">City tours</a><a href="#help">Help</a><a href="#privacy">Privacy</a></div><a href="index.html#home" class="lang">한국어</a></div>
@@ -282,6 +287,14 @@ field .dailyBox{max-width:425px;border-top:1px solid #ffffff38;padding-top:16px}
  <div class="stats">28 CITIES　 /　 19 CREATURES　 /　 13 VEHICLES</div></div></div>
  <div class="wrap">
  <section id="guide"><div class="tag">01　 /　 FIELD MANUAL</div><h2>City destruction game controls and modes</h2>
+ <p>DEMOLITION is a single-player 3D city destruction game that runs in a browser without a download or account. Watch structures collapse or take control of a monster or a defending vehicle.</p>
+ <h3>Which mode should I try first?</h3>
+ <dl class="modeList">
+ <dt>Free mode</dt><dd>Choose Free mode to compare impacts on the roof and base of the same building. Restore the city between attempts to start from the same conditions.</dd>
+ <dt>Monsters vs Humans</dt><dd>Summon a creature in this mode to trigger a military response. Press B to control the monster or choose a tank from the vehicle menu.</dd>
+ <dt><a href="#daily">Daily challenge ↗</a></dt><dd>For a short score run, summon the eclipse as Mugeuk, then attack twice more. Your score is the percentage of the city destroyed after the third move.</dd>
+ </dl>
+ <p><a href="guide-en/index.html#cities">Choose a starting map from 28 cities and their landmarks ↗</a></p>
  <p><a href="guide-en/index.html">Game controls and walkthroughs for Seoul, Daegu and New York ↗</a></p>
  <div class="columns"><div><h3>Trace a fracture in Free mode</h3>
  <p>In Seoul, drag with the right mouse button until two towers sit side by side. Drop a bomb near the top of one and near the base of the other. Watch where debris lands and which way the remaining floors tilt.</p>
@@ -303,6 +316,8 @@ field .dailyBox{max-width:425px;border-top:1px solid #ffffff38;padding-top:16px}
  <div><h3>As the defender</h3><p>Mugeuk has 6,000 HP and absorbs automated military fire. Take control yourself. Aim the Orbital Lance at a single point in a narrow street, or use Gravity Imploder or Plasma Wave when several creatures overlap.</p>
  <p>For a controlled comparison, leave roaming off and try each weapon at the same location. The buttons count down in seconds. Dismiss removes the latest summon, while Shift-click dismisses the whole group.</p></div></div></section>
  <section id="help"><div class="tag">04　 /　 SUPPORT</div><h2>Help</h2>
+ <details><summary>Which South Korean cities can I play in DEMOLITION?</summary><p>Choose Seoul for Gyeongbokgung, Daegu for 83 Tower, Busan for Gwangan Bridge, Incheon for Songdo or Ansan for Wa Stadium and Nue Island.</p></details>
+ <details><summary>Where is my daily score saved?</summary><p>Your daily best and streak stay in this browser. They do not sync across devices and are removed when you clear site data. The daily city follows the calendar day in Korea.</p></details>
  <details><summary>Why is the game screen blank?</summary><p>Use a WebGL-capable browser. Enable graphics acceleration in Edge or Chrome and restart it. If performance drops, rebuild and start with a single creature. Reloading discards the battle.</p></details>
  <details><summary>Why does my creature stay put?</summary><p>Creatures attack in place by default. Turn on roaming to let autonomous creatures move around. During direct control, only movement input changes your ground position.</p></details>
  <details><summary>How do I change the sound or time of day?</summary><p>Check the sound switch and click inside the game. Light mode brings daylight and dark mode brings night. Look for headlights and street lamps after dark.</p></details>
@@ -527,7 +542,9 @@ const dailyRun=(()=>{
  }
  function showPage(){
  const hash=location.hash
- const tour=/^#play-(0|1|11)-1$/.exec(hash)
+ const match=/^#play-(0|[1-9]\d?)-([01])$/.exec(hash)
+ const tour=match&&Number(match[1])<JSON.parse(byId('todayCity').dataset.names).length&&
+ (match[2]==='0'||['0','1','11'].includes(match[1]))?match:null
  const playing=hash==='#daily'||hash==='#play'||hash==='#comments'||!!tour||(!hash&&offline)
  doc.classList.toggle('reading',!playing)
  if(!playing){
@@ -540,7 +557,7 @@ const dailyRun=(()=>{
  window.scrollTo(0,0)
  if(!running){loading??=start();return}
  if(tour)dailyRun.stop()
- window.resumeCity?.(tour?Number(tour[1]):null)
+ window.resumeCity?.(tour?Number(tour[1]):null,tour?Number(tour[2]):0)
  dailyRun.enter(hash)
  }
  byId('fieldContact').onclick=()=>byId('contactOpen').click()

@@ -10,6 +10,7 @@
 <link rel="canonical" href="https://product-builder-practice-5st.pages.dev/"><link rel="alternate" hreflang="ko" href="https://product-builder-practice-5st.pages.dev/"><link rel="alternate" hreflang="en" href="https://product-builder-practice-5st.pages.dev/en">
 <meta property="og:title" content="도시 파괴 게임 DEMOLITION | 3D 괴수 소환과 병기 조종"><meta property="og:description" content="3D 도시 파괴 게임 DEMOLITION에서 28개 도시를 탐험하고 괴수 19종과 병기 13종을 직접 조종하세요. 서울, 대구, 뉴욕에서 시작하는 플레이 코스와 조작법을 확인하세요."><meta property="og:image" content="https://product-builder-practice-5st.pages.dev/media-v1/eclipse-1440.webp"><meta property="og:url" content="https://product-builder-practice-5st.pages.dev/">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"DEMOLITION","description":"3D 도시 파괴 게임 DEMOLITION에서 28개 도시를 탐험하고 괴수 19종과 병기 13종을 직접 조종하세요. 서울, 대구, 뉴욕에서 시작하는 플레이 코스와 조작법을 확인하세요.","url":"https://product-builder-practice-5st.pages.dev/","image":"https://product-builder-practice-5st.pages.dev/media-v1/eclipse-1440.webp","inLanguage":"ko","gamePlatform":"Web browser","playMode":"https://schema.org/SinglePlayer"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","@id":"https://product-builder-practice-5st.pages.dev/#help","inLanguage":"ko","mainEntity":[{"@type":"Question","name":"도시 파괴 게임에서 한국 도시는 어디를 선택할 수 있나요?","acceptedAnswer":{"@type":"Answer","text":"서울, 대구, 부산, 인천, 안산을 선택할 수 있습니다. 서울에서는 경복궁, 대구에서는 83타워, 부산에서는 광안대교, 인천에서는 송도, 안산에서는 와스타디움과 누에섬을 찾아보세요."}},{"@type":"Question","name":"오늘의 도전 기록은 어디에 저장되나요?","acceptedAnswer":{"@type":"Answer","text":"오늘의 최고 기록과 연속 도전 일수는 사용하는 브라우저에 저장됩니다. 기기 간에 동기화되지 않으며 사이트 데이터를 삭제하면 기록도 사라집니다. 도전 도시는 한국 시간 자정을 기준으로 정해집니다."}},{"@type":"Question","name":"게임 화면이 열리지 않으면 어떻게 하나요?","acceptedAnswer":{"@type":"Answer","text":"3D 그래픽을 지원하는 브라우저가 필요합니다. Edge나 Chrome의 그래픽 가속을 켜고 브라우저를 다시 시작해 보세요. 프레임이 느리다면 도시 복구 후 괴수 한 마리부터 시작하세요. 새로고침하면 전투 진행 상황이 사라집니다."}},{"@type":"Question","name":"괴수가 움직이지 않는 이유는 무엇인가요?","acceptedAnswer":{"@type":"Answer","text":"기본 설정은 제자리 공격입니다. 자동 이동을 켜면 직접 조종하지 않는 괴수들이 도시를 돌아다닙니다. 직접 조종 중에는 이동 키를 누를 때만 지상 위치가 바뀝니다."}},{"@type":"Question","name":"소리와 낮밤 설정은 어디에서 바꾸나요?","acceptedAnswer":{"@type":"Answer","text":"게임 상단에서 소리 버튼을 확인한 뒤 화면을 한 번 클릭하세요. 화이트 모드는 낮, 다크 모드는 밤으로 바뀝니다. 야간에는 자동차 전조등과 가로등을 비교해 보세요."}}]}</script>
 <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48 64x64 128x128 256x256">
 <link rel="apple-touch-icon" href="apple-touch-icon.png" sizes="180x180">
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-11YZMED5BZ"></script>
@@ -269,6 +270,10 @@ field .dailyBox{max-width:425px;border-top:1px solid #ffffff38;padding-top:16px}
 #copyNote{user-select:text;overflow-wrap:anywhere}
 @media(max-width:640px){#field .today,#todayBest,#field .fine{font-size:12px}#field .actions a{font-size:14px}.challenge #roundHUD{top:53px;width:94vw;justify-content:space-between;gap:6px;font-size:13px;padding:8px}#exitDay{font-size:12px;white-space:nowrap}}
 @media(max-height:500px){.challenge #roundHUD{top:43px;padding:5px 10px}#roundTip{display:inline;margin-left:10px}}
+
+#field .modeList{display:grid;grid-template-columns:auto 1fr;gap:14px 26px;padding:22px;border-left:3px solid var(--lime);background:#101b29}
+#field .modeList dt{font-weight:750;color:var(--lime)}#field .modeList dd{margin:0;color:#c4d2e1}
+@media(max-width:650px){#field .modeList{grid-template-columns:1fr;gap:6px}#field .modeList dd{margin-bottom:10px}}
 </style>
 <body><div id="field">
  <div class="bar"><a href="#home" class="brand"><span>///</span> DEMOLITION</a><div class="links"><a href="#guide">플레이 가이드</a><a href="#tours">도시 탐험</a><a href="#help">이용 안내</a><a href="#privacy">개인정보 안내</a></div><a href="en.html#home" class="lang">EN</a></div>
@@ -282,6 +287,14 @@ field .dailyBox{max-width:425px;border-top:1px solid #ffffff38;padding-top:16px}
  <div class="stats">도시 28곳　 /　 괴수 19종　 /　 조종 병기 13종</div></div></div>
  <div class="wrap">
  <section id="guide"><div class="tag">01　 /　 FIELD MANUAL</div><h2>도시 파괴 게임 조작법과 모드 선택</h2>
+ <p>DEMOLITION은 설치나 회원가입 없이 브라우저에서 혼자 즐기는 3D 도시 파괴 게임입니다. 건물이 무너지는 과정을 관찰하거나, 괴수와 방어군 중 한쪽을 직접 조종할 수 있습니다.</p>
+ <h3>처음에는 어떤 모드를 선택하면 좋을까요?</h3>
+ <dl class="modeList">
+ <dt>자유 파괴</dt><dd>같은 건물의 위층과 아래층을 따로 공격해 보고 싶다면 자유 파괴를 고르세요. 두 실험 사이에 도시 복구를 눌러 같은 조건에서 비교할 수 있습니다.</dd>
+ <dt>괴수 VS 인간</dt><dd>군대가 출동하는 전투를 원한다면 이 모드에서 괴수를 소환하세요. B로 괴수를 조종하거나 병기 직접 조종 메뉴에서 전차를 선택하세요.</dd>
+ <dt><a href="#daily">오늘의 도전 ↗</a></dt><dd>짧게 기록을 겨루려면 무극으로 검은 태양을 먼저 쓰고 두 번 더 공격하세요. 세 번째 공격 후 도시 파괴율이 점수가 됩니다.</dd>
+ </dl>
+ <p><a href="guide/index.html#cities">28개 도시와 대표 명소를 보고 시작 위치 고르기 ↗</a></p>
  <p><a href="guide/index.html">도시 파괴 조작법과 서울·대구·뉴욕 플레이 공략 ↗</a></p>
  <div class="columns"><div><h3>자유 파괴에서 균열 관찰하기</h3>
  <p>처음에는 서울에서 우클릭으로 시점을 옆으로 돌려 고층 건물 두 동을 나란히 놓아 보세요. 한쪽은 꼭대기, 다른 쪽은 아래층을 폭탄으로 맞혀 보세요. 파편이 떨어지는 위치와 남은 층이 기울어지는 방향을 비교하면 충돌 지점에 따른 차이가 드러납니다.</p>
@@ -303,6 +316,8 @@ field .dailyBox{max-width:425px;border-top:1px solid #ffffff38;padding-top:16px}
  <div><h3>방어군의 시점</h3><p>무극의 체력은 6,000입니다. 자동 방어군의 탄환은 흡수되므로 직접 공격해야 합니다. 좁은 골목에서는 궤도 관통창으로 한 지점을 노리고, 여러 괴수가 겹치면 중력 압축탄이나 플라스마 파동으로 범위를 넓혀 보세요.</p>
  <p>비교 실험을 하려면 자동 이동을 끈 채 같은 곳에서 전용 무기를 하나씩 써 보세요. 재사용 시간이 끝날 때까지 남은 초는 각 버튼에 표시됩니다. 소환 취소를 누르면 가장 최근 한 마리, Shift와 함께 누르면 전부 물러납니다.</p></div></div></section>
  <section id="help"><div class="tag">04　 /　 SUPPORT</div><h2>이용 안내</h2>
+ <details><summary>도시 파괴 게임에서 한국 도시는 어디를 선택할 수 있나요?</summary><p>서울, 대구, 부산, 인천, 안산을 선택할 수 있습니다. 서울에서는 경복궁, 대구에서는 83타워, 부산에서는 광안대교, 인천에서는 송도, 안산에서는 와스타디움과 누에섬을 찾아보세요.</p></details>
+ <details><summary>오늘의 도전 기록은 어디에 저장되나요?</summary><p>오늘의 최고 기록과 연속 도전 일수는 사용하는 브라우저에 저장됩니다. 기기 간에 동기화되지 않으며 사이트 데이터를 삭제하면 기록도 사라집니다. 도전 도시는 한국 시간 자정을 기준으로 정해집니다.</p></details>
  <details><summary>게임 화면이 열리지 않으면 어떻게 하나요?</summary><p>3D 그래픽을 지원하는 브라우저가 필요합니다. Edge나 Chrome의 그래픽 가속을 켜고 브라우저를 다시 시작해 보세요. 프레임이 느리다면 도시 복구 후 괴수 한 마리부터 시작하세요. 새로고침하면 전투 진행 상황이 사라집니다.</p></details>
  <details><summary>괴수가 움직이지 않는 이유는 무엇인가요?</summary><p>기본 설정은 제자리 공격입니다. 자동 이동을 켜면 직접 조종하지 않는 괴수들이 도시를 돌아다닙니다. 직접 조종 중에는 이동 키를 누를 때만 지상 위치가 바뀝니다.</p></details>
  <details><summary>소리와 낮밤 설정은 어디에서 바꾸나요?</summary><p>게임 상단에서 소리 버튼을 확인한 뒤 화면을 한 번 클릭하세요. 화이트 모드는 낮, 다크 모드는 밤으로 바뀝니다. 야간에는 자동차 전조등과 가로등을 비교해 보세요.</p></details>
@@ -527,7 +542,9 @@ const dailyRun=(()=>{
  }
  function showPage(){
  const hash=location.hash
- const tour=/^#play-(0|1|11)-1$/.exec(hash)
+ const match=/^#play-(0|[1-9]\d?)-([01])$/.exec(hash)
+ const tour=match&&Number(match[1])<JSON.parse(byId('todayCity').dataset.names).length&&
+ (match[2]==='0'||['0','1','11'].includes(match[1]))?match:null
  const playing=hash==='#daily'||hash==='#play'||hash==='#comments'||!!tour||(!hash&&offline)
  doc.classList.toggle('reading',!playing)
  if(!playing){
@@ -540,7 +557,7 @@ const dailyRun=(()=>{
  window.scrollTo(0,0)
  if(!running){loading??=start();return}
  if(tour)dailyRun.stop()
- window.resumeCity?.(tour?Number(tour[1]):null)
+ window.resumeCity?.(tour?Number(tour[1]):null,tour?Number(tour[2]):0)
  dailyRun.enter(hash)
  }
  byId('fieldContact').onclick=()=>byId('contactOpen').click()

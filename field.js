@@ -22,7 +22,11 @@ module.exports=function field(en,names){
 <script type="application/ld+json">${JSON.stringify({'@context':'https://schema.org','@type':'VideoGame',name:'DEMOLITION',description:desc,url,image:base+dir+'/eclipse-1440.webp',inLanguage:en?'en':'ko',gamePlatform:'Web browser',playMode:'https://schema.org/SinglePlayer'})}</script>`
  const key=(a,b)=>`<div><kbd>${a}</kbd><span>${b}</span></div>`
  const card=(id,view,img,name,caption,route)=>`<article><img width="1440" height="810" loading="lazy" ${attrs(img,'card')} alt="${caption}"><div><h3>${name}</h3><p>${route}</p><a href="#play-${id}-${view}">${t(''+name+'에서 시작','Play in '+name+'')} ↗</a></div></article>`
- const qa=(q,a)=>`<details><summary>${q}</summary><p>${a}</p></details>`
+ const answers=[]
+ function qa(q,a){
+ answers.push({'@type':'Question',name:q,acceptedAnswer:{'@type':'Answer',text:a}})
+ return `<details><summary>${q}</summary><p>${a}</p></details>`
+ }
  const html=`<div id="field">
  <div class="bar"><a href="#home" class="brand"><span>///</span> DEMOLITION</a><div class="links"><a href="#guide">${guide}</a><a href="#tours">${cities}</a><a href="#help">${help}</a><a href="#privacy">${privacy}</a></div><a href="${lang}#home" class="lang">${t('EN','한국어')}</a></div>
  <div class="hero" id="home"><img ${attrs('eclipse','hero')} fetchpriority="high" width="1440" height="810" alt="${t('서울 상공에서 검은 태양을 부르는 무극의 실제 플레이 장면','Mugeuk eclipses the sky above Seoul during gameplay')}">
@@ -35,6 +39,14 @@ module.exports=function field(en,names){
  <div class="stats">${t('도시 28곳　 /　 괴수 19종　 /　 조종 병기 13종','28 CITIES　 /　 19 CREATURES　 /　 13 VEHICLES')}</div></div></div>
  <div class="wrap">
  <section id="guide"><div class="tag">01　 /　 FIELD MANUAL</div><h2>${t('도시 파괴 게임 조작법과 모드 선택','City destruction game controls and modes')}</h2>
+ <p>${t('DEMOLITION은 설치나 회원가입 없이 브라우저에서 혼자 즐기는 3D 도시 파괴 게임입니다. 건물이 무너지는 과정을 관찰하거나, 괴수와 방어군 중 한쪽을 직접 조종할 수 있습니다.','DEMOLITION is a single-player 3D city destruction game that runs in a browser without a download or account. Watch structures collapse or take control of a monster or a defending vehicle.')}</p>
+ <h3>${t('처음에는 어떤 모드를 선택하면 좋을까요?','Which mode should I try first?')}</h3>
+ <dl class="modeList">
+ <dt>${t('자유 파괴','Free mode')}</dt><dd>${t('같은 건물의 위층과 아래층을 따로 공격해 보고 싶다면 자유 파괴를 고르세요. 두 실험 사이에 도시 복구를 눌러 같은 조건에서 비교할 수 있습니다.','Choose Free mode to compare impacts on the roof and base of the same building. Restore the city between attempts to start from the same conditions.')}</dd>
+ <dt>${t('괴수 VS 인간','Monsters vs Humans')}</dt><dd>${t('군대가 출동하는 전투를 원한다면 이 모드에서 괴수를 소환하세요. B로 괴수를 조종하거나 병기 직접 조종 메뉴에서 전차를 선택하세요.','Summon a creature in this mode to trigger a military response. Press B to control the monster or choose a tank from the vehicle menu.')}</dd>
+ <dt><a href="#daily">${t('오늘의 도전','Daily challenge')} ↗</a></dt><dd>${t('짧게 기록을 겨루려면 무극으로 검은 태양을 먼저 쓰고 두 번 더 공격하세요. 세 번째 공격 후 도시 파괴율이 점수가 됩니다.','For a short score run, summon the eclipse as Mugeuk, then attack twice more. Your score is the percentage of the city destroyed after the third move.')}</dd>
+ </dl>
+ <p><a href="${en?'guide-en':'guide'}/index.html#cities">${t('28개 도시와 대표 명소를 보고 시작 위치 고르기','Choose a starting map from 28 cities and their landmarks')} ↗</a></p>
  <p><a href="${en?'guide-en':'guide'}/index.html">${t('도시 파괴 조작법과 서울·대구·뉴욕 플레이 공략','Game controls and walkthroughs for Seoul, Daegu and New York')} ↗</a></p>
  <div class="columns"><div><h3>${t('자유 파괴에서 균열 관찰하기','Trace a fracture in Free mode')}</h3>
  <p>${t('처음에는 서울에서 우클릭으로 시점을 옆으로 돌려 고층 건물 두 동을 나란히 놓아 보세요. 한쪽은 꼭대기, 다른 쪽은 아래층을 폭탄으로 맞혀 보세요. 파편이 떨어지는 위치와 남은 층이 기울어지는 방향을 비교하면 충돌 지점에 따른 차이가 드러납니다.','In Seoul, drag with the right mouse button until two towers sit side by side. Drop a bomb near the top of one and near the base of the other. Watch where debris lands and which way the remaining floors tilt.')}</p>
@@ -56,6 +68,8 @@ module.exports=function field(en,names){
  <div><h3>${t('방어군의 시점','As the defender')}</h3><p>${t('무극의 체력은 6,000입니다. 자동 방어군의 탄환은 흡수되므로 직접 공격해야 합니다. 좁은 골목에서는 궤도 관통창으로 한 지점을 노리고, 여러 괴수가 겹치면 중력 압축탄이나 플라스마 파동으로 범위를 넓혀 보세요.','Mugeuk has 6,000 HP and absorbs automated military fire. Take control yourself. Aim the Orbital Lance at a single point in a narrow street, or use Gravity Imploder or Plasma Wave when several creatures overlap.')}</p>
  <p>${t('비교 실험을 하려면 자동 이동을 끈 채 같은 곳에서 전용 무기를 하나씩 써 보세요. 재사용 시간이 끝날 때까지 남은 초는 각 버튼에 표시됩니다. 소환 취소를 누르면 가장 최근 한 마리, Shift와 함께 누르면 전부 물러납니다.','For a controlled comparison, leave roaming off and try each weapon at the same location. The buttons count down in seconds. Dismiss removes the latest summon, while Shift-click dismisses the whole group.')}</p></div></div></section>
  <section id="help"><div class="tag">04　 /　 SUPPORT</div><h2>${help}</h2>
+ ${qa(t('도시 파괴 게임에서 한국 도시는 어디를 선택할 수 있나요?','Which South Korean cities can I play in DEMOLITION?'),t('서울, 대구, 부산, 인천, 안산을 선택할 수 있습니다. 서울에서는 경복궁, 대구에서는 83타워, 부산에서는 광안대교, 인천에서는 송도, 안산에서는 와스타디움과 누에섬을 찾아보세요.','Choose Seoul for Gyeongbokgung, Daegu for 83 Tower, Busan for Gwangan Bridge, Incheon for Songdo or Ansan for Wa Stadium and Nue Island.'))}
+ ${qa(t('오늘의 도전 기록은 어디에 저장되나요?','Where is my daily score saved?'),t('오늘의 최고 기록과 연속 도전 일수는 사용하는 브라우저에 저장됩니다. 기기 간에 동기화되지 않으며 사이트 데이터를 삭제하면 기록도 사라집니다. 도전 도시는 한국 시간 자정을 기준으로 정해집니다.','Your daily best and streak stay in this browser. They do not sync across devices and are removed when you clear site data. The daily city follows the calendar day in Korea.'))}
  ${qa(t('게임 화면이 열리지 않으면 어떻게 하나요?','Why is the game screen blank?'),t('3D 그래픽을 지원하는 브라우저가 필요합니다. Edge나 Chrome의 그래픽 가속을 켜고 브라우저를 다시 시작해 보세요. 프레임이 느리다면 도시 복구 후 괴수 한 마리부터 시작하세요. 새로고침하면 전투 진행 상황이 사라집니다.','Use a WebGL-capable browser. Enable graphics acceleration in Edge or Chrome and restart it. If performance drops, rebuild and start with a single creature. Reloading discards the battle.'))}
  ${qa(t('괴수가 움직이지 않는 이유는 무엇인가요?','Why does my creature stay put?'),t('기본 설정은 제자리 공격입니다. 자동 이동을 켜면 직접 조종하지 않는 괴수들이 도시를 돌아다닙니다. 직접 조종 중에는 이동 키를 누를 때만 지상 위치가 바뀝니다.','Creatures attack in place by default. Turn on roaming to let autonomous creatures move around. During direct control, only movement input changes your ground position.'))}
  ${qa(t('소리와 낮밤 설정은 어디에서 바꾸나요?','How do I change the sound or time of day?'),t('게임 상단에서 소리 버튼을 확인한 뒤 화면을 한 번 클릭하세요. 화이트 모드는 낮, 다크 모드는 밤으로 바뀝니다. 야간에는 자동차 전조등과 가로등을 비교해 보세요.','Check the sound switch and click inside the game. Light mode brings daylight and dark mode brings night. Look for headlights and street lamps after dark.'))}
@@ -70,5 +84,6 @@ module.exports=function field(en,names){
  <div class="end">DEMOLITION　 <a href="#home">${t('맨 위로','Back to top')} ↑</a></div></div></div>`
  const round=`<div id="roundHUD"><div><span id="roundCity"></span><div id="roundTip"></div></div><button id="exitDay">${t('자유 플레이','Free play')}</button></div>
  <dialog id="recap" aria-labelledby="roundTitle"><div class="roundTag">DEMOLITION　 /　 DAILY</div><h2 id="roundTitle"></h2><div id="roundScore"></div><p id="roundBest"></p><p id="nextCity"></p><button id="retryDay">${t('다시 도전','Retry')}</button><button id="copyDay">${t('기록 공유 링크 복사','Copy score and link')}</button><button id="keepPlaying">${t('자유 플레이 계속하기','Continue in free play')}</button><div id="copyNote" role="status"></div></dialog>`
- return {head,html:html+round+'<div id="loadState" hidden role="status">'+t("도시 불러오는 중…","Loading city…")+'</div>'}
+ const faq={'@context':'https://schema.org','@type':'FAQPage','@id':url+'#help',inLanguage:en?'en':'ko',mainEntity:answers}
+ return {head:head+'\n<script type="application/ld+json">'+JSON.stringify(faq)+'</script>',html:html+round+'<div id="loadState" hidden role="status">'+t("도시 불러오는 중…","Loading city…")+'</div>'}
 }

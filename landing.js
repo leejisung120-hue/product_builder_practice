@@ -25,7 +25,9 @@
  }
  function showPage(){
  const hash=location.hash
- const tour=/^#play-(0|1|11)-1$/.exec(hash)
+ const match=/^#play-(0|[1-9]\d?)-([01])$/.exec(hash)
+ const tour=match&&Number(match[1])<JSON.parse(byId('todayCity').dataset.names).length&&
+ (match[2]==='0'||['0','1','11'].includes(match[1]))?match:null
  const playing=hash==='#daily'||hash==='#play'||hash==='#comments'||!!tour||(!hash&&offline)
  doc.classList.toggle('reading',!playing)
  if(!playing){
@@ -38,7 +40,7 @@
  window.scrollTo(0,0)
  if(!running){loading??=start();return}
  if(tour)dailyRun.stop()
- window.resumeCity?.(tour?Number(tour[1]):null)
+ window.resumeCity?.(tour?Number(tour[1]):null,tour?Number(tour[2]):0)
  dailyRun.enter(hash)
  }
  byId('fieldContact').onclick=()=>byId('contactOpen').click()

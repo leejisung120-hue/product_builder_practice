@@ -9174,12 +9174,12 @@ window.pauseCity=()=>{
  clearInput()
  if(audio?.state==='running')audio.suspend()
 }
-window.resumeCity=id=>{
+window.resumeCity=(id,view=1)=>{
  clearInput()
  if(id!==null){
  city.value=String(id);reset()
  const views=id===11?daeguViews:portViews
- views.value='1';views.onchange()
+ if(view){views.value=String(view);views.onchange()}
  }
  if(audio&&on)audio.resume().catch(()=>{})
  prev=performance.now()

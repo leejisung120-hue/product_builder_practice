@@ -7,6 +7,17 @@ const file=path=>require('url').pathToFileURL(require('path').resolve(path)).hre
  const urls=new Set(),titles=new Set(),descriptions=new Set(),alts=[]
  for(const path of ['index.html','en.html','guide/index.html','guide-en/index.html']){
  await p.goto(file(path))
+ assert(await p.evaluate(()=>{
+ const records=[...document.querySelectorAll('script[type="application/ld+json"]')].map(n=>JSON.parse(n.textContent))
+ if(document.querySelector('#cities')){
+ const links=[...document.querySelectorAll('#cities li a')]
+ const items=records[0].mainEntity.itemListElement
+ return links.length===28&&items.length===28&&items.every((row,i)=>links[i].hash==='#play-'+i+'-0'&&links[i].textContent.startsWith(row.name)&&links[i].textContent.endsWith(row.description))
+ }
+ const details=[...document.querySelectorAll('#help details')]
+ const faq=records.find(r=>r['@type']==='FAQPage').mainEntity
+ return details.length===faq.length&&faq.every((q,i)=>details[i].querySelector('summary').textContent===q.name&&details[i].querySelector('p').textContent===q.acceptedAnswer.text)
+ }))
  const data=await p.evaluate(()=>{
  const one=s=>document.querySelector(s)
  return [one('link[rel=canonical]').href,document.title,one('meta[name=description]').content,
@@ -41,6 +52,9 @@ const file=path=>require('url').pathToFileURL(require('path').resolve(path)).hre
  console.log(path,width,sizes.join(' '))
  }}
  for(const dir of ['guide','guide-en']){
+ await game.goto(file(dir+'/index.html'))
+ await game.click('#map-27 a')
+ await game.waitForFunction(()=>window.resumeCity&&cityId===27&&portViews.value==='0')
  for(const id of [0,11,1]){
  await game.goto(file(dir+'/index.html'))
  await game.click('a[href$="#play-'+id+'-1"]')
