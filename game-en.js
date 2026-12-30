@@ -432,6 +432,196 @@ function banks(z){
  let t=Math.max(0,(510-z)/330)
  return [-43-156*Math.min(1,Math.sqrt(t))-.068*(510-z),-43+222*Math.min(1,t**.75)-.068*(510-z)]
 }
+// Street-level districts. Each building has its own fracture root; plazas stay on the terrain.
+function metroDetails(tokyo,root,icon,walls){
+ const ivory=mat(0xeee6cf),iron=mat(0x334352),silver=mat(0xacbdc9),glass=mat(0x234963),gold=mat(0xd49e47)
+ const lamp=basic(0xffdd98),ice=basic(0xb6ecff),beacon=basic(0xff4b38),stone=mat(0xb9aa90)
+ const block=(g,c,x,y,z,w,h,d)=>box(x,y,z,w,h,d,c,g)
+ function tube(g,m,x,y,z,b,t,h,n=16){
+ let o=mesh(new T.CylinderGeometry(t,b,h,n),m,g);o.position.set(x,y,z);return o}
+ function oval(g,m,x,y,z,w,h,d){
+ let o=mesh(new T.SphereGeometry(1,16,10),m,g);o.position.set(x,y,z);o.scale.set(w,h,d);return o}
+ function bar(g,m,a,b,w){
+ let p=V(...a),v=V(...b).sub(p),o=block(g,m,...p.addScaledVector(v,.5).toArray(),w,v.length(),w)
+ o.quaternion.setFromUnitVectors(V(0,1,0),v.normalize());return o}
+ function pavement(x,z,w,d,paint){
+ const tex=texture(768,768,c=>{c.scale(768/w,768/d);c.translate(w/2,d/2);paint(c)})
+ const o=mesh(new T.PlaneGeometry(w,d),new T.MeshStandardMaterial({map:tex,emissive:0x353535,emissiveMap:tex}),root)
+ o.rotation.x=-Math.PI/2;o.position.set(x,.34,z);maskSurface(o)
+ }
+ function sign(g,x,y,z,w,h,text,color,angle=0){
+ const map=texture(384,256,c=>{
+ let grad=c.createLinearGradient(0,0,320,255);grad.addColorStop(0,color);grad.addColorStop(1,'#151533')
+ c.fillStyle=grad;c.fillRect(0,0,384,256)
+ c.strokeStyle='#ffffff77';c.lineWidth=7;c.strokeRect(11,11,362,234)
+ for(let i=0;i<4;i++){c.beginPath();c.arc(305,44,34+i*19,0,6.29);c.stroke()}
+ c.fillStyle='white';c.font='italic 900 92px Arial,sans-serif';c.textAlign='center';c.fillText(text,192,148,335)
+ c.font='bold 22px Arial';c.fillText(tokyo?'TOKYO    /    03':'NYC    /    212',192,211)
+ })
+ const o=mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map,side:T.DoubleSide}),g)
+ o.position.set(x,y,z);o.rotation.y=angle
+ }
+ function crossing(x,z){
+ const r=tokyo?73: 50
+ pavement(x,z,r*2,r*2,c=>{
+ c.fillStyle='#777984';c.fillRect(-r,-r,2*r,2*r)
+ for(let angle of [0,Math.PI/2,tokyo?.68:.35]){
+ c.save();c.rotate(angle);c.fillStyle='#363a46';c.fillRect(-r*2,-13,r*4,26)
+ for(let s of [-1,1]){
+ c.fillStyle='#eda959';c.fillRect(s*31,-.32,s*r,.64)
+ c.fillStyle='#ebebe3'
+ for(let j=-6;j<=6;j++)c.fillRect(s*26-4,j*2,8,1.12)
+ }
+ c.restore()}
+ c.rotate(tokyo?-.67:.35);c.fillStyle='#e2e3dc'
+ for(let i=-12;i<=12;i++)c.fillRect(i*1.8,-3.7,.92,7.4)
+ })
+ const colors=['#ee3158','#117dff','#f68313','#8525ec','#069e99','#df1767']
+ const names=tokyo?['渋谷','HIKARI','夜空','TOKYO','音楽','青空']:['BROADWAY','NOVA','NYC','EAST','METRO','WAVE']
+ for(let [i,[a,b]] of [[-1,-1],[1,-1],[-1,0],[1,0],[-1,1],[1,1],[0,-1]].entries()){
+ const w=tokyo?32:22,d=w*.87,h=(tokyo?41:57)+(i*19)%42
+ const g=icon(x+a*(tokyo?48:36),z+b*(tokyo?47:33),w,h+5),side= -a
+ block(g,walls[(i+2)%walls.length].material[0],0,h/2,0,w,h,d)
+ block(g,iron,0,h,0,w+1,2,d+1)
+ block(g,silver,0,h+2,0,w*.42,4,d*.36)
+ for(let j=0;j<3;j++){
+ let n=(i*2+j)%6,y=12+j*(tokyo?11:15)
+ if(b<=0)sign(g,0,y,d*.5+.4,w*.94,tokyo?10:14,names[n],colors[n])
+ if(a)sign(g,side*(w*.5+.34),y,0,d*.89,tokyo?10:14,names[(n+1)%6],colors[(n+2)%6],side*Math.PI/2)
+ }
+ for(let j=-2;j<=2;j++)block(g,j%2?lamp:glass,j*w*.18,3,d*.5+.2,w*.15,4,.6)
+ }
+ for(let s of [-1,1])for(let t of [-1,1]){
+ let X=x+s*18,Z=z+t*18
+ block(root,iron,X,4,Z,.38,8,.38)
+ block(root,iron,X,8,Z,3.6,1.6,1)
+ for(let j=-1;j<=1;j++)block(root,j===s?beacon:ice,X+j,8,Z+.58,.6,.65,.2)
+ }
+ }
+ if(!tokyo){
+ // Liberty Island, star-shaped fort, pedestal and patinated figure.
+ const patina=mat(0x579f8e),fold=mat(0x36796f),sun=basic(0xffba32)
+ const X=-353,Z=406
+ tube(root,stone,X,.1,Z,67,63,4,12);tube(root,mat(0x58764b),X,2.2,Z,61,61,.6,12)
+ for(let i=0;i<11;i++){
+ let a=i*2*Math.PI/11
+ block(root,stone,X+Math.sin(a)*32,4,Z+Math.cos(a)*32,17,4,17).rotation.y=a+.78
+ }
+ let g=icon(X,Z, 60,112)
+ tube(g,stone,0,6,0,36,33,7,11)
+ for(let [y,w,h,m] of [[11,37,5,iron],[16,32,5,stone],[27,26,18,stone],[37,30,3,ivory],[41,25,6,stone],[45,28,2,ivory],[47,20,3,iron]])block(g,m,0,y,0,w,h,w)
+ for(let i=-3;i<=3;i++)for(let s of [-1,1]){
+ block(g,iron,i*3,41,s*12.55,1.4,3,.24);block(g,iron,s*12.55,41,i*3,.24,3,1.4)}
+ tube(g,patina,0,61,0,10,5.3,26)
+ tube(g,patina,0,77,0,5.3,8,12)
+ for(let j=0;j<18;j++){
+ let a=j*Math.PI/9
+ bar(g,j%3?patina:fold,[10*Math.sin(a),49,10*Math.cos(a)],[5*Math.sin(a+.5),74,5*Math.cos(a+.5)],1.38)
+ }
+ for(let j=0;j<4;j++)bar(g,fold,[-6,80-j*2,4],[5,73-j*2,5],1.2)
+ oval(g,patina,0,87,0,4.5,6,4.3);tube(g,fold,0,90,0,5,4,2)
+ for(let j=-3;j<=3;j++){
+ let a=j*.44
+ bar(g,patina,[4*Math.sin(a),89+3*Math.cos(a),0],[10*Math.sin(a),90+9*Math.cos(a),0],1)
+ }
+ bar(g,patina,[-6,80,0],[-11,89,1],4.7);bar(g,patina,[-11,89,1],[-12,100,2],3)
+ tube(g,fold,-12,101,2,1,3,6);tube(g,gold,-12,104,2,3.6,3.6,1)
+ oval(g,sun,-12,107,2,2.3,4,2.1)
+ bar(g,patina,[6,81,0],[10,72,4],4)
+ block(g,fold,8,77,6,7,12,2).rotation.z=-.37
+ // Midtown: limestone setbacks and a stainless, stepped art deco crown.
+ for(let [x,z,spire] of [[-54,41,false],[ 50,-97,true]]){
+ let g=icon(x,z,40,spire?184:210)
+ let m=spire?silver:stone
+ for(let [y,h,w] of [[0,21,39],[21,29,32],[50, 60,24],[110,21,19],[131,14,15]]){
+ block(g,walls[spire?2:1].material[0],0,y+h/2,0,w,h,w)
+ for(let s of [-1,1])for(let i=-3;i<=3;i++){
+ block(g,m,i*w*.135,y+h/2,s*w*.5,.83,h,.58)
+ block(g,m,s*w*.5,y+h/2,i*w*.135,.58,h,.83)
+ }
+ block(g,m,0,y+h,0,w+.8,1,w+.8)
+ }
+ if(spire){
+ for(let i=0;i<6;i++){
+ let r=11-i*1.6
+ tube(g,silver,0,144+i*4,0,r,r-1.44,5,8)
+ tube(g,ice,0,146+i*4,0,r-.5,r-.8,.68,8)
+ }
+ tube(g,silver,0,175,0,1.55,.18,18)
+ }else{
+ for(let i=0;i<4;i++)tube(g,i%2?lamp:ivory,0,149+i*6,0,8-i*1.3,7-i*1.3,6,8)
+ tube(g,iron,0,189,0,1.5,.28,41)
+ }
+ tube(g,beacon,0,spire?184:210,0,.78,.78,1)
+ }
+ crossing(-166,-12)
+ return
+ }
+
+ crossing(-305,70)
+ const red=mat(0xb4321e),tile=mat(0x32494d),brick=mat(0x9d4938)
+ // Senso-ji courtyard
+ pavement(170,-490,142,136,c=>{
+ c.fillStyle='#687f54';c.fillRect(-71,-68,142,136)
+ c.fillStyle='#bfb4a2';c.fillRect(-57,-56,114,85);c.fillRect(-13,0,26,68)
+ c.strokeStyle='#ded5c5'
+ for(let i=-6;i<=6;i++)c.strokeRect(-12,i*10,24,10)})
+ for(let [x,z,n,w] of [[126,-509,5,29],[170,-515,1,52],[170,-446,1,32]]){
+ let g=icon(x,z,w,n===5?83:35)
+ for(let i=0;i<n;i++){
+ let y=i*13,r=w*.5-i
+ block(g,stone,0,y+1,0,r*1.46,2,r*1.35)
+ for(let s of [-1,1])for(let a of [-.62,0,.62])if(a||z!==-446)tube(g,red,r*a,y+7,s*r*.48,1,1,12)
+ if(z!==-446)block(g,ivory,0,y+6,0,r,11,r*.88)
+ block(g,red,0,y+11,0,r*1.65,2,r*1.43)
+ tube(g,tile,0,y+15,0,r*1.4,r*.46,6,4).rotation.y=.785
+ for(let s of [-1,1])for(let t of [-1,1])bar(g,tile,[s*r*.67,y+13,t*r*.8],[s*r,y+15,t*r],1.4)
+ }
+ if(n===5){
+ tube(g,gold,0,73,0,.8,.2,20)
+ for(let i=0;i<7;i++)tube(g,gold,0,70+i*1.3,0,2,2,.5)
+ }else if(z===-446){oval(g,red,0,6,6,4,5,4);sign(g,0,6,10,5,6,'雷門','#ce2411')}
+ }
+ // Marunouchi station
+ let station=icon(100,-121,133,35)
+ block(station,brick,0,8,0,130,16,18)
+ for(let i=0;i<4;i++)block(station,ivory,0,i*5+.8,0,131,.7,19)
+ for(let i=-15;i<=15;i++)for(let j=0;j<3;j++)block(station,j===0?lamp:glass,i*4,3+j*5,9.1,2,3,.4)
+ for(let x of [-48,0,48]){
+ tube(station,brick,x,10,4,12,12,20,8)
+ for(let j=0;j<8;j++)tube(station,ivory,x+11.8*Math.cos(j*.785),10,4+11.8*Math.sin(j*.785),.68,.68,20)
+ tube(station,ivory,x,20,4,13,13,1,8)
+ oval(station,tile,x,21,4,12,x?9:4,12)
+ tube(station,gold,x,x?31:26,4,1,.24,5)
+ }
+ sign(station,0,14,15.6,12,5,'東京駅','#512e24')
+ // Shinjuku twin towers
+ let hall=icon(-421,-260,86,164)
+ block(hall,walls[2].material[0],0,47,0,76,94,36)
+ for(let s of [-1,1]){
+ let x=s*22
+ block(hall,walls[2].material[0],x,122,0,31,60,34)
+ for(let j=-2;j<=2;j++)block(hall,silver,x+j*7,76,18,1.6,152,2)
+ for(let j=0;j<4;j++)block(hall,j%2?glass:silver,x,153+3*j,0,30-j*4,3,32-j*4)
+ tube(hall,beacon,x,164,0,.65,.65,2)
+ }
+ // Rainbow Bridge
+ for(let s of [-1,1]){
+ let x=20+s*112,z=530
+ block(root,iron,x,23,z,224,4,16)
+ for(let t of [-1,1]){
+ let Z=z+t*9
+ block(root,ivory,x,43,Z,4,90,4)
+ block(root,beacon,x,89,Z,1,2,1)
+ const point=j=>[x+j*14,32+53*(1-Math.abs(j)/8)**2,Z]
+ for(let j=-8;j<8;j++){
+ bar(root,j< -3?ice:j>3?beacon:lamp,point(j),point(j+1),.88)
+ bar(root,silver,point(j),[x+j*14,24,Z],.45)
+ }}
+ for(let h of [21,67,83])block(root,ivory,x,h,z,5,4,22)
+ bar(root,iron,[x+s*112,23,z],[x+s*197,2,z],4).scale.z=16
+ }
+}
 function makeNY(){
  seed=781234
  nySky=mesh(new T.SphereGeometry(3800,32,16),new T.ShaderMaterial({side:T.BackSide,depthWrite:false,vertexShader:'varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:`
@@ -470,7 +660,7 @@ function makeNY(){
  let geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(verts,3));geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));geo.setIndex(idx);geo.computeVertexNormals()
  let island=mesh(geo,new T.MeshStandardMaterial({map:asphalt,side:T.DoubleSide}),ny);maskSurface(island);island.receiveShadow=true
  const stone=mat(0x917561),steel=mat(0x364456),light=basic(0xffcb73),grass=mat(0x294b36)
- let piers=nyBatch(steel,700),lights=nyBatch(light,2600),treesNY=nyBatch(grass,1600)
+ let piers=nyBatch(steel,1700),lights=nyBatch(light,2600),treesNY=nyBatch(grass,1600)
  maskSurface(piers);maskSurface(treesNY);maskSurface(lights);treesNY.geometry=new T.IcosahedronGeometry(1,0)
  function beam(g,x,y,z,w,h,d){put(g,g.count++,x,y,z,w,h,d)}
  for(let z=-679;z<505;z+=2)for(let x of banks(z)){
@@ -480,8 +670,20 @@ function makeNY(){
  for(let i=0;i<1300;i++){
  let z=i<680?443+rnd()*61:-502+rnd()*325,[a,b]=banks(z)
  let x=i<680?a+rnd()*(b-a):-118+rnd()*99
+ if(((x+68)/40)**2+((z+416)/46)**2<1||((x+68)/30)**2+((z+320)/36)**2<1||((x+68)/23)**2+((z+240)/18)**2<1)continue
  beam(treesNY,x,3,z,2+rnd()*4,2+rnd()*5,3+rnd()*3)}
- box(-68,.18,-339,108,.4,337,grass,ny)
+ const park=texture(432,1348,c=>{
+ c.scale(4,4);c.translate(54,168.5);c.fillStyle='#527443';c.fillRect(-54,-169,108,338)
+ c.strokeStyle='#cec49e';c.lineWidth=1.6
+ for(let s of [-1,1]){
+ c.beginPath()
+ for(let i=-168;i<=168;i++)c.lineTo(s*(39+7*Math.sin(i*.061)),i)
+ c.stroke()}
+ for(let z of [-128,-23,64,124]){c.beginPath();c.moveTo(-54,z);c.bezierCurveTo(-14,z+21,21,z-19,54,z);c.stroke()}
+ for(let [z,w,d,col] of [[-77,39,44,'#4286a2'],[19,29,36,'#88a949'],[99,22,17,'#5991a2']]){
+ c.fillStyle=col;c.beginPath();c.ellipse(0,z,w,d,.21,0,Math.PI*2);c.fill();c.stroke()}
+ })
+ box(-68,.18,-339,108,.4,337,new T.MeshStandardMaterial({map:park}),ny)
  for(let k=0;k<8;k++){
  let tex=texture(256,512,c=>{
  c.fillStyle=['#996951','#c6ac8d','#999493','#47546a','#4d6678','#6c8393','#355370','#7b543e'][k];c.fillRect(0,0,256,512)
@@ -559,6 +761,7 @@ function makeNY(){
  box(0,(y+f/2)*h,0,w*r,f*h,w*r,nyWalls[k].material[0],g).castShadow=true
  box(0,h*.862,0,w*.23,1,w*.23,light,g)
  }
+ metroDetails(false,ny,icon,nyWalls)
 }
 function newYork(){
  if(!nySky)makeNY()
@@ -575,6 +778,7 @@ function newYork(){
  for(let i=-12;i<=6;i++)for(let j=-27;j<19;j++){
  let z=j*24+6,x=i*24-z*.068,[lo,hi]=banks(z)
  if(x<lo+11||x>hi-11||z>440||z< -168&&z> -515&&x>-128&&x< -6)continue
+ if(Math.abs(x+166)<49&&Math.abs(z+12)<50)continue
  if(nyIcons.some(t=>Math.abs(x-t.x)<t.w*.5+11&&Math.abs(z-t.z)<t.w*.5+11))continue
  let intensity=Math.max(Math.exp(-((z-275)**2)/24000),Math.exp(-((z+82)**2)/17000))
  let h=11+rnd()*20+intensity*(15+rnd()**2*78)
@@ -849,7 +1053,7 @@ function waterDistance(k,x,z){
  if(k===2){
  let d=z-bay(x),u=Math.round((x-20)/170)
  if(Math.abs(u)<=5){let a=u*170+20,b=bay(a);d=Math.min(d,Math.max(Math.abs(x-a)-54,Math.abs(z-b-146)-70),Math.max(Math.abs(x-a)-4,Math.abs(z-b+20)-170))}
- return d
+ return Math.max(d,25-Math.abs(x-415-66*Math.sin(z*.008)))
  }
  if(k===3)return 47-Math.abs(z-seine(x))
  if(k===4)return Math.max(shore(z)-x,(1-Math.sqrt(lagoon(x,z)))*100,21-Math.abs(z+335+68*Math.sin(x*.009)))
@@ -2230,8 +2434,6 @@ function neighborhoodView(k,j,[name,x,z,r,h]){
 const portTours={
  27:ansanViews,
  ...Object.fromEntries([
- [1,376,.081,['One World Trade Center',-129,222,99],['Manhattan',0,-160,65]],
- [2,302,.12,['Tokyo Tower',-64,0,60],['Skytree',284,-400,96]],
  [3,306,.195,['Eiffel Tower',-90,0,75],['Arc de Triomphe',-319,-152,12]],
  [4,382,.105,['Burj Khalifa',4,17,165],['Burj Al Arab',-507,131,45]],
  [5,342,.22,['The Shard',-133,-11,75],['London Eye',145,280,40]],
@@ -2245,6 +2447,10 @@ const portTours={
  [14,420,.115,['Golden Gate Bridge',0,277,28],['Transamerica Pyramid',66,-127,72]]
  ].map(([id,d,p,...sites])=>[id,[[cities[id][0]+' skyline',0,id===1?185:0,d,p,0,0],...sites.map(([name,x,z,h],j)=>[name,x,z,h>80?218:151,.31,j?.46:-.38,h-28])]])),
 
+ 1:[['New York skyline',0,185,376,.081,0,0],['One World Trade Center',-129,222,267,.31,-.38,80],['Manhattan',0,-160,151,.31,.46,37],
+ ['Statue of Liberty',-353,406,148,.21,.19,26],['Times Square',-166,-12,99,1.1,.03,-19],['Empire State Building',-54,41,245,.45,-.24,64],['Chrysler Building',50,-97,214,.47,.79,52],['Central Park',-68,-339,238,1.12,-.1,-35],['Brooklyn Bridge',275,148,192,.42,.24,-17]],
+ 2:[['Tokyo skyline',0,0,302,.12,0,0],['Tokyo Tower',-64,0,192,.31,-.38,34],['Skytree',284,-400,255,.31,.46,60],
+ ['Shibuya Crossing',-305,70,115,1.02,.02,-26],['Tokyo Station',100,-121,94,.43,.02,-25],['Senso-ji, Asakusa',170,-490,138,.64,-.23,-10],['Tokyo Metropolitan Government Building',-421,-260,192,.39,.27,31],['Rainbow Bridge',20,530,224,.32,.39,-39]],
  0:[['Seoul skyline',0,-20,310,.095,0,0],['Gyeongbokgung Palace',-290,-181,278,.83,.06,35],['Gwanghwamun Gate',-290,-114,78,.235,-.1,-4],['Cheong Wa Dae · Blue House',-290,-496,137,.37,.14,0],['Geunjeongjeon Hall',-290,-265,81,.33,.3,-3],['Gyeonghoeru Pavilion',-375,-303,78,.42,-.32,-9]],
  ...Object.fromEntries(worldSites.map((sites,i)=>[21+i,[
  [cities[21+i][0]+' skyline',0,42,438,.32,-.14,21+i*7],
@@ -3096,6 +3302,12 @@ function makeDistrict(k){
  const amber=basic(0xffba53),white=basic(0xfff5d7),red=basic(0xff4e2a),iron=mat(0x554636)
  if(tokyo||paris){
  let g=icon(tokyo?-64:-90,0,80,tokyo?179:167)
+ if(tokyo){
+ for(let y of [66,70,110]){
+ let w=y===110?10:23
+ box(0,y,0,w,3,w,mat(0x36465b),g)
+ for(let s of [-1,1])for(let j=-4;j<=4;j++)box(j*w*.104,y,s*w*.51,w*.075,1.6,.4,amber,g)
+ }}
  let stages=tokyo?[[0,31],[21,21],[46,12],[68,8],[91,6],[115,3],[134,1.5]]:[[0,39],[27,24],[55,14],[84,8],[109,5],[137,3],[145,2]]
  for(let i=1;i<stages.length;i++){
  let [y,w]=stages[i-1],[h,r]=stages[i],color=tokyo?(i%3===2?white:red):iron
@@ -3128,8 +3340,14 @@ function makeDistrict(k){
  for(let j=0;j<(tokyo?9:4);j++)cyl(g,tokyo&&j%2?red:white,0,(tokyo?134:145)+j*5+2.5,0,1.7-j*.14,1.5-j*.14,5)
  }
  if(tokyo){
+ metroDetails(true,group,icon,walls)
  let g=icon(284,-400,40,246),steel=mat(0xb5c9e9),violet=basic(0xb686ff)
  cyl(g,steel,0,84,0,11,3,168)
+ for(let j=0;j<10;j++){
+ let r=14-j,y=2+j*13
+ cyl(g,j%3?steel:violet,0,y,0,r,r,1)
+ for(let s of [-1,1])rod(g,steel,[s*r*.72,y,r*.72],[-s*(r-1)*.72,y+13,(r-1)*.72],.88)
+ }
  for(let i=0;i<9;i++){
  let c=Math.cos(i*.698),s=Math.sin(i*.698);rod(g,i%3?steel:violet,[c*15,0,s*15],[c*4,172,s*4],1.5)}
  for(let [y,r] of [[137,15],[173,10]]){
@@ -3187,6 +3405,7 @@ function loadDistrict(k){
  }
  for(let j=-26;j<26;j++)for(let i=-26;i<26;i++){
  let x=i*40+20,z=j*40+20
+ if(k===2&&((Math.abs(x+305)<72&&Math.abs(z-70)<72)||(Math.abs(x-170)<76&&Math.abs(z+490)<72)))continue
  if(coast(k,x,z)||elevation(x,z)>1||icons.some(t=>Math.abs(t.x-x)<t.w/2+16&&Math.abs(t.z-z)<t.w/2+16))continue
  if(k===3&&(Math.abs(x+90)<67&&z<60&&z>0||Math.abs(x+90)<80&&z>-430&&z<57||Math.hypot(x+319,z+152)<54))continue
  if(k===4&&(lagoon(x,z)<1.37||Math.abs(x-shore(z))<22||rnd()<.15))continue
@@ -3194,6 +3413,9 @@ function loadDistrict(k){
  if(k===2){
  let center=Math.min(Math.hypot(x+320,z+223),Math.hypot(x-136,z+17))
  h=9+r*r*(50+121*Math.exp(-center/122));if(z>100&&Math.abs(x)<180)h*=.59;if(x>150&&z> -320&&z<129)h*=.58
+ if(Math.abs(x-100)<113&&z>-85&&z<86)h=Math.min(h,12+r*11)
+ if(Math.abs(x-170)<150&&Math.abs(z+490)<160)h*=.49
+ if(Math.abs(x+64)<76&&z>0&&z<175)h*=.39
  }
  if(k===3){w=33+rnd()*4;d=27+rnd()*9;h=11+r*12;if(z>170&&z<310)h*=.66;if(x< -443&&z< -420)h=35+rnd()*92}
  if(k===4){
@@ -3546,6 +3768,8 @@ function layStreets(){
  for(let t=-limit;t<=limit;t+=5){
  let x=vertical?line:t,z=vertical?t:line
  let dry=cityId===0?!(span(z)>0&&Math.abs(x-river(z))<span(z)+7):cityId===1?x>banks(z)[0]+6&&x<banks(z)[1]-6:!coast(cityId,x,z)
+ if(cityId===1&&Math.abs(x+166)<50&&Math.abs(z+12)<50)dry=false
+ if(cityId===2&&((Math.abs(x+305)<73&&Math.abs(z-70)<73)||(Math.abs(x-170)<71&&Math.abs(z+490)<68)))dry=false
  if(cityId===0&&inRoyalGrounds(x,z,3))dry=false
  if(cityId>=18&&civicZone(cityId,x,z))dry=false
  if(cityId===11&&(Math.hypot(x+180,z-32)<164||Math.abs(x-43)<23&&z> -201&&z<42))dry=false
@@ -9457,6 +9681,7 @@ function frame(t){
  if(cityId===1){
  cam.position.y+=57*alt/376+portLift;nySky.position.copy(cam.position);harbor.material.uniforms.time.value=t*.001
  jet.scale.multiplyScalar(.35);jet.position.y=-3.44
+ if(+portViews.value){jet.position.x=-Math.min(10.6,cam.aspect*6.25);jet.position.y=-4.6;jet.scale.multiplyScalar(.73)}
  }
  }
  if(district){
@@ -9466,7 +9691,7 @@ function frame(t){
  if(cityId===11)cam.position.y+=daeguLift
  cam.position.y+=([0,0,32,53,82][cityId]??68)*alt/300
  jet.scale.multiplyScalar(.46);jet.position.y=-3.95
- if(cityId>=18){jet.position.x=-Math.min(10.6,cam.aspect*6.25);jet.position.y=-4.6;jet.scale.multiplyScalar(.76)}
+ if(cityId>=18||cityId===2&&+portViews.value){jet.position.x=-Math.min(10.6,cam.aspect*6.25);jet.position.y=-4.6;jet.scale.multiplyScalar(.76)}
  }
  district.horizon.position.copy(cam.position)
  }
