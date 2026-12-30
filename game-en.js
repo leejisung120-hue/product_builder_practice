@@ -2434,9 +2434,7 @@ function neighborhoodView(k,j,[name,x,z,r,h]){
 const portTours={
  27:ansanViews,
  ...Object.fromEntries([
- [3,306,.195,['Eiffel Tower',-90,0,75],['Arc de Triomphe',-319,-152,12]],
  [4,382,.105,['Burj Khalifa',4,17,165],['Burj Al Arab',-507,131,45]],
- [5,342,.22,['The Shard',-133,-11,75],['London Eye',145,280,40]],
  [6,342,.22,['Opera House',-58,60,15],['Harbour Bridge',-276,65,25]],
  [7,342,.22,['CN  Tower',-60,55,85],['Stadium Dome',62,52,10]],
  [8,414,.135,['Oriental Pearl',-136,-129,85],['Shanghai Tower',64,-102,116]],
@@ -2451,6 +2449,10 @@ const portTours={
  ['Statue of Liberty',-353,406,148,.21,.19,26],['Times Square',-166,-12,99,1.1,.03,-19],['Empire State Building',-54,41,245,.45,-.24,64],['Chrysler Building',50,-97,214,.47,.79,52],['Central Park',-68,-339,238,1.12,-.1,-35],['Brooklyn Bridge',275,148,192,.42,.24,-17]],
  2:[['Tokyo skyline',0,0,302,.12,0,0],['Tokyo Tower',-64,0,192,.31,-.38,34],['Skytree',284,-400,255,.31,.46,60],
  ['Shibuya Crossing',-305,70,115,1.02,.02,-26],['Tokyo Station',100,-121,94,.43,.02,-25],['Senso-ji, Asakusa',170,-490,138,.64,-.23,-10],['Tokyo Metropolitan Government Building',-421,-260,192,.39,.27,31],['Rainbow Bridge',20,530,224,.32,.39,-39]],
+ 3:[['Paris skyline',0,0,306,.195,0,0],['Eiffel Tower',-90,0,210,.28,.21,36],['Arc de Triomphe',-319,-152,68,.29,.28,-15],
+ ['Louvre Museum',102,-64,131,.59,.06,-34],['Notre-Dame Cathedral',368,87,98,.33,.38,-6],['Sacré-Cœur, Montmartre',-296,-429,139,.36,-.31,13],['Grande Arche, La Défense',-585,-581,162,.31,.29,19],['Seine',17,155,201,.49,-1.18,-41],['Champ de Mars',-90,-206,241,.47,3.12,-36]],
+ 5:[['London skyline',0,0,342,.22,0,0],['The Shard',-344,220,205,.32,.42,34],['London Eye',145,280,158,.29,-.33,16],
+ ['Big Ben and Palace of Westminster',-83,-11,198,.36,.17,14],['Tower Bridge',-215,76,120,.35,-1.24,-12],['St Paul’s Cathedral',180,-190,136,.35,.34,10],['The Gherkin',-370,-174,170,.32,.44,22],['Buckingham Palace',388,-51,130,.41,.1,-29],['Thames',0,135,234,.54,-.88,-47]],
  0:[['Seoul skyline',0,-20,310,.095,0,0],['Gyeongbokgung Palace',-290,-181,278,.83,.06,35],['Gwanghwamun Gate',-290,-114,78,.235,-.1,-4],['Cheong Wa Dae · Blue House',-290,-496,137,.37,.14,0],['Geunjeongjeon Hall',-290,-265,81,.33,.3,-3],['Gyeonghoeru Pavilion',-375,-303,78,.42,-.32,-9]],
  ...Object.fromEntries(worldSites.map((sites,i)=>[21+i,[
  [cities[21+i][0]+' skyline',0,42,438,.32,-.14,21+i*7],
@@ -2879,6 +2881,149 @@ daeguViews.onchange=()=>{
  daeguLift=lift;pos.set(x,0,z);alt=dist;pitch=tilt;yaw=angle;clearInput()
 }
 
+function riverCapitals(k,icon,bar,cyl){
+ const cream=mat(0xefe1c4),sand=mat(0xc3a178),slate=mat(0x434859),white=mat(0xf6f1df),gold=mat(0xce9636),blue=mat(0x317ba2),glass=mat(0x447696),light=basic(0xffdb91)
+ const b=(g,m,x,y,z,w,h,d)=>box(x,y,z,w,h,d,m,g)
+ function dome(g,m,x,y,z,r,h){
+ let o=mesh(new T.SphereGeometry(1,24,12,0,Math.PI*2,0,Math.PI/2),m,g)
+ o.position.set(x,y,z);o.scale.set(r,h,r)}
+ function roof(g,x,y,z,w,h,m=slate){
+ let o=cyl(g,m,x,y+h/2,z,w*.707,.18,h,4)
+ o.geometry.rotateY(Math.PI/4);return o}
+ function wing(g,x,z,w,h,d,m,side=false){
+ const part=(c,a,y,f,u,v,l)=>side?b(g,c,x+f,y,z+a,l,v,u):b(g,c,x+a,y,z+f,u,v,l)
+ part(m,0,h/2,0,w,h,d)
+ for(let j=0;j<=3;j++)part(cream,0,j*h/3+.5,0,w+1,1,d+1)
+ part(slate,0,h+2,0,w,3,d)
+ for(let i=3;i<w;i+=6){
+ for(let j=0;j<3;j++)part((i+j)%5?slate:light,i-w/2,(j+.52)*h/3,d/2,2.5,h*.21,.6)
+ part(cream,i-w/2,h+3,d*.36,2,3,2)}
+ }
+ function rotunda(g,x,z,y,r,m){
+ cyl(g,cream,x,y+6,z,r,r,12)
+ for(let j=0;j<16;j++){
+ let a=j*Math.PI/8
+ cyl(g,white,x+r*Math.cos(a),y+6,z+r*Math.sin(a),1,1,12,8)}
+ cyl(g,sand,x,y+12,z,r+2,r+2,2)
+ dome(g,m,x,y+13,z,r+1,r*1.27)
+ cyl(g,gold,x,y+16+r*1.27,z,1.6,.45,8)
+ }
+ if(k===3){
+ // Cour Napoleon
+ let g=icon(102,-64,160,39)
+ b(g,sand,0,.44,0,156,.7,148)
+ wing(g,0,-59,150,24,22,cream)
+ for(let s of [-1,1]){
+ wing(g,60*s,7,114,21,22,sand,true)
+ for(let z of [-57,58]){
+ b(g,cream,60*s,14,z,26,28,26);roof(g,60*s,28,z,27,11)}
+ for(let t of [-1,1])b(g,blue,s*31,1,t*28,18,.5,22)}
+ const crystal=new T.MeshStandardMaterial({color:0x7ed7ef,metalness:.42,roughness:.13,transparent:true,opacity:.76,side:T.DoubleSide})
+ roof(g,0,1,7,50,32,crystal)
+ for(let s of [-1,1])for(let t of [-1,1]){
+ bar(g,white,[s*25,1,7+t*25],[0,33,7],.7)
+ for(let i=1;i<9;i++){
+ let u=i/9
+ bar(g,cream,[s*25,1,7+t*(50*u-25)],[s*25*u,33-32*u,7+t*25*u],.26)
+ bar(g,cream,[s*(50*u-25),1,7+t*25],[s*25*u,33-32*u,7+t*25*u],.26)
+ }}
+ // Notre-Dame
+ g=icon(368,87,106,88)
+ b(g,cream,0,17,0,49,34,90)
+ b(g,slate,0,36,0,26,14,86)
+ for(let s of [-1,1]){
+ b(g,cream,s*17,30,37,16,60,19)
+ for(let y of [22,38,59])b(g,sand,s*17,y,37,18,2,21)
+ for(let i=-1;i<=1;i++){
+ b(g,slate,s*17+i*4,49,47,2.3,14,1)
+ if(s===1)b(g,slate,i*15,8,46,8,14,2)}
+ for(let j=-4;j<=2;j++){
+ bar(g,cream,[s*14,38,j*10],[s*33,17,j*10],2.6)
+ b(g,cream,s*33,9,j*10,3,19,4)}
+ }
+ for(let [r,m,z] of [[9,sand,46],[7,glass,47]])cyl(g,m,0,29,z,r,r,1,24).rotation.x=Math.PI/2
+ for(let i=0;i<8;i++)b(g,cream,0,29,48,.5,14,.6).rotation.z=i*Math.PI/8
+ cyl(g,slate,0,65,-4,5,0,46,8)
+ // Montmartre
+ g=icon(-296,-429,124,106)
+ for(let j=0;j<10;j++)b(g,sand,0,1+j*1.5,0,120-j*4,1.7,118-j*6)
+ b(g,white,0,25,0,74,23,46)
+ for(let s of [-1,1])rotunda(g,s*26,2,36,10,white)
+ cyl(g,cream,0,47,0,19,19,22)
+ rotunda(g,0,0,58,18,white)
+ for(let j=-2;j<=2;j++){
+ b(g,slate,j*12,23,23,8,15,1)
+ dome(g,white,j*12,36,19,6,7)}
+ // Grande Arche
+ g=icon(-585,-581,116,109)
+ for(let s of [-1,1]){
+ b(g,white,s*45,54,0,21,108,51)
+ b(g,glass,s*45,54,26,16,103,1)
+ for(let i=0;i<20;i++)b(g,white,s*45,4+5*i,27,17,.6,1)}
+ b(g,white,0,99,0,111,20,52)
+ for(let i=0;i<9;i++)b(g,cream,0,i,0,84,1,90-i*6)
+ return
+ }
+ // Westminster
+ let g=icon(-54,-17,117,69)
+ wing(g,0,0,115,32,37,sand)
+ for(let i=-4;i<=4;i++){
+ b(g,cream,12*i,19,19,1.6,38,2)
+ roof(g,12*i,38,19,3,6)}
+ for(let x of [-49,49]){
+ b(g,sand,x,25,0,19,50,40)
+ roof(g,x,50,0,21,17)
+ for(let s of [-1,1])for(let t of [-1,1])cyl(g,gold,x+9*s,53,18*t,1.5,.1,15)}
+ // Shard
+ g=icon(-344,220,69,194)
+ for(let s of [-1,1])for(let t of [-1,1]){
+ const h=177+s*10+t*6
+ let panel=cyl(g,s===t?glass:blue,6*s,h/2,6*t,25,1,h,4)
+ panel.rotation.y=.785
+ for(let j=1;j<=4;j++)bar(g,white,[s*(j*4),0,t*24],[s*6,h,t*6],.47)
+ }
+ for(let i=1;i<23;i++){
+ let r=23-i*.86
+ b(g,i%5?glass:light,0,7*i,r,2*r,.52,.7)}
+ // Tower Bridge on the existing river crossing
+ for(let s of [-1,1]){
+ let z=shoreline(5,-215)+s*40
+ g=icon(-215,z,31,74)
+ for(let t of [-1,1]){
+ b(g,cream,t*11,30,0,10,60,20)
+ for(let h of [10,26,45,59])b(g,sand,t*11,h,0,12,1.5,22)
+ roof(g,t*11,60,0,13,14)
+ for(let j=0;j<5;j++)b(g,slate,t*16,16+j*9,0,1,5,7)
+ for(let j of [-1,1])cyl(g,gold,t*15,63,j*9,.9,.1,12)
+ b(g,blue,t*9,48,-s*20,3,4,40)
+ for(let j=0;j<8;j++){
+ let at=u=>[t*9,12+39*(1-u/8)**2,s*u*6]
+ bar(g,blue,at(j),at(j+1),1.6)
+ bar(g,white,at(j),[t*9,9,s*j*6],.7)}
+ }
+ b(g,cream,0,39,0,23,27,18);roof(g,0,52,0,22,18)}
+ // St Paul's
+ g=icon(180,-190,112,107)
+ wing(g,0,-9,100,28,43,cream)
+ b(g,cream,0,35,0,55,24,46)
+ rotunda(g,0,0,54,23,slate)
+ for(let i=-4;i<=4;i++)cyl(g,white,i*6,17,29,1.7,1.7,34)
+ b(g,cream,0,35,28,56,4,12);roof(g,0,37,28,53,9).scale.z=.32
+ // City of London
+ g=icon(-370,-174,56,137)
+ const p=(j,i)=>{let a=j*Math.PI/6,r=2+23*Math.sqrt(Math.max(0,1-((i-4)/8)**2));return [r*Math.sin(a),i*11,r*Math.cos(a)]}
+ for(let i=0;i<12;i++){
+ cyl(g,i%2?blue:glass,0,i*11+5.5,0,p(0,i)[2],p(0,i+1)[2],11,24)
+ for(let j=0;j<12;j++)bar(g,j%3?slate:white,p(j,i),p(j+(i%2?1:-1),i+1),.75)}
+ dome(g,white,0,132,0,3,3)
+ g=icon(388,-51,158,45)
+ wing(g,0,-23,150,29,40,cream)
+ for(let s of [-1,1])wing(g,s*61,13,57,26,28,cream,true)
+ for(let j=-3;j<=3;j++)cyl(g,white,j*6,15,2,1.5,1.5,30)
+ b(g,white,0,30,1,46,3,16);roof(g,0,31,1,48,9).scale.z=.36
+ b(g,sand,0,.5,33,89,.6,65)
+ cyl(g,cream,0,5,44,9,3,10);dome(g,gold,0,10,44,3,6)
+}
 function landmarks(k,icon,rod,cyl,walls){
  let cream=mat(0xead9b0),white=mat(0xf2f6fa),iron=mat(0x435365),gold=mat(0xb58b46),red=mat(0xcc404a),dark=walls[2].material[0],blue=walls[5].material[0]
  function orb(g,x,y,z,w,h,d,m){let o=mesh(new T.SphereGeometry(1,20,14),m,g);o.position.set(x,y,z);o.scale.set(w,h,d);return o}
@@ -2892,9 +3037,15 @@ function landmarks(k,icon,rod,cyl,walls){
  rod(g,iron,[0,91,s*13],[6,95,s*13],1);rod(g,iron,[0,91,s*13],[-2,98,s*13],1)
  }
  cyl(g,iron,0,129,0,19,.5,38,4)
+ for(let s of [-1,1]){
+ for(let i=0;i<12;i++){
+ let a=i*Math.PI/6
+ box(8*Math.sin(a),91+8*Math.cos(a),s*13,1,2,.6,iron,g).rotation.z=-a}
+ for(let j=-2;j<=2;j++)box(j*4,36,s*12,1.6,50,1,gold,g)
+ for(let t of [-1,1])cyl(g,gold,s*12,114,t*12,2,0,19)}
  let wheel=icon(145,280,129,133)
  let ring=mesh(new T.TorusGeometry(59,1.5,6,60),white,wheel);ring.position.y=68
- for(let j=0;j<30;j++){let x=Math.cos(j*.20944)*59,y=68+Math.sin(j*.20944)*59;rod(wheel,white,[0,68,0],[x,y,0],.44);orb(wheel,x,y,0,3,2,3,iron)}
+ for(let j=0;j<32;j++){let x=Math.cos(j*Math.PI/16)*59,y=68+Math.sin(j*Math.PI/16)*59;orb(wheel,x,y,0,4.5,2.6,2.8,white);rod(wheel,white,[0,68,0],[x,y,0],.44);orb(wheel,x,y,0,3,2,3,iron)}
  for(let s of [-1,1])rod(wheel,cream,[s*18,0,0],[0,68,0],4)
  }
  if(k===6){
@@ -3358,6 +3509,26 @@ function makeDistrict(k){
  let g=icon(-319,-152,38,33),rock=mat(0xd9c095)
  for(let s of [-1,1])box(s*12,13,0,10,26,17,rock,g)
  box(0,28,0,36,10,18,rock,g)
+ for(let y of [25,29,33])box(0,y,0,38,1,20,white,g)
+ for(let s of [-1,1]){
+ for(let t of [-1,1]){
+ box(s*12,2,t*9,11,3,2,rock,g)
+ box(s*12,11,t*9,7,13,1,white,g)
+ for(let j=-1;j<=1;j++)rod(g,rock,[s*12+j*2,5,t*10],[s*12-j,14-Math.abs(j)*3,t*10],1.45)
+ box(s*12,18,t*9,10,1,2,white,g)}
+ for(let i=-8;i<=8;i++)box(i*2,31,s*9,.55,2,.5,iron,g)}
+ for(let i=0;i<5;i++){
+ let z=-90-i*65
+ for(let s of [-1,1]){
+ beam(deck,-90+s*21,.56,z,1,.3,54)
+ for(let j=-3;j<=3;j++)beam(ivy,-90+s*18,1,z+j*7,1.6,1.1,2.2)
+ }
+ beam(deck,-90,.55,z,2,.3,55)
+ }
+ for(let s of [-1,1])for(let t of [-1,1]){
+ let x=17+s*7,z=seine(17)+t*49
+ beam(deck,x,12,z,3,17,3);beam(glints,x,22,z,4,4,4)}
+
  for(let j=0;j<8;j++){
  let point=t=>[7*Math.cos(t),15+9*Math.sin(t),0]
  let o=rod(g,rock,point(j*Math.PI/8),point((j+1)*Math.PI/8),3);o.scale.z=17}
@@ -3389,6 +3560,7 @@ function makeDistrict(k){
  if(k>=18)capitalMonuments(k,icon,rod,cyl,walls)
  else if(k>=15)portBuildings(k,group,icon,rod,cyl,walls)
  else if(k>=5)landmarks(k,icon,rod,cyl,walls)
+ if(k===3||k===5)riverCapitals(k,icon,rod,cyl)
  return {group,walls,icons,horizon}
 }
 function loadDistrict(k){
@@ -3417,7 +3589,7 @@ function loadDistrict(k){
  if(Math.abs(x-170)<150&&Math.abs(z+490)<160)h*=.49
  if(Math.abs(x+64)<76&&z>0&&z<175)h*=.39
  }
- if(k===3){w=33+rnd()*4;d=27+rnd()*9;h=11+r*12;if(z>170&&z<310)h*=.66;if(x< -443&&z< -420)h=35+rnd()*92}
+ if(k===3){w=33+rnd()*4;d=27+rnd()*9;h=11+r*12;if(z>170&&z<310)h*=.66;if(x< -443&&z< -420)h=35+rnd()*92;if(x>-659&&x< -442&&z>-540&&z< -406)h*=.23}
  if(k===4){
  let dist=Math.min(Math.abs(x+204),Math.abs(x-215))
  h=12+r**1.45*(45+145*Math.exp(-dist/115))
@@ -3492,6 +3664,7 @@ function loadDistrict(k){
  let center=Math.hypot(x-(k===8?176:-142),z+232)
  h=9+r**1.5*([25,69,75,116,99,46][k-5]+(k===10?16:98)*Math.exp(-center/216))
  if(k===5&&x<180)h*=.54
+ if(k===5&&Math.abs(x+215)<72&&Math.abs(z-76)<135)h*=.48
  if(k===10){w=28;d=24;h+=18}
  if(z>0&&Math.abs(x)<240)h*=.41
  if((k===5||k===8)&&z>shoreline(k,x))h*=.44
@@ -9691,7 +9864,7 @@ function frame(t){
  if(cityId===11)cam.position.y+=daeguLift
  cam.position.y+=([0,0,32,53,82][cityId]??68)*alt/300
  jet.scale.multiplyScalar(.46);jet.position.y=-3.95
- if(cityId>=18||cityId===2&&+portViews.value){jet.position.x=-Math.min(10.6,cam.aspect*6.25);jet.position.y=-4.6;jet.scale.multiplyScalar(.76)}
+ if(cityId>=18||[2,3,5].includes(cityId)&&+portViews.value){jet.position.x=-Math.min(10.6,cam.aspect*6.25);jet.position.y=-4.6;jet.scale.multiplyScalar(.76)}
  }
  district.horizon.position.copy(cam.position)
  }
