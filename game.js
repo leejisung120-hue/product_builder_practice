@@ -86,7 +86,8 @@ const cities=[
  ['시카고','미시간호와 마천루',0xbcdffc,0xfff1df,0x16678b,.00049],
  ['방콕','왕궁과 짜오프라야강',0xffb089,0xffe3b0,0x447476,.00061],
  ['쿠알라룸푸르','쌍둥이 빌딩과 도심 공원',0xaca3e2,0xffdfb9,0x235c73,.00058],
- ['평양','대동강과 류경호텔',0xcde1e8,0xffe0b7,0x356f83,.00056]
+ ['평양','대동강과 류경호텔',0xcde1e8,0xffe0b7,0x356f83,.00056],
+ ['안산','시화호와 대부도',0xb5d8ed,0xffead4,0x276d80,.00048]
 ]
 const city=$('#city')
 cities.forEach(([name,desc],i)=>city.add(new Option(name+'  ·  '+desc,i)))
@@ -707,6 +708,7 @@ function peak(x,z,rx,rz,h,style='forest'){
  dirtySoil=earth.visible=true
 }
 function mountains(k){
+ if(k===27){for(let i=-4;i<=4;i++)peak(i*220,-625+65*Math.sin(i*2),263,195,107+51*Math.sin(i*4));peak(-603,806,118,95,48);peak(776,-287,172,184,73)}
  if(k===17)for(let i=-5;i<=5;i++)peak(i*182,-465+64*Math.sin(i*2.4),311,285,148+84*Math.cos(i*1.64))
  if(k===16)for(let i=-2;i<=2;i++)peak(i*373,-863,386,207,94+37*Math.sin(i*3.6))
  if(k>=11&&k<=18){
@@ -818,6 +820,7 @@ function shoreline(k,x){
  case 22:return 300+42*Math.sin((x-343)*.008)
  case 23:return 344+52*Math.sin(.006*x)
  case 24:return 331+94*Math.sin(.007*x)
+ case 27:return 248+47*Math.sin(x*.009)+24*Math.sin(x*.021)
  case 26:return 174+56*Math.sin(x*.007)
  case 25:return 377+31*Math.sin(.011*x)
  case 5:return 135+Math.sin(x*.007)*59
@@ -1531,13 +1534,298 @@ function worldSights(k,icon,rod,cyl,ball,col,materials){
  for(let g of built)groupDetails(g)
 }
 
+// Ansan: the downtown rail axis and the west-coast islands share a compressed map.
+const ansanViews=[
+ ['안산 전경',-112,35,406,.48,-.14,-45],
+ ['안산 와스타디움',-195,-115,148,.57,-.41,-17],
+ ['중앙역과 중앙동',24,5,91,.24,.13,-20],
+ ['화랑유원지',-440,-110,155,.61,.25,-23],
+ ['노적봉폭포',345,-209,103,.29,-.16,-12],
+ ['안산갈대습지',455,244,152,.51,-.29,-24],
+ ['시화나래 달전망대',-475,421,132,.25,.52,0],
+ ['시화호 조력발전소',-495,545,155,.49,1.19,-23],
+ ['대부도와 방아머리',-512,752,192,.43,.63,-15],
+ ['탄도항과 누에섬',-205,807,163,.24,.34,4]]
+function ansanWater(x,z){
+ let bay=z-shoreline(27,x)
+ if(z>150&&x< -100){
+ let island=145*(Math.hypot((x+547)/219,(z-801)/148)-1)+7*Math.sin(.046*x+.035*z)
+ bay=Math.min(bay,island,Math.hypot(x+150,z-806)-46,Math.hypot(x+478,z-403)-62,Math.abs(x+504)-12)
+ }
+ const lake=62*(1-Math.hypot((x+461)/90,(z+139)/66))
+ const creek=13-Math.abs(x-189-18*Math.sin(z*.016))
+ const pool=28*(1-Math.hypot((x-345)/67,(z+199)/28))
+ const reeds=100*(1-Math.hypot((x-456)/145,(z-231)/111))
+ return Math.max(bay,lake,creek,pool,reeds)
+}
+function ansanReserve(x,z){
+ return z>210||Math.abs(z)<37||z>0&&z<145&&Math.abs(x-32)<70||Math.hypot(x+454,z+132)<144||Math.hypot(x-345,z+227)<135||Math.hypot(x-455,z-233)<165
+}
+function ansanGround(c,path,road){
+ const oval=(x,z,w,h,color)=>{c.fillStyle=color;c.beginPath();c.ellipse(x,z,w,h,0,0,Math.PI*2);c.fill()}
+ c.fillStyle='#71955e';c.fillRect(-1040,224,2080,820)
+ for(let [x,z,r,d] of [[-455,-132,140,139],[-195,-130,110,97],[345,-227,123,118],[455,233,184,155]]){
+ oval(x,z,r,d,'#649051');oval(x,z,r*.9,d*.9,'#d1c29c');oval(x,z,r*.87,d*.87,'#729952')
+ }
+ oval(-543,803,227,157,'#d8c997');oval(-557,814,211,137,'#78944d')
+ oval(-150,806,48,49,'#718550');oval(-478,403,65,65,'#c9c8b5')
+ oval(-454,413,31,27,'#709456')
+ for(let x of [-504,-320,120,240])road([[x,-600],[x,x===-504?739:197]],10)
+ for(let z of [-280,-40,40,160])road([[-968,z],[984,z]],10)
+ path([[-1000,0],[1000,0]],'#a19680',22)
+ c.fillStyle='#beb7ac';c.fillRect(-37,30,138,105)
+ oval(29,71,53,31,'#536069');oval(29,71,43,24,'#cfc7b8');oval(29,71,31,15,'#6d954c')
+ for(let i=0;i<8;i++)path([[-20+i*14,108],[-20+i*14,129]],'#e7e4df',1)
+ for(let i=0;i<96;i++)oval(189+18*Math.sin(i*.16-10),i*10-625,21,15,'#829e59')
+ road([[-660,736],[-508,731],[-384,794],[-332,804]],9)
+}
+function ansanPark(ivy,deck,glints,beam){
+ for(let [x,z,r,d,n] of [[-455,-132,132,118,230],[345,-232,115,110,212],[-195,-130,102,89,116],[-556,804,192,127,298],[452,221,170,141,156]]){
+ for(let j=0;j<n;j++){
+ const a=rnd()*6.283,b=.72+rnd()*.28,X=x+r*b*Math.cos(a),Z=z+d*b*Math.sin(a),h=3+5*rnd()
+ if(ansanWater(X,Z)<-2&&Math.abs(X+504)>11)beam(ivy,X,h*.7,Z,4,h,4)
+ }}
+ for(let z of [-280,-40,40,160])beam(deck,189+18*Math.sin(z*.016),2,z,65,3,11)
+ for(let i=0;i<16;i++){
+ let a=i*Math.PI/8
+ beam(ivy,29+28*Math.sin(a),3,71+12*Math.cos(a),2.6,3.6,2.6)
+ beam(glints,29+55*Math.sin(a),4,71+33*Math.cos(a),.7,3,.7)
+ }
+ for(let j=0;j<99;j++){
+ let z=176+j*5.6
+ beam(deck,-504,2,z,20,4,5.8)
+ if(!(j%3))for(let s of [-1,1])beam(glints,-504+s*9,4.5,z,.85,1,.85)
+ }
+ for(let j=0;j<50;j++)beam(deck,-351+4*j,1,804+Math.sin(j*.12)*4,4.2,1.3,5)
+ for(let s of [-1,1])for(let j=0;j<26;j++){
+ let x=-825+j*66
+ beam(deck,x,5,0,4,10,11)
+ beam(deck,x+33,10,s*4,66,2.4,7)
+ beam(glints,x+33,11,s*7,64,.4,.4)
+ }
+}
+const ansanMotion=[]
+function animateAnsan(dt){
+ for(let {o,type,start,phase} of ansanMotion){
+ if(!o.parent.visible)continue
+ if(type===0)o.rotation.z+=dt*.65
+ if(type===1)o.material.map.offset.y=(o.material.map.offset.y+dt*1.36)%1
+ if(type===2)o.position.x=start+Math.sin(phase.value+=dt*.26)*36
+ }
+}
+function ansanModels(icon,rod,cyl,ball,m){
+ const [white,stone,dark,red,gold,blue,green,brass,lamp,snow,ruby]=m
+ const steel=mat(0x607681),glass=mat(0x237788),mint=mat(0x138675),ash=mat(0x665f58),turf=mat(0x5a993e)
+ function sign(g,label,x,y,z,w,h,color){
+ const map=texture(512,96,c=>{
+ c.fillStyle=color;c.fillRect(0,0,512,96);c.fillStyle='white';c.font='bold  60px Arial, sans-serif';c.textAlign='center';c.fillText(label,256,69,490)
+ })
+ const o=mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map}),g);o.position.set(x,y,z)
+ }
+ const slab=(g,m,x,y,z,w,h,d)=>box(x,y,z,w,h,d,m,g)
+ const rot=(g,m,x,y,z,w,h,d,a)=>{let o=slab(g,m,x,y,z,w,h,d);o.rotation.y=a;return o}
+ const motion=(o,type,start=0)=>ansanMotion.push({o,type,start,phase:{value:0}})
+ // Elliptical bowl, open ends, ribbed canopy and an athletics track.
+ let g=icon(-195,-130,180,45)
+ const disk=(r,d,y,m)=>{let o=cyl(g,m,0,y,0,r,r,.52,60);o.scale.z=d/r}
+ disk(86,69,.5,stone);disk(67,49,.9,red);disk(56,38,1.3,turf)
+ for(let i=-4;i<=4;i++)slab(g,i%2?turf:green,i*9,1.65,0,9,.12,49)
+ for(let s of [-1,1]){
+ slab(g,snow,0,1.8,s*24,82,.18,.5);slab(g,snow,s*41,1.8,0,.5,.18,48)
+ for(let z of [-6,6])slab(g,white,s*41,3.9,z,.45,4,.45)
+ slab(g,white,s*41,6,0,.5,.45,13)
+ for(let z of [-12,12])slab(g,snow,s*34,1.8,z,14,.15,.4)
+ slab(g,snow,s*27,1.8,0,.4,.15,24)
+ }
+ slab(g,snow,0,1.8,0,.4,.15,48)
+ let circle=mesh(new T.TorusGeometry(7,.28,5,32),white,g);circle.rotation.x=Math.PI/2;circle.position.y=1.91
+ for(let j=0;j<44;j++){
+ let a=j*Math.PI/22,x=Math.sin(a),z=Math.cos(a),side=Math.abs(z)
+ let angle=Math.atan2(60*x,80*z),w=11.7-2.6*Math.abs(x)
+ rot(g,steel,x*76,8,z*59,w,15,13,angle)
+ for(let l=0;l<4;l++)rot(g,[mint,blue,white,mint][l],x*(66+l*4),5+l*3.2,z*(49+l*4),w,3.6,5,angle)
+ if(side>.45){
+ let y=18+13*side*side
+ let o=rot(g,j%4?white:stone,x*73,y,z*56,w+1,.96,27,angle);o.rotateX(.15)
+ rod(g,steel,[83*x,2,67*z],[85*x,y+5,69*z],1.2)
+ rod(g,white,[85*x,y+5,69*z],[61*x,y+2,44*z],.7)
+ if(j%2===0)rot(g,snow,60*x,y+1,44*z,6,.6,1,angle)
+ }}
+ for(let s of [-1,1]){
+ slab(g,dark,s*81,21,0,2,12,26);slab(g,mint,s*79.8,21,0,.6,10,23)
+ for(let r of [-1,1]){
+ rod(g,steel,[s*69,0,r*42],[s*69,41,r*42],1.4)
+ rot(g,snow,s*69,41,r*42,11,5,2,s*r*.74)
+ }}
+ // Jungang station, paired platforms and a moving blue-striped train.
+ g=icon(24,0,148,30)
+ sign(g,'중앙역',0,16,26,28,5.5,'#1468a1')
+ for(let i=-5;i<=5;i++){
+ slab(g,steel,i*11,16,11,1,11,1)
+ slab(g,snow,i*11,21,12,8,.36,.4)
+ }
+ for(let x=-54;x<=54;x+=12){
+ slab(g,white,x,7,0,4,14,24)
+ rod(g,white,[x,12,-13],[x,22,-7],1);rod(g,white,[x,22,-7],[x,22,10],1)
+ }
+ slab(g,stone,0,11,0,123,2,29)
+ slab(g,glass,0,17,-9,120,9,4)
+ slab(g,blue,0,22,0,126,1.3,27)
+ slab(g,white,0,23,0,123,1,19)
+ for(let s of [-1,1]){
+ slab(g,glass,0,8,s*19,41,15,11);slab(g,blue,0,16,s*19,44,2,13)
+ for(let j=-4;j<=4;j++)slab(g,white,j*5,8,s*25,.6,15,.7)
+ }
+ for(let i=-2;i<=2;i++){
+ let x=i*14
+ motion(slab(g,white,x,15,5,13.7,5.8,5),2,x)
+ motion(slab(g,blue,x,13.4,7.6,13.7,1,.3),2,x)
+ for(let j=-2;j<=2;j++)motion(slab(g,j%2?dark:glass,x+j*2.5,16,7.6,2.1,2,.3),2,x+j*2.5)
+ }
+ // Lakeside art museum with a projecting gallery.
+ g=icon(-445,-230,102,24)
+ slab(g,white,0,5,0,88,10,27);slab(g,glass,0,11,9,92,9,13)
+ slab(g,stone,-15,17,1,70,4,31);slab(g,dark,24,11,-2,20,21,22)
+ for(let i=-8;i<=8;i++)slab(g,white,i*5,10,16,.7,13,1)
+
+ // Nojeokbong: irregular rock ledges, multiple curtains and spray.
+ g=icon(345,-235,158,51)
+ const veil=texture(128,256,c=>{
+ for(let j=0;j<490;j++){
+ let x=rnd()*128,y=rnd()*256,w=1+rnd()*4
+ c.fillStyle=j%2?'rgba(223,246,255,.58)':'rgba(150,206,218,.43)'
+ for(let t of [y,y-256])c.fillRect(x,t,w,24+48*(j%7)/7)
+ }
+ })
+ const cascade=new T.MeshBasicMaterial({map:veil,transparent:true,opacity:.84,side:T.DoubleSide,depthWrite:false})
+ for(let i=-8;i<=8;i++){
+ let x=i*8,z=i*i*.32,y=38-.28*i*i+6*Math.cos(i*1.87)
+ for(let j=0;j<4;j++){
+ let o=ball(g,x,y*(j+.36)/4,z-j*3,7+rnd()*4,9,10+rnd()*5,[ash,stone,steel,ash][(i+j+8)%4])
+ o.rotation.z=rnd()*.7
+ }
+ ball(g,x,y+4,z-8,9,5,10,green)
+ if(i%4===0)continue
+ const water=mesh(new T.PlaneGeometry(8,y,6,10),cascade,g)
+ if(i===-7)motion(water,1)
+ let a=water.geometry.attributes.position
+ for(let j=0;j<a.count;j++){
+ let u=(a.getY(j)/y+.5)
+ a.setXYZ(j,a.getX(j)*(1.3-.55*u)+Math.sin(u*4+i),a.getY(j),4-5*u*u-4*u**9)
+ }
+ water.position.set(x,y*.5+1,z+12)
+ for(let j=0;j<5;j++)ball(g,snow,x-4+j*2,1.6+rnd(),z+16+rnd()*3,2+rnd()*2,.6+rnd()*2,3)
+ }
+ // Reed beds and raised zigzag boardwalk.
+ g=icon(455,233,216,20)
+ const reeds=new T.MeshBasicMaterial({side:T.DoubleSide,alphaTest:.26,map:texture(256,128,c=>{
+ for(let j=0;j<320;j++){
+ let x=rnd()*256,y=10+rnd()*89
+ c.strokeStyle=['#757335','#a6953b','#696728','#d2ad55'][j%4];c.lineWidth=2
+ c.beginPath();c.moveTo(x,128);c.lineTo(x+y*.13,y);c.stroke()
+ c.fillStyle='#ead397';c.fillRect(x+y*.13,y-7,2,10)
+ }
+ })})
+ for(let i=0;i<29;i++){
+ let x=96*Math.sin(2.4*i)*Math.sqrt(i/29),z=76*Math.cos(2.4*i)*Math.sqrt(i/29)
+ ball(g,x,.5,z,11+rnd()*11,1.2,9+rnd()*8,i%2?turf:green)
+ for(let j=0;j<6;j++){
+ let clump=mesh(new T.PlaneGeometry(23,8+rnd()*5),reeds,g)
+ clump.position.set(x+rnd()*12-6,5,z+rnd()*11-5);clump.rotation.y=j*1.4
+ }
+ }
+ let path=[[-90,0,-71],[-53,0,-32],[2,0,-32],[2,0,21],[59,0,21],[87,0,66]]
+ for(let i=1;i<path.length;i++){
+ let [x,,z]=path[i-1],[u,,v]=path[i]
+ rod(g,ash,[x,4,z],[u,4,v],5)
+ for(let s of [-1,1])rod(g,white,[x+s*2,8,z-s*2],[u+s*2,8,v-s*2],.45)
+ for(let j=0;j<5;j++)slab(g,dark,x+(u-x)*j/5,3,z+(v-z)*j/5,2,7,2)
+ }
+ cyl(g,ash,2,6,21,10,10,2,8);cyl(g,green,2,15,21,13,1,6,8)
+ for(let s of [-1,1])for(let r of [-1,1])slab(g,white,2+s*6,9,21+r*6,1,8,1)
+ // Tidal park, blue glass observation deck, radial mullions and lantern.
+ g=icon(-468,403,86,97)
+ cyl(g,stone,0,4,0,23,19,7,36)
+ cyl(g,white,0,37,0,9,6,68,32)
+ cyl(g,glass,0,38,6,4,3,69)
+ for(let [y,r,t,h,m] of [[67,7,20,10,white],[73,20,21,2,dark],[76,21,20,5,glass],[79,20,22,1,snow],[81,22,11,4,white],[84,11,7,2,steel]])cyl(g,m,0,y,0,r,t,h,48)
+ for(let i=0;i<32;i++){
+ let a=i*Math.PI/16
+ rod(g,i%4?white:lamp,[20*Math.sin(a),73,20*Math.cos(a)],[20*Math.sin(a),79,20*Math.cos(a)],.48)
+ }
+ cyl(g,white,0,89,0,.7,.4,12);ball(g,0,95,0,1,1,1,ruby)
+ slab(g,glass,15,7,-19,35,13,15);slab(g,white,15,14,-19,39,2,18)
+ for(let [z,n] of [[504,10],[603,8]]){
+ g=icon(-504,z,99,23)
+ slab(g,stone,0,4,0,42,7,n*9.4)
+ for(let j=0;j<n;j++){
+ let d=(j-(n-1)*.5)*9.4
+ slab(g,white,0,10,d,36,9,1.5)
+ if(n===10){
+ slab(g,glass,7,12,d+3,12,8,7)
+ cyl(g,steel,-12,10,d,4,4,7);cyl(g,blue,-12,14,d,3,3,1)
+ }else slab(g,blue,0,9,d+4,22,11,7)
+ slab(g,lamp,18,15,d,1,1,1)
+ }
+ slab(g,white,0,16,0,32,2,n*9.5)
+ for(let i=0;i<n;i++){
+ let z=(i-(n-1)*.5)*9.4
+ slab(g,steel,-3,17.2,z,18,1.5,7)
+ for(let s of [-1,1])slab(g,blue,s*13,17.7,z,1.4,2.8,9.6)
+ if(n===10)cyl(g,dark,5,19,z,2.4,2.4,3,12)
+ }
+ for(let x of [-12,12])slab(g,gold,x,23,0,1.4,1.6,n*9.4)
+ for(let z of [-31,31]){
+ for(let x of [-12,12])slab(g,gold,x,23,z,2,12,2)
+ slab(g,gold,0,29,z,28,2,3)
+ }
+ }
+ // Bangameori village, breakwater and fishing boats.
+ for(let i=0;i<6;i++){
+ g=icon(-445+i*13,701+i*11,21,15)
+ slab(g,white,0,5,0,16,10,14);slab(g,glass,0,5,-7,13,6,1)
+ for(let s of [-1,1])slab(g,i%2?red:blue,s*4,12,0,10,1.4,17).rotation.z=-s*.36
+ }
+ g=icon(-350,800,68,24)
+ slab(g,stone,3,2,-16,52,4,8);slab(g,stone,26,2,-3,7,4,30)
+ cyl(g,red,26,10,9,3,2,15);ball(g,26,18,9,2,2,2,lamp)
+ for(let i=-1;i<=1;i++){
+ let x=i*14
+ ball(g,x,2,-1,5,3,11,i?blue:red);slab(g,white,x,5,-1,7,5,8);slab(g,glass,x,7,3,6,2,1)
+ rod(g,dark,[x,7,0],[x,17,0],.6)
+ }
+ // Wind turbines use individual indexed meshes so fracture can slice each blade.
+ for(let j=0;j<3;j++){
+ g=icon(-310+j*63,766-7*Math.sin(j*2),60,109)
+ cyl(g,stone,0,4,0,8,7,8);cyl(g,white,0,40,0,3.3,1.9,72)
+ slab(g,white,0,76,-2,5,5,11);ball(g,0,76,5,3,3,4,white)
+ for(let i=0;i<3;i++){
+ let a=i*2*Math.PI/3+j*1.43
+ for(let [lo,hi,w,t,m] of [[2,25,2,.72,white],[25,30,.74,.28,red]]){
+ let o=cyl(g,m,0,76,5,w,t,hi-lo,7)
+ o.geometry.translate(0,(hi+lo)/2,0);o.scale.z=.32;o.rotation.z=a;motion(o,0)
+ }}
+ }
+ g=icon(-150,806,92,73)
+ for(let j=0;j<9;j++){
+ let a=j*.698,x=Math.cos(a),z=Math.sin(a)
+ ball(g,x*22,4,z*22,19,12,19,ash);ball(g,x*18,10,z*18,18,11,19,green)
+ }
+ cyl(g,stone,0,13,0,25,18,22,16)
+ cyl(g,white,0,31,0,15,13,19,16);cyl(g,glass,0,42,0,15,15,7,20)
+ for(let y of [27,36,46])cyl(g,white,0,y,0,17,17,1.8,20)
+ cyl(g,white,0,52,0,6,5,12);cyl(g,red,0,59,0,8,8,2)
+ cyl(g,lamp,0,63,0,5,5,6);cyl(g,red,0,68,0,7,1,5)
+}
 function civicZone(k,x,z){
+ if(k===27)return ansanReserve(x,z)
  if(k>=21)return worldSites[k-21].some(([,a,b,r])=>Math.hypot(x-a,z-b)<r+24)
  if(k===18)return (Math.abs(x)<166&&z> -331&&z<262)||Math.hypot(x-244,z-198)<117
  if(k===19)return (Math.abs(x)<133&&z> -437&&z<463)||(Math.abs(x+208)<105&&Math.abs(z-13)<109)||Math.hypot(x-238,z-127)<155
  return (x> -238&&x<206&&z> -237&&z<110)||Math.hypot(x+54,z+315)<82
 }
 function civicWater(k,x,z){
+ if(k===27)return ansanWater(x,z)
  const river=z-shoreline(k,x)
  if(k===23)return river+72
  if(k===18){
@@ -1548,6 +1836,7 @@ function civicWater(k,x,z){
  return 72-Math.abs(river)
 }
 function civicGround(k,c,path,roadLine){
+ if(k===27)return ansanGround(c,path,roadLine)
  const rect=(x,z,w,d,color)=>{c.fillStyle=color;c.fillRect(x-w/2,z-d/2,w,d)}
  function park(x,z,r){c.fillStyle='#688556';c.beginPath();c.arc(x,z,r,0,Math.PI*2);c.fill()}
  for(let s of [-1,1]){
@@ -1588,6 +1877,7 @@ function civicGround(k,c,path,roadLine){
  }
 }
 function civicLandscape(k,ivy,deck,glints,beam){
+ if(k===27)return ansanPark(ivy,deck,glints,beam)
  let curve=x=>shoreline(k,x)
  for(let x of k===23?[]:[-683,-386,-112,343,684]){
  const z=curve(x),l=k===19?212:k===18?165:186
@@ -1650,6 +1940,7 @@ function capitalMonuments(k,icon,rod,cyl,walls){
  function windows(g,w,z,y,n,m){
  for(let i=0;i<n;i++)box((i-(n-1)/2)*w/n,y,z,w/n*.43,4,.65,i%4?m:lamp,g)
  }
+ if(k===27)return ansanModels(icon,rod,cyl,ball,[pearl,stone,dark,red,ochre,blue,green,brass,lamp,snow,ruby])
  if(k>=21)return worldSights(k,icon,rod,cyl,ball,col,[pearl,stone,dark,red,ochre,blue,green,brass,lamp])
  if(k===18){
  function roof(g,x,y,z,w,d){
@@ -1936,6 +2227,7 @@ function neighborhoodView(k,j,[name,x,z,r,h]){
  return [name,x,z+offset,...view]
 }
 const portTours={
+ 27:ansanViews,
  ...Object.fromEntries([
  [1,376,.081,['원 월드 트레이드 센터',-129,222,99],['맨해튼',0,-160,65]],
  [2,302,.12,['도쿄 타워',-64,0,60],['스카이트리',284,-400,96]],
@@ -2681,7 +2973,7 @@ function makeDistrict(k){
  let group=joint(scene),walls=[],icons=[],tokyo=k===2,paris=k===3
  let groundMap=texture(2048,2048,c=>{
  c.scale(2048/2080,2048/2080);c.translate(1040,1040)
- c.fillStyle=k>=5?['#918d85','#a7af93','#70757f','#24223d','#738570','#d2bf8e','#848a79','#929da1','#788780','#9c9385','#859798','#817870','#5d6b73','#9a9389','#b1b599','#938b87','#c4a788','#baae97','#8493a0','#a99980','#82968d','#aaa89e'][k-5]:tokyo?'#172440':paris?'#94877b':'#d1ac7c';c.fillRect(-1040,-1040,2080,2080)
+ c.fillStyle=k>=5?['#918d85','#a7af93','#70757f','#24223d','#738570','#d2bf8e','#848a79','#929da1','#788780','#9c9385','#859798','#817870','#5d6b73','#9a9389','#b1b599','#938b87','#c4a788','#baae97','#8493a0','#a99980','#82968d','#aaa89e','#99a78f'][k-5]:tokyo?'#172440':paris?'#94877b':'#d1ac7c';c.fillRect(-1040,-1040,2080,2080)
  function path(points,color,w){
  c.beginPath();for(let [x,z] of points)c.lineTo(x,z);c.strokeStyle=color;c.lineWidth=w;c.stroke()}
  function roadLine(pts,w){
@@ -2908,7 +3200,13 @@ function loadDistrict(k){
  h=12+r**1.45*(45+145*Math.exp(-dist/115))
  if(z>230&&Math.abs(x)<178)h*=.32
  }
- if(k>=18){
+ if(k===27){
+ if(ansanReserve(x,z))continue
+ const factory=x< -375&&z> -60,apt=z>55||x>235||z< -285
+ w=factory?35:apt?30:26;d=factory?33:apt?17:27
+ h=factory?7+10*r:apt?32+Math.floor(r*6)*8:13+37*r*r
+ if(z>150||z< -425)h*=.56
+ }else if(k>=18){
  if(civicZone(k,x,z))continue
  w=28+r*6;d=24+rnd()*10
  if(k>=21){
@@ -3048,6 +3346,7 @@ function facadeStyle(b){
  if(cityId===24)style=b.h>50?hash%2:[3,5,3,2][hash%4]
  if(cityId===25)style=b.h>45?hash%2:[3,4,5][hash%3]
  if(cityId===26)style=b.z>310?3:[4,5,3,4][hash%4]
+ if(cityId===27)style=b.h>40?3:b.x< -375?4:[1,4,5][hash%3]
  if(cityId===20)style=b.h>55?hash%2:[4,2,4,3][hash%4]
  if(cityId===17)style=b.h>68?hash%2:[3,5,3][hash%3]
  if(cityId===4&&b.h>35)style=hash%2
@@ -8837,6 +9136,7 @@ function frame(t){
  }
  }
  if(district){
+ if(cityId===27)animateAnsan(dt)
  if(!drive&&!vehicle){
  if(portTours[cityId])cam.position.y+=portLift
  if(cityId===11)cam.position.y+=daeguLift

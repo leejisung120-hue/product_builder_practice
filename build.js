@@ -14,7 +14,7 @@ function translate(source){
 }
 function buildPage(en){
  const cityNames=Array.from(game.split('const cities=[')[1].split('\n]')[0].matchAll(/\['([^']+)'/g),m=>en?translate(m[1]):m[1])
- if(cityNames.length!==27)throw Error('Check city list')
+ if(cityNames.length!==28)throw Error('Check city list')
  const {head,html}=require('./field')(en,cityNames)
  const shell=en?translate(ui).replace('lang="ko"','lang="en"').replace('href="en.html" hreflang="en" aria-label="English">EN','href="index.html" hreflang="ko" aria-label="Korean">한국어'):ui
  const home=en?'Guide':'가이드'
