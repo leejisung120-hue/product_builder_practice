@@ -912,6 +912,7 @@ const tide=mesh(new T.PlaneGeometry(2080,2080,220,220),new T.ShaderMaterial({
 tide.rotation.x=-Math.PI/2;tide.position.y=.54
 function fleetPoint(slot,t){
  let k=cityId,i=(slot+1)%3,u=Math.sin(t*.091+slot*1.8)
+ if(k===27)return V(-218+i*358+u*115,.54,478+i*63+24*Math.cos(t*.091+slot*1.8))
  if(k===0){let z=[-461,-313,-161][i]+u*19;return V(river(z)+12*Math.cos(t*.091+slot*1.8),.54,z)}
  if(k===1)return V(-290+i*291+u*124,.54,604+i*84)
  if(k===2)return V(-480+i*465+u*180,.54,820+i*65)
@@ -3643,41 +3644,9 @@ function equipment(kind){
  if(j)for(let a=0;a<4;a++){let b=(a+1)%4;idx.push(j+a,j+b,j-4+a,j-4+a,j+b,j-4+b)}
  }
  let n=arr.length/3-4;idx.push(0,1,2,0,2,3,n,n+2,n+1,n,n+3,n+2)
- let geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(arr,3));geo.setIndex(idx);geo.computeVertexNormals();add(geo,c,0,0,0)
- }
- if(kind==='carrier'||kind==='battleship'){
- let carrier=kind==='carrier'
- skin([[-55,-3,9,10,1.18],[-31,-4,11,11,1.14],[28,-4,11,11,1.15],[48,-3,7,10,1.1],[59,0,.5,7,1]],gray)
- if(carrier){
- slab(0,8,0,36,2,116,metal)
- for(let x of [-16,-3,15])slab(x,9.1,0,.5,.1,115,0xe7e3cc)
- for(let z=-53;z<58;z+=8)slab(-9,9.2,z,.52,.1,4,0xffc348)
- for(let z of [-39,-22,24,41]){
- slab(7,10,z,14,.41,3,gray)
- pipe(7,10,z,1,14,0xa9b8bb)
- slab(7,11,z-5,.6,3,3,gray)
- }
- }else{
- for(let z of [-38,-24,24,38]){
- let y=Math.abs(z)>30?9:13
- pipe(0,y,z,6,y-4,metal,1,5);slab(0,y+2,z,11,4,10,gray)
- for(let x of [-3,0,3])pipe(x,y+3,z+Math.sign(z)*10,.64,16,metal).rotation.x-=Math.sign(z)*.13
- }
- for(let x of [-9,9])for(let z=-15;z<=15;z+=6)pipe(x,9,z,2.1,4,gray,1,1.6)
- }
- let x=carrier?11:0
- for(let j=0;j<4;j++){
- slab(x,10+j*4,0,14-j*2,4,32-j*6,gray)
- slab(x,12+j*4,0,14.4-j*2,1,32.4-j*6,black)
- }
- pipe(x,29,0,1,14,gray,1,.4);slab(x,33,0,10,.65,1,metal);round(x,27,4,2,2,2,0xffffff)
- }
- if(kind==='sub'){
- round(0,-1,0,7,7,46,0x263038)
- skin([[-10,4,2,8,1],[-3,4,2,10,1],[6,4,2,9,.7]],black)
- slab(0,9,1,18,.6,3,metal);slab(0,1,-39,1,14,8,black);slab(0,0,-39,20,1,7,metal)
- for(let x of [-1,1])pipe(x,15,0,.35,7,metal,1)
- for(let z=10;z<28;z+=4)pipe(0,5,z,1.45,.85,gray,1)
+ let geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(arr,3));geo.setIndex(idx)
+ if(['ship','sub','battleship'].includes(kind))geo=geo.toNonIndexed()
+ geo.computeVertexNormals();add(geo,c,0,0,0)
  }
  if(kind==='b2'){
  // Folded wing panels share a shallow central ridge and a sawtooth trailing edge.
@@ -3790,23 +3759,6 @@ function equipment(kind){
  }
  pipe(0,.36,-8.45,.6,1.4,black)
  }else
- if(kind==='ship'){
- skin([[-42,-1,6,6,1.2],[-18,-2,7,7,1.18],[17,-2,7,7,1.17],[33,-1,4,7,1.38],[46,0,.2,7,1]],gray)
- slab(0,5,-30,13,.3,22,metal)
- slab(0,5.2,-30,7,.15,.4,0xffffff)
- for(let s of [-1,1])slab(s*3,5.2,-30,.4,.15,7,0xffffff)
- skin([[-19,5,7,8,.91],[5,5,7,10,.8],[16,5,6,8,.72]],0xb8bec3)
- slab(0,14,9,12,3,9,gray);slab(0,16,9,13,1,10,metal);slab(0,17,9,13,1,10,0xdce2e3)
- for(let j=0;j<3;j++){slab(0,15,-12+j*5,6,6,3,gray);slab(0,18,-12+j*5,6,1,3,black)}
- pipe(0,24,3,1.8,19,gray,1,.25)
- for(let j=0;j<4;j++)slab(0,20+j*3,3,14-j*2,.5,1,metal)
- for(let s of [-1,1]){
- round(s*4,19,10,1.6,1.6,1.6,0xffffff)
- for(let i=-10;i<7;i++)slab(s*7.3,5.7,i*3,.12,1.5,.12,gray)
- slab(s*7.3,6.3,-6,.14,.15,49,gray)
- }
- pipe(0,7,27,3.4,4,0xb9c2ca,1,2.2);pipe(0,9,32,.45,10,metal).rotation.x=1.39
- }
  if(kind==='tank'){
  skin([[-7,1,4,3,1],[4,1,4,3,1],[8,1,3.8,1.4,1]],sand)
  skin([[-5,4,3.8,2.5,.93],[1,4,3.9,2.5,.8],[5,4,2.6,1.7,.8]],0xc3a576)
@@ -3868,71 +3820,301 @@ function equipment(kind){
  let a=j*Math.PI/5
  slab(x+r*Math.sin(a),y+r*Math.cos(a),z,.32*r,.12*r,1,j%2?metal:gray).rotation.z=-a
  }}
- if(['carrier','battleship','ship'].includes(kind)){
- let big=kind!=='ship',cv=kind==='carrier',mast=cv?11:0,deckY=cv?9:big?7:5,edge=cv?18:big?11:7
- for(let s of [-1,1]){
- let bow=big?29:14,aft=big?-52:-39
- for(let j=aft;j<bow;j+=4){
- slab(s*edge,deckY+.68,j,.14,1.45,.15,ivory)
- if(j%8===0||!big&&j%12===-3)light(s*edge,deckY+1.5,j,.25,0xacecff)
- }
- for(let y of [.45,1.31])strut([s*edge,deckY+y,aft],[s*edge,deckY+y,bow],.13,ivory)
- for(let j=0;j<4;j++){
- let z=(big?-32:-19)+j*13
- slab(s*(edge+.21),deckY-1.16,z,1.36,1.1,4,metal)
- for(let l of [-1,1])pipe(s*(edge+.65),deckY-.5,z+l,.58,1.8,ivory,0)
- }
- for(let n=0;n<5;n++)slab(mast+s*(big?5:6.18),big?20:15,n*1.5+(big?-3:6),.34,1,1.2,glass)
- strut([mast+5*s,22,-4],[mast,34,0],.22,steel)
- light(mast+s*5,33,0,.42,s>0?0x56ffa5:0xf94733)
- }
- for(let j=0;j<4;j++)pipe(mast-3+j*2,28+j%2*2,-4,.14,8,metal,1)
- light(mast,36.2,0,.48,0xf94733)
- if(cv){
- for(let z of [-52,46])for(let i=0;i<7;i++)slab(-14+i*1.56,9.26,z,.81,.1,6,ivory)
- for(let z=-35;z<=-19;z+=4)slab(-9,9.36,z,13,.13,.24,black)
- for(let j=0;j<10;j++)slab(-1,9.27,13+j*4,1.85,.14,.94,caution).rotation.y=.66
- for(let x of [-12,-6]){slab(x,9.25,27,.65,.18,24,black);slab(x,9.36,18,1.3,.2,2.5,gray)}
- for(let z of [-39,-22,24,41]){
- round(7,11,z+2,.8,.89,2,windowBlue)
- for(let s of [-1,1]){
- slab(7+s*3.4,10.44,z,7,.32,2.44,steel).rotation.y=s*.44
- slab(7+s*1.42,11.25,z-4,.22,2.65,2,navy).rotation.z=-s*.34
- pipe(7+s,10.3,z-5,.64,2,black)
+ // Naval fittings are baked with the hull, including the guard rails and rigging.
+ if(['carrier','battleship','ship','sub'].includes(kind)){
+ const cv=kind==='carrier',bb=kind==='battleship',sub=kind==='sub'
+ const hull=0x536578,side=0x8194a4,top=0xabbac4,deck=0x475563,port=0x142634
+ const sides=[-1,1],tau=Math.PI*2
+ function ringMark(x,y,z,r,c,n=24){
+ for(let i=0;i<n;i++){
+ const pt=a=>[x+r*Math.sin(a),y,z+r*Math.cos(a)]
+ strut(pt(i*tau/n),pt((i+1)*tau/n),.16,c)
  }}
- for(let j=0;j<3;j++)slab(1.55,9.22,-49+j*3,3,.13,.52,ivory)
- for(let j=0;j<2;j++)slab(2.8,9.22,-47.5+j*3,.5,.14,3,ivory)
- }else if(big){
- for(let z of [-38,-24,24,38]){
- let y=Math.abs(z)>30?9:13
- pipe(0,y+4.4,z,2.2,.8,steel,1)
- for(let x of [-3,0,3]){
- pipe(x,y+3.3,z+Math.sign(z)*6,1,5,gray).rotation.x-=Math.sign(z)*.13
- pipe(x,y+4,z+Math.sign(z)*18,.5,.35,black)
+ // Longitudinal sections: z, half beam, optional deck sheer.
+ function shell(rows,y,h,base,lip,c){
+ const verts=[]
+ for(let s of sides){
+ const course=rows.map(([z,r,l=0])=>[[s*r*base,y+l,z],[s*r*lip,y+h+l,z]])
+ const quad=(a,b,d,e)=>verts.push(...a,...b,...d,...a,...d,...e)
+ for(let j=1;j<course.length;j++){
+ const [a,b]=course[j-1],[d,e]=course[j]
+ quad(a,b,e,d)
+ quad(b,[0,b[1],b[2]],[0,e[1],e[2]],e)
  }
- for(let x of [-4,4])slab(x,y+4.2,z,1.2,.7,3,navy)
+ for(let [a,b] of [course[0],course.at(-1)])quad(a,b,[0,b[1],b[2]],[0,a[1],a[2]])
+ }
+ const geo=new T.BufferGeometry()
+ geo.setAttribute('position',new T.Float32BufferAttribute(verts,3));geo.computeVertexNormals()
+ add(geo,c,0,0,0)
+ }
+ function radar(x,y,z,r){
+ pipe(x,y,z,r*.84,r,steel,1)
+ round(x,y+r*.76,z,r,r,r,ivory)
+ pipe(x,y+r*.62,z,r*1.01,.12,gray,1)
+ }
+ function hullNumber(x,y,z,s,angle){
+ // Seven-segment pennant numbers on the sloping bow.
+ for(let j=0;j<2;j++){
+ let digit=(bb?['6','3']:['7','5'])[j]
+ for(let [i,[dx,dy,w,h]] of [[0,1,1.14,.21],[.5,.5,.21,1],[.5,-.5,.21,1],[0,-1,1.14,.21],[-.5,-.5,.21,1],[-.5,.5,.21,1],[0,0,1.14,.21]].entries()){
+ if(!({'6':'023456','3':'01236','7':'012','5':'02536'})[digit].includes(i))continue
+ let u=(j-.5)*1.49+dx
+ slab(s*(x+.15*dy)+u*Math.sin(angle),y+dy,z-s*u*Math.cos(angle),.28,h,w,ivory).rotation.y=-s*angle
+ }}
+ }
+ function lattice(x,y,z,h,r){
+ for(let s of sides)for(let d of sides){
+ const pt=(s,d,t)=>[x+s*r*(1-.81*t),y+h*t,z+d*r*.65*(1-.81*t)]
+ strut(pt(s,d,0),pt(s,d,1),.29,side)
+ for(let j=0;j<3;j++)strut(pt(s,d,j/3),pt(-s,d,(j+1)/3),.15,steel)
+ }
+ for(let i=0;i<3;i++){
+ const Y=y+h*(.27+i*.29),w=r*(4-i*.66)
+ slab(x,Y,z,w,.28,1.3,top)
+ for(let s of sides){
+ strut([x,Y-1.75,z],[x+s*w*.48,Y,z],.16,gray)
+ pipe(x+s*w*.47,Y+.86,z,.09,2.1,steel,1)
+ }
+ }
+ pipe(x,y+h+2,z,.17,6,steel,1)
+ slab(x,y+h,z,r*2,.31,1.6,black)
+ light(x,y+h+5,z,.35,0xf94733)
+ }
+ function bridge(x,y,z,w,d){
+ slab(x,y,z,w,.52,d,ivory)
+ slab(x,y+1.15,z,w-.7,2,d-.6,port)
+ for(let s of sides){
+ for(let i=-3;i<=3;i++)slab(x+i*w*.13,y+1.2,z+s*(d*.5-.25),w*.107,1.14,.14,glass)
+ for(let i=-2;i<=2;i++)slab(x+s*(w*.5-.28),y+1.2,z+i*d*.18,.16,1.14,d*.15,glass)
+ light(x+s*w*.49,y+.35,z,.27,s===1?0xf94733:0x56ffa5)
+ }
+ slab(x,y+2.28,z,w+.45,.47,d+.42,top)
+ }
+ if(sub){
+ // Streamlined pressure hull and tapered stern.
+ const profile=[[-46,1.4],[-39,3.2],[-31,5.7],[-23,6.65],[-12,7],[15,7],[28,6.65],[36,5.92],[41,4.5],[44,2.9],[45,.2]]
+ for(let j=1;j<profile.length;j++){
+ const [z,r]=profile[j-1],[b,t]=profile[j]
+ pipe(0,-1,(z+b)/2,r,b-z,j>=8?0x182431:0x27333e,2,t)
+ }
+ for(let z of [-23,-12,15,28])pipe(0,-1,z,z===28||z===-23?6.7:7.04,.18,steel)
+ slab(0,5.8,-3,5,.44,42,0x344653)
+ skin([[-4,5,1.5,8,.68],[1,5,2.05,10,.82],[8,5,2,10,.86],[11,5,.48,8,.78]],0x344652)
+ slab(0,15,4.6,3.4,.43,7.4,black)
+ for(let i=0;i<4;i++){
+ let z=2+i*1.52,h=[4.2,6.2,3,5.1][i]
+ pipe(0,15+h/2,z,.18,h,steel,1)
+ slab(0,15+h,z,.53,.55,1.15,port)
+ }
+ light(0,21.5,3.5,.24,0xf94733)
+ for(let s of sides){
+ slab(s*1.91,13.3,6,.24,.59,5.2,port)
+ slab(s*5,10,5,7,.46,3.3,hull).rotation.y=s*.18
+ for(let j=0;j<7;j++){
+ let z=-21+j*2.77
+ pipe(s*1.38,6.04,z,1.16,.22,steel,1)
+ pipe(s*1.38,6.16,z,.98,.14,0x17222e,1)
+ }
+ for(let j=0;j<19;j++)slab(s*5.64,2.87,-18+j*2,.25,.46,1.09,black)
+ for(let d of sides){
+ let fin=slab(s*4.8,d*4.8-1,-38,11,.68,6,hull)
+ fin.rotation.order='ZXY';fin.rotation.z=s*d*.785;fin.rotateY(s*.31)
+ }}
+ pipe(0,-1,-46,2.8,4,black,2,3.2)
+ pipe(0,-1,-48.1,1.25,.84,steel)
+ for(let i=0;i<7;i++){
+ let a=i*tau/7
+ slab(Math.cos(a)*1.85,-1+Math.sin(a)*1.85,-48.18,2,.47,.54,0xb59b60).rotation.z=a+.35
  }
  }else{
- for(let i=0;i<20;i++){
- let a=i*Math.PI/10,b=a+Math.PI/10
- strut([5*Math.cos(a),5.36,-30+5*Math.sin(a)],[5*Math.cos(b),5.36,-30+5*Math.sin(b)],.26,caution)
+ const rows=cv?[[-56,10],[-43,12],[-17,13],[24,12.6],[43,9],[54,4],[59,.45]]:
+ bb?[[-56,4],[-52,8],[-38,11],[-19,12.3],[21,12.3],[38,10],[51,6.1,1],[61,.26,2]]:
+ [[-42,6.4],[-33,7.5],[-14,8.2],[15,8.2],[28,6.3,.5],[38,3.8,1.28],[47,.14,2.5]]
+ const y=cv?7:bb?7:5
+ shell(rows,-4,4.6,.61,.84,0x743d38)
+ shell(rows,.6,.76,.84,.87,0x202f40)
+ shell(rows,1.36,y-1.36,.87,1,hull)
+ shell(rows,y,.32,1,1,bb?0x9d8b70:deck)
+ for(let s of sides){
+ if(!cv){
+ hullNumber(bb?8.55:5.14,bb?4.85:3.9,bb?42:31,s,bb?.27:.22)
+ const front=bb?54:41
+ strut([s*1.4,y+1.8,front],[s*2.3,y+.86,front-7],.31,black)
+ pipe(s*2.3,y+1.2,front-7,.7,.88,steel,1)
  }
- for(let z of [19,21,23])for(let x=-4;x<=4;x+=2)slab(x,5.3,z,1.7,.4,1.65,metal)
+ for(let j=1;j<rows.length;j++){
+ let [z,w,l=0]=rows[j-1],[Z,W,L=0]=rows[j]
+ let p=t=>[s*(w+(W-w)*t),y+.3+l+(L-l)*t,z+(Z-z)*t]
+ let a=p(0),b=p(1)
+ strut(a,b,.24,side)
+ if(!cv){
+ strut([a[0],a[1]+1,a[2]],[b[0],b[1]+1,b[2]],.095,ivory)
+ const n=Math.ceil((Z-z)/3.7)
+ for(let i=0;i<n;i++){
+ let [x,Y,k]=p(i/n)
+ slab(x,Y+.55,k,.11,1.1,.11,top)
+ if(j<rows.length-1)slab(x*.96,Y-1.48,k,.31,.45,.81,port)
+ }}
+ }
+ for(let j=0;j<3;j++){
+ let z=j*10-10,x=s*(cv?13:bb?11.8:8)
+ slab(x,y-.22,z,1.5,1.7,6,steel)
+ for(let l of [-1,1])pipe(x+s*.56,y+.5,z+l*1.4,.59,2.36,ivory)
  }
  }
- if(kind==='sub'){
- for(let s of [-1,1]){
- for(let i=0;i<7;i++){
- let z=-27+i*3,y=6*Math.sqrt(1-(z/46)**2)-.1
- pipe(s*1.9,y,z,1.23,.62,metal,1)
- pipe(s*1.9,y+.36,z,1,.24,black,1)
+ if(cv){
+ const flight=[[-58,15],[-54,17],[-32,17],[-26,20],[13,20],[22,17],[49,17],[58,13]]
+ shell(flight,7.3,1.7,.93,1,0x394652)
+ for(let s of sides){
+ for(let j=1;j<flight.length;j++){
+ let [z,w]=flight[j-1],[Z,W]=flight[j]
+ strut([s*w,9.08,z],[s*W,9.08,Z],.23,ivory)
+ for(let i=0;i<Z-z;i+=6)light(s*(w+(W-w)*i/(Z-z)),9.32,z+i,.23,0x70dafa)
  }
- for(let z=-31;z<31;z+=4)slab(s*6.82,0,z,.21,.36,2,metal)
- slab(s*2,11,-2,.25,.57,8,glass)
- slab(s*1,18.6,.38,.9,.8,2,metal)
+ for(let z of [-47,-13,30,46]){
+ slab(s*16,6,z,3,2,8,side)
+ strut([s*16,6,z],[s*9,1,z],1.2,hull)
+ pipe(s*17,8,z,1.1,2,steel,1)
  }
- for(let z of [-33,8,31])pipe(0,Math.sqrt(1-(z/46)**2)*7-1,z,1.15,.51,gray,1)
- light(1,19,0,.32,0xf94733)
+ }
+ // Angled landing strip and twin launch lanes.
+ const runway=(x,z)=>[x-9+(z+56)*.091,9.12,z]
+ for(let s of sides)strut(runway(s*6,-56),runway(s*6,49),.32,ivory)
+ for(let z=-55;z<50;z+=6)strut(runway(0,z),runway(0,z+3.5),.31,caution)
+ for(let z=-32;z<-17;z+=4)strut(runway(-6,z),runway(6,z),.22,black)
+ for(let x of [-9,-3]){
+ slab(x,9.14,35,.63,.1,39,black)
+ slab(x,9.21,35,.17,.1,39,gray)
+ for(let i=0;i<5;i++)slab(x-1.25+i*.59,9.18,55,.34,.12,3,ivory)
+ }
+ for(let i=0;i<8;i++)slab(-14+i*1.4,9.16,-54,.74,.1,4,ivory)
+ for(let z of [-46,-30,23,39]){
+ let x=8
+ slab(x,9.09,z,14,.14,14,steel)
+ for(let s of sides){
+ slab(x+s*6.8,9.18,z,.18,.1,13,caution)
+ slab(x+s*3,10.4,z,6.5,.33,3.3,side).rotation.y=s*.48
+ slab(x+s*1.44,11.47,z-4.1,.34,2.6,2.8,gray).rotation.z=-s*.35
+ pipe(x+s,10.36,z-4,.68,3,black)
+ slab(x+s*1.98,10.47,z-5,3,.28,1.73,top)
+ }
+ round(x,10.36,z,1.4,1.05,7,top);round(x,11.25,z+2.47,.76,.58,2,glass)
+ }
+ slab(13,13,-4,9,8,25,side)
+ for(let s of sides){
+ for(let j=0;j<5;j++){
+ let z=-14+j*5
+ strut([13+s*4.45,12,z],[13+s*5.82,16.9,z],.37,steel)
+ }
+ slab(13+s*5.1,16.91,-4,1.5,.34,24,ivory)
+ for(let i=0;i<3;i++)slab(13+s*4.55,11.43,-11+i*6,.38,2.8,3.6,hull)
+ }
+ for(let j=0;j<3;j++)pipe(13+j*1.3,23,-10,.18,10-j,steel,1)
+ for(let s of sides){
+ slab(13,12,-4+s*12.56,8,1.24,.24,steel)
+ slab(13,15.8,-4+s*12.58,9.55,.27,.5,ivory)
+ for(let i=0;i<7;i++)slab(10+i,14,-4+s*12.64,.72,.86,.22,navy)
+ }
+ for(let i=0;i<8;i++)slab(17.55,13.9,-13+i*2.65,.27,1.1,1.92,navy)
+ for(let j=0;j<5;j++)slab(8.45,14,-13+j*4,.2,1.5,2.8,navy)
+ bridge(13,17,-3,11,20)
+ slab(13,21,-1,7,4,12,hull);bridge(13,23,2,9,9)
+ radar(13,21,-11,2.22);radar(16,26,3,1.24)
+ lattice(12,25,-1,11,2.55)
+ for(let j=0;j<6;j++)slab(13,18,-13.8+j*3.8,10,.24,.17,ivory)
+ }else if(bb){
+ // Raised superfiring turrets and individual barrel collars.
+ for(let z of [-38,-23,23,38]){
+ let s=Math.sign(z),h=Math.abs(z)>30?10:15
+ pipe(0,(7+h)/2,z,6.37,h-6,steel,1,5.8)
+ pipe(0,h,z,5.96,.58,navy,1)
+ skin([[-6,0,4.4,4.3,.92],[-3,0,6,4.8,.84],[3,0,5.7,4,.79],[5,0,5,3.2,.77]],side)
+ const mount=g.children.at(-1);mount.position.set(0,h,z);mount.rotation.y=s<0?Math.PI:0
+ pipe(0,h+4.7,z-s*2,1.68,.68,steel,1)
+ for(let x of [-3,0,3]){
+ const p=t=>[x,h+2+t*.139,z+s*t]
+ strut(p(3),p(7),1.55,navy)
+ for(let [a,b,r,c] of [[5,11,.77,gray],[11,20,.51,steel],[19.56,20.11,.62,black]]){
+ let [X,Y,Z]=p((a+b)*.5)
+ pipe(X,Y,Z,r,b-a,c).rotation.x-=s*.138
+ }}
+ }
+ for(let s of sides)for(let z of [-13,-4,5,14]){
+ pipe(s*9,9,z,2.38,3.4,hull,1,1.9)
+ for(let d of sides)strut([s*9,10,z+d*.58],[s*14,11,z+d*.58],.42,steel)
+ }
+ slab(0,11,0,13,7.6,32,side)
+ for(let s of sides){
+ slab(0,12,s*16,12,1,1,steel)
+ for(let j=0;j<4;j++){
+ let z=-13+j*9
+ slab(s*6.6,10,z,.35,4.8,1,steel)
+ strut([s*6.6,11,z],[s*7.8,14.4,z],.31,gray)
+ }
+ slab(s*7,14.6,0,2,.4,31,top)
+ for(let i=0;i<2;i++){
+ round(s*5,15.47,-6+i*8,1,1,3.46,ivory)
+ slab(s*5,16,-6+i*8,1.45,.69,4.7,steel)
+ }
+ for(let i=0;i<10;i++)slab(s*6.55,13.5,i*3-14,.24,.7,1.44,port)
+ for(let z of [-10,10])radar(s*5.3,15,z,1.4)
+ }
+ for(let z of [-7,0]){
+ pipe(0,19,z,3.23,11,steel,1,2.92)
+ pipe(0,24,z,3.1,2,navy,1)
+ pipe(0,25.05,z,2.57,.21,black,1)
+ for(let y of [17,19,21])pipe(0,y,z,3.23,.19,top,1)
+ }
+ for(let j=0;j<3;j++){
+ slab(0,16+j*4,10,11-2*j,4,10-j,side)
+ slab(0,18+j*4,10,12-2*j,.45,11-j,steel)
+ }
+ bridge(0,24,11,11,8);lattice(0,26,10,12,2.72)
+ bridge(0,15,-13,10,6);lattice(0,18,-13,10,2)
+ for(let s of sides)strut([0,36,10],[s*1.5,27,-13],.09,black)
+ }else{
+ // Guided-missile destroyer with inclined faces, hangar and a marked landing pad.
+ skin([[-21,5,6.5,7,.81],[-8,5,7,8,.78],[9,5,7.4,11,.74],[17,5,5.8,8,.78]],side)
+ for(let i=-5;i<=4;i++)for(let s of sides){
+ const z=i*3,y=9.42+z*.06
+ slab(s*6.26,y,z,.32,.74,1.45,navy)
+ slab(s*6.53,6.7,z,.24,1.96,.16,top)
+ }
+ slab(0,8.56,-21.14,9,5.8,.24,navy)
+ for(let j=0;j<6;j++)slab(0,6.45+j*.87,-21.3,8.57,.61,.16,steel)
+ for(let s of sides){
+ light(s*5,11.4,-21.5,.25,0xffecaf)
+ slab(s*6.06,11.47,-13,1.38,.34,14,steel)
+ for(let z of [-17,-12,-7]){
+ strut([s*6.49,8.7,z],[s*6.85,11.4,z],.28,gray)
+ strut([s*6.68,11.5,z],[s*6.6,12.6,z],.11,ivory)
+ }
+ slab(s*6.62,12.6,-12,.1,.1,10,ivory)
+ round(s*6.49,8.46,-12,.86,.86,3.6,navy)
+ slab(s*6.96,8.58,-12,.91,.6,5,caution)
+ slab(s*5.92,13,8,.36,4.7,6,steel).rotation.z=.24*s
+ for(let z of [-13,-6]){
+ slab(s*1.97,15,z,3.6,5,4.8,gray)
+ slab(s*1.97,17.6,z,3.56,.55,4.68,port)
+ for(let k=-2;k<=2;k++)slab(s*1.97,18,z+.8*k,3.2,.1,.16,hull)
+ }
+ radar(s*4,14,-1,1.66)
+ }
+ bridge(0,16,10,12,8)
+ lattice(0,14,2,15,2.54);radar(0,18.6,11,1.53)
+ slab(0,5.38,-31,12,.1,17,0x394d55)
+ ringMark(0,5.51,-31,5.17,caution)
+ slab(0,5.6,-31,4,.13,.48,ivory)
+ for(let s of sides){
+ slab(s*2,5.6,-31,.5,.13,5.7,ivory)
+ for(let z of [-39,-24])light(s*5.8,5.67,z,.23,0x56ffa5)
+ }
+ for(let z of [19,21,23,25])for(let x=-4;x<=4;x+=2)slab(x,5.66,z,1.74,.66,1.69,navy)
+ pipe(0,6.8,30,3.87,2,hull,1)
+ pipe(0,9,30,3.6,3.8,top,1,2.16)
+ strut([0,9,31],[0,10.72,40],.75,steel)
+ }
+ }
  }
  if(['tank','flak','rocket','howitzer'].includes(kind)){
  let wheeled=kind==='rocket',base=kind==='tank'?sand:kind==='howitzer'?0xaf9d6c:olive
@@ -4071,9 +4253,7 @@ function unitModel(i){
  rotor.position.set(-9,11,-37)
  }
  if(kind==='heli')for(let j=0;j<2;j++)box(0,0,0,35,.26,1,steelWar,rotor).rotation.y=j*1.571
- if(kind==='ship')for(let s of [-1,1]){
- let o=box(s*10,.3,-33,.94,.18,68,basic(0xb4e2eb),g);o.rotation.y=-s*.14
- }
+ if(kind==='ship')g.foam=shipWake(g,variant||kind)
  if(kind==='drone'){
  rotor.position.set(0,.38,-9.23)
  for(let j=0;j<3;j++)box(0,0,0,5.6,.19,.19,steelWar,rotor).rotation.z=j*1.047
@@ -5672,6 +5852,7 @@ function warStep(dt){
  let heading=fleetPoint(slot,patrol+.1).sub(p)
  g.rotation.y=Math.atan2(heading.x,heading.z);g.rotation.z=.026*Math.sin(t*1.5+slot)
  if(u.variant==='sub')p.y-=7+7*Math.sin(t*.82)
+ if(g.foam)updateWake(g.foam,dt,24,p.y)
  if(u.variant==='carrier'){
  let phase=Math.max(0,t-u.delay)%7/7
  let flight=f=>V(-9+Math.sin(2*Math.PI*f)*130,11+Math.sin(Math.PI*f)**2*176,-37+Math.sin(2*Math.PI*f)*212+Math.sin(Math.PI*f)**2*202)
@@ -8856,6 +9037,7 @@ function disembark(){
  for(let r of v.fire)r.g.visible=false
  v.unit.removeFromParent();v.fighter?.removeFromParent()
  if(v.trace)v.trace.material.dispose()
+ if(v.foam)v.foam.material.dispose()
  cam.fov=v.fov;cam.updateProjectionMatrix()
  vehicle=null;jet.visible=true;clearInput();next=0
  document.body.classList.remove('atHelm')
@@ -8880,6 +9062,43 @@ function helmLabels(){
  salvoButton.textContent=v.label
  consoleBar.querySelector('strong').textContent=v.flying?'함재기':helm.selectedOptions[0].text
 }
+// Draw both bow waves and the turbulent propeller wash on one waterline plane.
+const wakePlane=new T.PlaneGeometry(1,1).rotateX(-Math.PI/2)
+function shipWake(parent,kind){
+ const length=kind==='carrier'||kind==='battleship'?116:89
+ const width=kind==='sub'?6:kind==='ship'?7:11
+ const m=new T.ShaderMaterial({transparent:true,depthWrite:false,
+ uniforms:{clock:{value:0},power:{value:0},beam:{value:width/length}},
+ vertexShader:`varying vec2 st;
+ void main(){st=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+ fragmentShader:`varying vec2 st;uniform float beam,power,clock;
+ float hash(vec2 p){return fract(sin(dot(p,vec2(43.7,71.3)))*2346.31);}
+ float noise(vec2 p){
+ vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+ return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),mix(hash(i+vec2(0.,1.)),hash(i+1.),f.x),f.y);
+ }
+ void main(){
+ float x=st.x-.5,z=(1.-st.y)*2.;
+ float n=noise(vec2(x*37.,z*24.-clock*3.))*.55+noise(vec2(x*132.,z*103.-clock*9.))*.45;
+ float crest=abs(abs(x)-beam*smoothstep(.0,.27,z)-z*.112-.045*(n-.5));
+ float foam=1.-smoothstep(.002,.015+z*.042,crest);
+ float trail=smoothstep(.86,1.09,z)*(1.-smoothstep(.01,.055+.16*(z-.8),abs(x)));
+ float alpha=(foam+trail)*power*smoothstep(.03,.22,z)*(1.-smoothstep(.66,1.99,z));
+ gl_FragColor=vec4(mix(vec3(.28,.73,.81),vec3(.96,1.,1.),n),alpha*smoothstep(.2,.86,n));
+ }`})
+ const o=mesh(wakePlane,m,parent)
+ o.scale.set(length,1,2*length);o.position.z=-length*.5;o.visible=false
+ return o
+}
+function updateWake(o,dt,speed,y){
+ const u=o.material.uniforms
+ u.clock.value+=dt
+ u.power.value=T.MathUtils.damp(u.power.value,y<-.5?0:Math.min(1,Math.abs(speed)/34),3,dt)
+ o.visible=y>-.5&&u.power.value>.035
+ o.position.y=1.24-y;o.rotation.z=-o.parent.rotation.z
+ o.position.z=(speed<0?1:-1)*o.scale.x*.5
+ o.rotation.y=speed<0?Math.PI:0
+}
 function board(k){
  if(k)$("#catalogButton").hidden=true
  if(mode>=12)select(0)
@@ -8892,6 +9111,7 @@ function board(k){
  scene.add(unit)
  let v=vehicle={key:k,unit,sea,air,fov:cam.fov,angle:Math.PI,orbit:0,tilt:.48,zoom:1,speed:0,cd:0,fire:[],elapsed:0,depth:0}
  if(sea){
+ v.foam=shipWake(unit,k)
  let p=fleetPoint(0,0),best=-Infinity
  for(let slot=0;slot<3;slot++)for(let t=0;t<60;t+=4){
  let q=fleetPoint(slot,t),score=waterDistance(cityId,q.x,q.z)-q.distanceTo(pos)*.032
@@ -8941,7 +9161,7 @@ function board(k){
  v.zoom=.66
  }
  if(k==='b2'){v.mode=0;v.tilt=1.15;v.zoom=.93;v.bank=0;v.climb=0;v.down=false}
- if(k==='ship')v.zoom=.73
+ if(sea)v.zoom=k==='ship'||k==='sub'?.6:.78
  if(k==='jet'||k==='strike')v.zoom=.63
  if(k==='carrier'||k==='battleship')v.tilt=.59
  if(k==='carrier'){
@@ -9105,11 +9325,12 @@ function vehicleFrame(dt){
  p.y=v.sea?.54-v.depth+Math.sin(v.elapsed*2)*.35:elevation(p.x,p.z)+1
  obj.rotation.set(0,v.angle,v.sea?.018*Math.sin(v.elapsed*1.6):0,'YXZ')
  if(v.trace)v.trace.visible=v.sea?v.depth>4:buildings.some(b=>!b.mass&&Math.abs(b.x-p.x)<b.w*.5+12&&Math.abs(b.z-p.z)<b.d*.5+12)
- if(v.sea&&Math.abs(v.speed)>6&&Math.random()<dt*12)effect(sphere,0xc4eafb,p.clone().addScaledVector(d,-40).setY(.8),1,.54,V(),4)
+ if(v.sea)updateWake(v.foam,dt,v.speed,p.y)
  }
  v.velocity.sub(p).multiplyScalar(-1/Math.max(.001,dt))
  let range=(air?158:v.sea?239:72)*v.zoom,a=v.orbit
  let focus=p.clone().setY(Math.max(0,p.y)).addScaledVector(V(Math.sin(a),0,Math.cos(a)),range*(v.sea&&!air?.14:.19))
+ if(v.flying&&v.foam)updateWake(v.foam,dt,0,v.unit.position.y)
  cam.position.copy(focus).addScaledVector(V(Math.sin(a),0,Math.cos(a)),-range*Math.cos(v.tilt))
  cam.position.y+=range*Math.sin(v.tilt)
  if(spirit&&v.down){
