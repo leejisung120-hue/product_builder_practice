@@ -7,7 +7,7 @@ const file=path=>require('url').pathToFileURL(require('path').resolve(path)).hre
  const urls=new Set(),titles=new Set(),descriptions=new Set(),alts=[]
  for(const path of ['index.html','en.html','guide/index.html','guide-en/index.html']){
  await p.goto(file(path))
- assert.equal(await p.locator('#shareLinks a[target="_blank"] img[alt]').count(),path==='index.html'?4:0)
+ assert.equal(await p.locator('#shareLinks a[target="_blank"] img[alt]').count(),path==='index.html'?21:0)
  assert(await p.evaluate(()=>{
  const records=[...document.querySelectorAll('script[type="application/ld+json"]')].map(n=>JSON.parse(n.textContent))
  if(document.querySelector('#cities')){

@@ -39,13 +39,21 @@ module.exports=function field(en,names){
  <div class="stats">${t('도시 28곳　 /　 괴수 19종　 /　 조종 병기 14종','28 CITIES　 /　 19 CREATURES　 /　 14 VEHICLES')}</div></div></div>
  <div class="wrap">${en?'':`
 <!-- AddToAny BEGIN -->
-<div id="shareLinks" role="group" aria-label="게임 공유" style="display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:10px;padding-top:22px">
-<span>게임 공유</span>
-<a href="https://www.addtoany.com/share#url=https%3A%2F%2Fproduct-builder-practice-5st.pages.dev%2F&amp;title=" target="_blank" rel="noopener noreferrer"><img src="https://static.addtoany.com/buttons/a2a.svg" alt="공유 옵션 더보기" width="32" height="32" style="width:32px;height:32px;background-color:royalblue;border-radius:6px"></a>
-<a href="https://www.addtoany.com/add_to/facebook?linkurl=https%3A%2F%2Fproduct-builder-practice-5st.pages.dev%2F&amp;linkname=" target="_blank" rel="noopener noreferrer"><img src="https://static.addtoany.com/buttons/facebook.svg" alt="페이스북 공유" width="32" height="32" style="width:32px;height:32px;background-color:royalblue;border-radius:6px"></a>
-<a href="https://www.addtoany.com/add_to/mastodon?linkurl=https%3A%2F%2Fproduct-builder-practice-5st.pages.dev%2F&amp;linkname=" target="_blank" rel="noopener noreferrer"><img src="https://static.addtoany.com/buttons/mastodon.svg" alt="마스토돈 공유" width="32" height="32" style="width:32px;height:32px;background-color:royalblue;border-radius:6px"></a>
-<a href="https://www.addtoany.com/add_to/email?linkurl=https%3A%2F%2Fproduct-builder-practice-5st.pages.dev%2F&amp;linkname=" target="_blank" rel="noopener noreferrer"><img src="https://static.addtoany.com/buttons/email.svg" alt="이메일 공유" width="32" height="32" style="width:32px;height:32px;background-color:royalblue;border-radius:6px"></a>
-</div>
+<div id="shareLinks" role="group" aria-label="게임 공유" style="padding-top:22px">
+<strong>게임 공유</strong>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,32px);gap:10px;margin-top:10px">
+${[
+ ['share','공유 옵션 더보기','a2a'],['facebook','Facebook'],['mastodon','Mastodon'],['email','이메일'],
+ ['whatsapp','WhatsApp'],['bluesky','Bluesky'],['reddit','Reddit'],['telegram','Telegram'],['sms','SMS'],
+ ['google_gmail','Gmail','gmail'],['pocket','Pocket'],['facebook_messenger','Messenger'],['pinterest','Pinterest'],
+ ['threads','Threads'],['linkedin','LinkedIn'],['microsoft_teams','Microsoft Teams'],['mix','Mix'],
+ ['google_translate','Google 번역'],['amazon_wish_list','Amazon 위시리스트','amazon'],['aol_mail','AOL Mail','aol'],['balatarin','Balatarin']
+].map(([service,label,icon=service])=>{
+ const target=encodeURIComponent(base)
+ const route=service==='share'?'share#url='+target+'&amp;title=':'add_to/'+service+'?linkurl='+target+'&amp;linkname='
+ return '<a href="https://www.addtoany.com/'+route+'" title="'+label+'" target="_blank" rel="noopener noreferrer"><img src="https://static.addtoany.com/buttons/'+icon+'.svg" alt="'+label+'" width="32" height="32" style="width:32px;height:32px;background-color:royalblue;border-radius:6px"></a>'
+}).join('\n')}
+</div></div>
 <!-- AddToAny END -->`}
  <section id="guide"><div class="tag">01　 /　 FIELD MANUAL</div><h2>${t('도시 파괴 게임 조작법과 모드 선택','City destruction game controls and modes')}</h2>
  <p>${t('DEMOLITION은 설치나 회원가입 없이 브라우저에서 혼자 즐기는 3D 도시 파괴 게임입니다. 건물이 무너지는 과정을 관찰하거나, 괴수와 방어군 중 한쪽을 직접 조종할 수 있습니다.','DEMOLITION is a single-player 3D city destruction game that runs in a browser without a download or account. Watch structures collapse or take control of a monster or a defending vehicle.')}</p>
